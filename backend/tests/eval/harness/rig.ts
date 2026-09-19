@@ -113,6 +113,8 @@ export interface CaseContext {
   searches: RecordedSearch[];
   lastRequestMessages: unknown[];
   responses: RecordedResponse[];
+  /** The persisted user message(s) of this case's turn: what `getConversation` hands back to the loop. */
+  history: unknown[];
 }
 
 const als = new AsyncLocalStorage<CaseContext>();
@@ -233,10 +235,13 @@ export function persistenceMock(actual: Record<string, unknown>) {
   return {
     ...actual,
     newConversationId: () => 'conv-eval',
-    appendMessage: async () => undefined,
+    // The turn persists the user's message and then READS IT BACK as history to build the model's
+    // first request, so this must round-trip or the model is asked with no question at all.
+    appendMessage: async (_hh: string, record: unknown) => void ctx().history.push(record),
     appendMessagePair: async () => undefined,
-    appendTurnUserMessage: async () => undefined,
-    getConversation: async () => [],
+    appendTurnUserMessage: async (_hh: string, _turnId: string, record: unknown) =>
+      void ctx().history.push(record),
+    getConversation: async () => [...ctx().history],
     getBudget: async () => budget,
     reserveBudget: async (_hh: string, reserve: { inputTokens: number; outputTokens: number }) => ({
       ...budget,
@@ -383,6 +388,7 @@ export async function runCase(
     searches: [],
     lastRequestMessages: [],
     responses: [],
+    history: [],
   };
   return als.run(context, async () => {
     try {

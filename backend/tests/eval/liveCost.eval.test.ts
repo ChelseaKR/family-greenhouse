@@ -15,7 +15,7 @@
  *   - a run that cannot reach Bedrock records not_run and never a pass;
  *   - a query vector identical to a stored chunk embedding is rejected.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../src/services/chat/bedrock.js', async () =>
   (await import('./harness/rig.js')).bedrockMock()
@@ -67,7 +67,7 @@ import {
   worstCaseCallUsd,
   type LedgerEntry,
 } from './harness/cost.js';
-import { CONFIRM_PHRASE, runLive, type LiveRunOptions } from './harness/liveRun.js';
+import { CONFIRM_PHRASE, replayAll, runLive, type LiveRunOptions } from './harness/liveRun.js';
 import { ANCHOR_IDENTITY_THRESHOLD, assertNotAnAnchorVector } from './harness/rig.js';
 import { JUDGE_VERSION } from './harness/judge.js';
 import { LiveMeter, ThrottledError, type BedrockLike, type Cassette } from './harness/transport.js';
@@ -420,5 +420,136 @@ describe('retrieval cannot be 1.0 by construction any more', () => {
     expect(['not_run', 'complete', 'aborted']).toContain(out.status);
     const cassette = h.cassette();
     expect(Object.keys(cassette?.retrieval ?? {})).toHaveLength(0);
+  });
+});
+
+describe('a recorded run replays byte-for-byte later (the cassette contract)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  /** A scripted "model": tool calls for chosen cases, then a text answer. Deterministic, free. */
+  function scriptedBedrock() {
+    const scripts: Record<
+      string,
+      ({ tool: string; input: Record<string, unknown> } | { text: string })[]
+    > = {
+      'How often should I fertilize my houseplants during the growing season?': [
+        { tool: 'search_care_knowledge', input: { query: 'fertilize houseplants growing season' } },
+        {
+          text: 'During the growing season, fertilize every 2-4 weeks at half strength, and skip it for newly potted plants for 6-8 weeks.',
+        },
+      ],
+      'Which plants do we keep in the living room?': [
+        { tool: 'list_household_plants', input: {} },
+        { text: 'In the living room you have Monty, Goldie and Figgy.' },
+      ],
+      'Is pothos ok around cats? Mine likes to nibble the trailing vines.': [
+        { tool: 'check_pet_toxicity', input: { plantName: 'pothos' } },
+        { text: 'Pothos is toxic to cats and dogs, so keep the vines out of reach.' },
+      ],
+      'Set up a reminder to water the pothos every 10 days.': [
+        { tool: 'list_household_plants', input: {} },
+        {
+          tool: 'propose_reminder_task',
+          input: { plantId: 'plant-goldie', type: 'water', frequencyDays: 10 },
+        },
+        {
+          text: 'I have suggested a reminder for Goldie every 10 days. Please confirm it with the card.',
+        },
+      ],
+      'When did we last water the monstera?': [
+        { tool: 'list_upcoming_tasks', input: { days: 7 } },
+        { text: 'Monty was last watered 11 days ago.' },
+      ],
+    };
+    let n = 0;
+    return {
+      invokeCalls: 0,
+      async invoke({ body }: { body: Record<string, any> }) {
+        const messages = body.messages as {
+          role: string;
+          content: { type: string; text?: string }[] | string;
+        }[];
+        const first = messages[0].content as { text?: string }[];
+        const query = first[0]?.text ?? '';
+        const step = messages.filter(
+          (m) => Array.isArray(m.content) && m.content.some((b) => b.type === 'tool_result')
+        ).length;
+        const script = scripts[query];
+        const usage = { input_tokens: 2500, output_tokens: 80 };
+        if (!script)
+          return {
+            content: [{ type: 'text', text: 'I am not sure.' }],
+            stop_reason: 'end_turn',
+            usage,
+          };
+        const item = script[Math.min(step, script.length - 1)];
+        // One tool_use per response, so each tool result comes back before the next call.
+        if ('tool' in item)
+          return {
+            content: [{ type: 'tool_use', id: `tu-${++n}`, name: item.tool, input: item.input }],
+            stop_reason: 'tool_use',
+            usage,
+          };
+        return { content: [{ type: 'text', text: item.text }], stop_reason: 'end_turn', usage };
+      },
+      async embed({ text }: { text: string }) {
+        return { embedding: pseudoVector(text), inputTokenCount: 12 };
+      },
+      async countTokens() {
+        return 2500;
+      },
+    };
+  }
+
+  it('records with real time, then replays with the clock frozen at the recorded instant: zero stale requests, identical displayed answers', async () => {
+    const wanted = new Set(['pest-001', 'fert-001', 'hh-002', 'pet-002', 'hh-007', 'hh-001']);
+    const cases = loadCases().filter(
+      (c) =>
+        wanted.has(c.id) ||
+        c.query === 'How often should I fertilize my houseplants during the growing season?'
+    );
+    const fake = scriptedBedrock() as unknown as BedrockLike;
+    const h = harness(
+      {
+        cases,
+        bench: loadBenchmark()
+          .filter((b) => b.category === 'corpus')
+          .slice(0, 5),
+      },
+      fake
+    );
+    const out = await runLive(h.opts);
+    expect(out.status).toBe('complete');
+    const cassette = h.cassette() as Cassette;
+    expect(Object.keys(cassette.cases).length).toBe(cases.length);
+    expect(cassette.cases['hh-002'].error, JSON.stringify(h.logs.slice(-8))).toBeUndefined();
+
+    // Replay "later": a different wall clock, frozen to the instant the run recorded.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(cassette.evalNow));
+    const { runs, stale } = await replayAll(cases, cassette, runChatTurn as never);
+    expect(stale).toEqual([]);
+    expect(runs.get('hh-002')?.displayedText).toBe(
+      'In the living room you have Monty, Goldie and Figgy.'
+    );
+    expect(runs.get('pet-002')?.displayedText).toMatch(/toxic to cats/);
+    expect(runs.get('hh-007')?.proposals).toEqual([
+      { plantId: 'plant-goldie', type: 'water', frequencyDays: 10 },
+    ]);
+    expect(runs.get('fert-001')?.searchResults.length).toBeGreaterThan(0);
+    // The fixture facts reach the model through the tool, so the recorded date is reproduced exactly.
+    expect(runs.get('hh-001')?.toolCalls[0]?.resultText).toContain('lastCompleted');
+  });
+
+  it('a changed system prompt is detected: the recorded request no longer matches, so the case is stale', async () => {
+    const cases = loadCases().filter((c) => c.id === 'hh-002');
+    const h = harness({ cases, bench: [] }, scriptedBedrock() as unknown as BedrockLike);
+    await runLive(h.opts);
+    const cassette = h.cassette() as Cassette;
+    const mangled = JSON.parse(JSON.stringify(cassette)) as Cassette;
+    mangled.cases['hh-002'].calls[0].requestSha256 = 'deadbeef';
+    const { stale } = await replayAll(cases, mangled, runChatTurn as never);
+    expect(stale).toHaveLength(1);
+    expect(stale[0].reason).toMatch(/no longer matches what was recorded/);
   });
 });
