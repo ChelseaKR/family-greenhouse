@@ -87,6 +87,8 @@ export interface LiveRunOptions {
   /** Ranks a query vector with the REAL corpus code, best first. */
   rank: (vec: number[], k: number) => RetrievedChunk[];
   evalNow: string;
+  /** Milliseconds to wait between CountTokens calls (the API throttles bursts; the calls are free). */
+  countPaceMs?: number;
   mode: 'estimate' | 'run';
   confirm: string | undefined;
   capUsd?: number;
@@ -126,13 +128,24 @@ async function mapLimit<T>(
 /** The estimate, from MEASURED token counts (CountTokens) where the API answers, chars/3 otherwise. */
 export async function buildEstimate(o: LiveRunOptions): Promise<Estimate> {
   let basis: 'measured' | 'approximated' = 'measured';
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  // CountTokens is free but throttles bursts: few calls, paced, with patient retries. Only when it
+  // still fails is a figure approximated (chars/3, an over-count) and the estimate says so.
   const count = async (body: Record<string, unknown>): Promise<number> => {
-    try {
-      return await o.bedrock.countTokens({ modelId: bareModelId(o.modelId), body });
-    } catch {
-      basis = 'approximated';
-      return Math.ceil(JSON.stringify(body).length / 3);
+    for (let attempt = 0; attempt < 6; attempt++) {
+      try {
+        if (o.countPaceMs) await sleep(o.countPaceMs);
+        return await o.bedrock.countTokens({ modelId: bareModelId(o.modelId), body });
+      } catch (err) {
+        if (err instanceof ThrottledError && attempt < 5) {
+          await sleep(1500 * (attempt + 1));
+          continue;
+        }
+        break;
+      }
     }
+    basis = 'approximated';
+    return Math.ceil(JSON.stringify(body).length / 3);
   };
   const bodyFor = (text: string) => ({
     anthropic_version: 'bedrock-2023-05-31',
@@ -141,14 +154,17 @@ export async function buildEstimate(o: LiveRunOptions): Promise<Estimate> {
     tools: o.system.tools,
     messages: [{ role: 'user', content: [{ type: 'text', text }] }],
   });
+  // Measured: the static prefix (system prompt + tool schemas) and ALL the question text in one call,
+  // each question then taking its share of the measured question tokens by length.
   const base = await count(bodyFor('x'));
-  const firstCall = new Map<string, number>();
-  await mapLimit(
-    o.cases,
-    6,
-    async (c) => void firstCall.set(c.id, await count(bodyFor(c.query))),
-    () => false
+  const totalQuestionTokens = Math.max(
+    1,
+    (await count(bodyFor(o.cases.map((c) => c.query).join('\n')))) - base
   );
+  const totalChars = o.cases.reduce((n, c) => n + c.query.length, 0) || 1;
+  const firstCall = new Map<string, number>();
+  for (const c of o.cases)
+    firstCall.set(c.id, base + Math.ceil((totalQuestionTokens * c.query.length) / totalChars));
 
   const fx = loadRawFixture();
   const sample = {

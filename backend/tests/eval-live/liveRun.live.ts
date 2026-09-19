@@ -117,6 +117,7 @@ describe('live generation eval (explicitly invoked; spends real money)', () => {
         mode: process.env.EVAL_LIVE_MODE === 'run' ? 'run' : 'estimate',
         confirm: process.env.EVAL_LIVE_CONFIRM,
         concurrency: 3,
+        countPaceMs: 600,
         systemPromptSha256: createHash('sha256').update(SYSTEM_PROMPT).digest('hex'),
         toolsSha256: createHash('sha256').update(JSON.stringify(tools)).digest('hex'),
         io: {

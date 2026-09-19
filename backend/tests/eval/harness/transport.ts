@@ -144,13 +144,19 @@ export function createAwsBedrock(region: string): BedrockLike {
       return { embedding: parsed.embedding, inputTokenCount: parsed.inputTextTokenCount };
     },
     async countTokens({ modelId, body }) {
-      const out = await client.send(
-        new CountTokensCommand({
-          modelId,
-          input: { invokeModel: { body: new TextEncoder().encode(JSON.stringify(body)) } },
-        })
-      );
-      return out.inputTokens ?? 0;
+      try {
+        const out = await client.send(
+          new CountTokensCommand({
+            modelId,
+            input: { invokeModel: { body: new TextEncoder().encode(JSON.stringify(body)) } },
+          })
+        );
+        return out.inputTokens ?? 0;
+      } catch (err) {
+        if ((err as Error).name === 'ThrottlingException')
+          throw new ThrottledError((err as Error).message);
+        throw err;
+      }
     },
   };
 }
