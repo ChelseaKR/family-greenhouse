@@ -1,7 +1,8 @@
 {
   "purpose": "The on-demand prices the live eval's cost estimate and spend meter use. Nothing else in the harness carries a price: an unknown model id has no entry here and the run refuses to start.",
   "source": "AWS Price List API, `aws pricing get-products --region us-east-1 --service-code AmazonBedrockFoundationModels`, servicename 'Claude Sonnet 4.6 (Amazon Bedrock Edition)', regionCode us-east-1, OnDemand terms.",
-  "retrievedOn": "2026-09-19",
+  "retrievedOn": "2026-10-01",
+  "history": "First retrieved 2026-09-19 (publication 2026-09-11T12:44:10Z); re-checked 2026-10-01 before the live run (publication 2026-09-30T00:19:12Z): the Sonnet 4.6 prices were unchanged.",
   "unit": "USD per one million tokens",
   "models": {
     "global.anthropic.claude-sonnet-4-6": {
@@ -16,7 +17,7 @@
         "USE1-MP:USE1_CacheReadInputTokenCount_Global-Units",
         "USE1-MP:USE1_CacheWriteInputTokenCount_Global-Units"
       ],
-      "priceListPublicationDate": "2026-09-11T12:44:10Z"
+      "priceListPublicationDate": "2026-09-30T00:19:12Z"
     },
     "us.anthropic.claude-sonnet-4-6": {
       "inputPerMTok": 3.3,
@@ -30,7 +31,7 @@
         "USE1-MP:USE1_CacheReadInputTokenCount-Units",
         "USE1-MP:USE1_CacheWriteInputTokenCount-Units"
       ],
-      "priceListPublicationDate": "2026-09-11T12:44:10Z"
+      "priceListPublicationDate": "2026-09-30T00:19:12Z"
     }
   },
   "embeddings": {

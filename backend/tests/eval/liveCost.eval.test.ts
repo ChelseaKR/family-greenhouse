@@ -509,12 +509,17 @@ describe('a recorded run replays byte-for-byte later (the cassette contract)', (
         c.query === 'How often should I fertilize my houseplants during the growing season?'
     );
     const fake = scriptedBedrock() as unknown as BedrockLike;
+    // evalNow is derived from the real clock exactly as liveRun.live.ts derives it (the hour
+    // floor). A fixed date here made this a calendar bomb: list_upcoming_tasks filters on
+    // Date.now(), so recording with today's clock against a fixture dated weeks earlier
+    // pulled extra tasks into the request and the replay read it as stale.
     const h = harness(
       {
         cases,
         bench: loadBenchmark()
           .filter((b) => b.category === 'corpus')
           .slice(0, 5),
+        evalNow: new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000).toISOString(),
       },
       fake
     );

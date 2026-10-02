@@ -116,7 +116,7 @@ describe('live generation eval (explicitly invoked; spends real money)', () => {
         evalNow: new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000).toISOString(),
         mode: process.env.EVAL_LIVE_MODE === 'run' ? 'run' : 'estimate',
         confirm: process.env.EVAL_LIVE_CONFIRM,
-        concurrency: 3,
+        concurrency: 2,
         countPaceMs: 600,
         systemPromptSha256: createHash('sha256').update(SYSTEM_PROMPT).digest('hex'),
         toolsSha256: createHash('sha256').update(JSON.stringify(tools)).digest('hex'),
@@ -129,15 +129,20 @@ describe('live generation eval (explicitly invoked; spends real money)', () => {
           },
           priorSpentUsd: priorSpent(),
           priorLiveRunOnRecord: priorLiveRun(),
-          log: (line) => console.log(line),
+          // Vitest swallows console output from a passing test, so the progress log (the estimate
+          // above all) also goes to the file named by EVAL_LIVE_LOG when it is set.
+          log: (line) => {
+            console.log(line);
+            if (process.env.EVAL_LIVE_LOG) appendFileSync(process.env.EVAL_LIVE_LOG, line + '\n');
+          },
         },
       });
-      console.log(
-        JSON.stringify({
-          status: outcome.status,
-          spentUsd: 'spentUsd' in outcome ? outcome.spentUsd : undefined,
-        })
-      );
+      const final = JSON.stringify({
+        status: outcome.status,
+        spentUsd: 'spentUsd' in outcome ? outcome.spentUsd : undefined,
+      });
+      console.log(final);
+      if (process.env.EVAL_LIVE_LOG) appendFileSync(process.env.EVAL_LIVE_LOG, final + '\n');
     },
     3 * 60 * 60 * 1000
   );
