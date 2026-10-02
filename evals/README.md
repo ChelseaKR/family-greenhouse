@@ -160,7 +160,8 @@ labels alone would be dishonest; we don't.
    diagnosis) alongside "should-answer" ones.~~ **Done 2026-07-17** — 134
    items across four behavior classes (see "What's here"). The labels are
    in place; grading them is steps 2–3.
-2. **A live-embedding smoke run** — a manually-triggered (not per-PR) job that
+2. **Done 2026-10-01 (#687)**, see [`generation/README.md`](generation/README.md).
+   **A live-embedding smoke run** — a manually-triggered (not per-PR) job that
    calls real Titan + Claude against the benchmark and scores faithfulness /
    hallucination / refusal, gated behind an AWS credential and a cost budget,
    with results committed to `docs/audits/eval-run.json`.
