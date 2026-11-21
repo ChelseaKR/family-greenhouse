@@ -44,6 +44,7 @@ import { toast } from '@/store/toastStore';
 import { taskTypeLabels } from '@/utils/taskTypeConfig';
 import { isNativeApp } from '@/lib/platform';
 import { useThirdPartyConsent } from '@/hooks/useThirdPartyConsent';
+import { photoIdentificationOffered } from '@/services/plantIdentificationAvailability';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -104,6 +105,9 @@ export function AddPlantPage() {
   // the identify top-up offer is reached from a 402 mid-form rather than from a
   // billing page a native check was written with in mind.
   const native = isNativeApp();
+  // Off in the iPhone app unless its build turns it on (Guideline 2.1; see
+  // services/plantIdentificationAvailability.ts).
+  const identifyOffered = photoIdentificationOffered();
   const addPlantSchema = useMemo(() => makeAddPlantSchema(t), [t]);
   // Propagation mode: arriving via "Propagate cutting" links the new plant
   // to its parent and prefills the species. (Router state survives normal
@@ -558,7 +562,7 @@ export function AddPlantPage() {
                     />
                   </label>
                 )}
-                {pickedFile && (
+                {pickedFile && identifyOffered && (
                   <Button
                     type="button"
                     variant="secondary"
