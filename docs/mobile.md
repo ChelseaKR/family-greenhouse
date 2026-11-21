@@ -129,18 +129,19 @@ each of those containers and parses the result to prove the GPS block is gone.
 ### Languages (iOS)
 
 **The iPhone app declares English and Spanish.** Every string inside the app
-is the web's (`src/i18n/locales`), but three things belong to the bundle, and
+is the web's (`src/i18n/locales`), but two things belong to the bundle, and
 until 0.53 it declared English only:
 
 - **The App Store's Languages line** is read from the bundle, so it said
   "English" over a full Spanish catalog.
-- **The language iOS gives the WKWebView.** iOS hands an app the first of the
-  person's preferred languages that the app declares, and WebKit reports that
-  as `navigator.languages`, which the i18n detector reads on a first launch
-  (`src/i18n/index.ts`). A choice made in Settings → Preferences is stored and
-  wins over it either way.
 - **The permission prompts.** iOS shows the camera and photo-library purpose
   strings, and its own buttons and system sheets, in the app's language.
+
+The web view's language never depended on it. On an iOS 26.5 simulator set to
+Spanish (Mexico), `navigator.languages` was `["es-MX"]` and the app opened in
+Spanish with the English-only bundle as well as with this one (2026-11-21), so
+the i18n detector (`src/i18n/index.ts`) already picked Spanish on a first
+launch. A choice made in Settings → Preferences is stored and wins either way.
 
 What declares them: `CFBundleLocalizations` (`en`, `es`) in `Info.plist`, `es`
 in the project's `knownRegions`, and an `InfoPlist.strings` for each language

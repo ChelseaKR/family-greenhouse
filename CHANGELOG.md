@@ -20,10 +20,9 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
 
 - **The iPhone app declares Spanish as well as English.** The bundle now lists
   `en` and `es` (`CFBundleLocalizations`, the project's known regions, and an
-  `InfoPlist.strings` for each), so the App Store can list both languages, a
-  Spanish iPhone's web view reports Spanish to the app on a first launch, and
+  `InfoPlist.strings` for each), so the App Store can list both languages and
   the camera and photo-library prompts read in Spanish ("…cuando tocas Tomar
-  foto…"). `tests/unit/config/iosLocalizations.test.ts` keeps the two files in
+  foto…"). The app itself already opened in Spanish on a Spanish iPhone. `tests/unit/config/iosLocalizations.test.ts` keeps the two files in
   step with `Info.plist` and with the app's own button names (docs/mobile.md,
   "Languages (iOS)").
 - **A way to give an outage household its 14 days.**

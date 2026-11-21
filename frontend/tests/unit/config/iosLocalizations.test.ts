@@ -10,10 +10,10 @@ import es from '@/i18n/locales/es/translation.json';
  * The languages the iPhone app declares, and the permission prompts iOS shows
  * in each (docs/mobile.md, "Languages").
  *
- * The web layer owns every string inside the app, but three things are the
- * bundle's alone: the App Store's Languages line, the language iOS gives the
- * WKWebView (so `navigator.languages`, which the i18n detector reads on a
- * first launch), and the purpose strings in the camera and photo prompts.
+ * The web layer owns every string inside the app, but two things are the
+ * bundle's alone: the App Store's Languages line and the purpose strings in
+ * the camera and photo prompts (the web view reports the phone's language
+ * either way).
  * Until 0.53 the bundle declared English only, so a Spanish iPhone got English
  * prompts and the listing read "English" over a full Spanish catalog.
  *
