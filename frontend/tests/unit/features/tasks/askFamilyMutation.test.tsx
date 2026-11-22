@@ -83,7 +83,7 @@ describe('useAskFamilyMutation', () => {
   it('celebrates only what actually went out', async () => {
     const toast = await ask({ recipients: [{ userId: 'u2', name: 'Priya' }], delivered: 1 });
     expect(toast.variant).toBe('success');
-    expect(toast.message).toBe('Asked 1 housemate');
+    expect(toast.message).toBe('Asked 1 roommate');
   });
 
   it('says nobody could be reached rather than claiming a delivered ask', async () => {
@@ -105,6 +105,6 @@ describe('useAskFamilyMutation', () => {
       delivered: 0,
     });
     expect(toast.variant).toBe('info');
-    expect(toast.message).toBe('Asked — but we couldn’t reach any of the 2 housemates just now');
+    expect(toast.message).toBe('Asked — but we couldn’t reach any of the 2 roommates just now');
   });
 });

@@ -41,6 +41,21 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
 
 ### Changed
 
+- **American English throughout the English site and app.** Temperatures now
+  read °F first with °C in parentheses everywhere a reader sees one: the
+  dashboard climate card ("39°F (4°C)"), the climate tips ("Low of 30°F (-1°C)
+  tonight."), the Move Day frost and heat lines, the reminder email's frost
+  line, a care guide and the assistant's worked example. The frost and heat
+  lines are still measured in Celsius; only the text changed, and Spanish keeps
+  Celsius. British spellings and words in the blog, care guides, help, Terms
+  and App Store description are now American: meter and centimeter (with feet
+  first), judgment, neighbor, parlor, theater, labeled, recognize,
+  sulfurous, canceled and canceling, "two weeks" for fortnight, "period" for
+  full stop, apartment for flat, fall for autumn (including the seasonal
+  cadence label), roommate for housemate and jar for jam jar. Quiet-hours help
+  gives times as 8:00 AM and 10:00 PM to 7:00 AM. The Terms wording changed, so
+  their effective date is set when the next release ships.
+
 - **The parlor palm and cyclamen guides answer the watering question in
   search results.** The parlor palm guide's title is now "How Often to Water a
   Parlor Palm: When the Surface Is Dry", and its description gives the guide's

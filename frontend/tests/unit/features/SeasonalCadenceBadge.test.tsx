@@ -36,7 +36,7 @@ describe('SeasonalCadenceBadge', () => {
       />
     );
     expect(screen.getByText(/every 14 days/)).toBeInTheDocument();
-    expect(screen.getByText(/autumn cadence/)).toBeInTheDocument();
+    expect(screen.getByText(/fall cadence/)).toBeInTheDocument();
     expect(screen.queryByText(/9 days/)).not.toBeInTheDocument();
   });
 
@@ -91,7 +91,7 @@ describe('SeasonalCadenceBadge', () => {
     // November is autumn, which this profile does not cover, so the base 9 is
     // what the schedule uses — and the badge says 9, not 21.
     expect(screen.getByText(/every 9 days/)).toBeInTheDocument();
-    expect(screen.getByText(/autumn cadence/)).toBeInTheDocument();
+    expect(screen.getByText(/fall cadence/)).toBeInTheDocument();
   });
 
   it('drops the "until" clause when the cadence never changes', () => {

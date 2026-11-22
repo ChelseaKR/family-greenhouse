@@ -9,9 +9,10 @@ export default function RoomLight() {
     <article className="prose-fg">
       <p className="lead">
         Every plant label says &ldquo;bright indirect light,&rdquo; which is a phrase that manages
-        to be both universal and useless. It describes a condition most rented flats have in about
-        one square metre of one room. Working out how much light you actually have is the single
-        highest-value plant skill there is, and it takes a day and no equipment.
+        to be both universal and useless. It describes a condition most rented apartments have in
+        about ten square feet (one square meter) of one room. Working out how much light you
+        actually have is the single highest-value plant skill there is, and it takes a day and no
+        equipment.
       </p>
 
       <h2>The shadow test</h2>
@@ -31,7 +32,7 @@ export default function RoomLight() {
         </li>
         <li>
           <strong>Faint shadow you have to look for.</strong> Medium to low light. Plenty of plants
-          cope: <a href="/care/pothos">pothos</a>, snake plants, cast iron plants, parlour palms.
+          cope: <a href="/care/pothos">pothos</a>, snake plants, cast iron plants, parlor palms.
         </li>
         <li>
           <strong>No shadow at all.</strong> Too dark for a plant to grow, whatever the label
@@ -46,15 +47,15 @@ export default function RoomLight() {
 
       <h2>Light falls off much faster than it looks like it should</h2>
       <p>
-        Your eyes adapt continuously, so a spot three metres from the window looks nearly as bright
-        as the sill. It isn&rsquo;t &mdash; not remotely. Light intensity drops off steeply with
-        distance from the source, which is why the plant on the windowsill thrives and the identical
-        plant on the shelf across the room slowly stretches and pales.
+        Your eyes adapt continuously, so a spot ten feet (three meters) from the window looks nearly
+        as bright as the sill. It isn&rsquo;t &mdash; not remotely. Light intensity drops off
+        steeply with distance from the source, which is why the plant on the windowsill thrives and
+        the identical plant on the shelf across the room slowly stretches and pales.
       </p>
       <p>
         The practical version: <strong>proximity to the window beats everything else</strong>. If a
-        plant is struggling, moving it a metre closer to the glass is usually more effective than
-        any other single change you can make, and it costs nothing.
+        plant is struggling, moving it three feet (a meter) closer to the glass is usually more
+        effective than any other single change you can make, and it costs nothing.
       </p>
 
       <h2>What direction your windows face</h2>
@@ -78,8 +79,8 @@ export default function RoomLight() {
         </li>
         <li>
           <strong>North-facing:</strong> steady, gentle, never direct. Not bad &mdash; just limited.
-          Right on a north window is a decent spot for low-light plants; three metres into a
-          north-facing room is not a plant location.
+          Right on a north window is a decent spot for low-light plants; ten feet (three meters)
+          into a north-facing room is not a plant location.
         </li>
       </ul>
       <p>
@@ -88,11 +89,11 @@ export default function RoomLight() {
         a whole category. Judge the actual spot, not the compass.
       </p>
 
-      <h2>What to do about a genuinely dark flat</h2>
+      <h2>What to do about a genuinely dark apartment</h2>
       <p>Three honest options, in the order I&rsquo;d try them.</p>
       <h3>1. Match the plants to the light</h3>
       <p>
-        The cheapest fix, and the one people resist. If your flat has one good window, put the
+        The cheapest fix, and the one people resist. If your apartment has one good window, put the
         light-hungry plants there and fill the dim corners with things that genuinely tolerate low
         light rather than things you wish did. A thriving pothos in a dark hallway looks better than
         a suffering <a href="/care/fiddle-leaf-fig">fiddle leaf fig</a> anywhere.
@@ -107,10 +108,10 @@ export default function RoomLight() {
       <p>
         Unglamorous and effective. A decent LED bulb in an ordinary lamp fitting is enough for a
         couple of plants; the strip kind works for a shelf. Two things matter more than the
-        specification: <strong>distance</strong> (close &mdash; think 30 centimetres, not across the
-        room) and <strong>consistency</strong>. Put it on a cheap plug-in timer for something like
-        twelve hours a day, because a light you remember to switch on is a light that&rsquo;s off
-        most of the time.
+        specification: <strong>distance</strong> (close &mdash; think a foot (30 centimeters), not
+        across the room) and <strong>consistency</strong>. Put it on a cheap plug-in timer for
+        something like twelve hours a day, because a light you remember to switch on is a light
+        that&rsquo;s off most of the time.
       </p>
       <p>
         You don&rsquo;t need the purple ones. Ordinary warm-white full-spectrum LEDs work and look
@@ -127,8 +128,8 @@ export default function RoomLight() {
         Two consequences worth acting on. Plants need much less water in winter, because they
         aren&rsquo;t growing much &mdash; keeping a summer watering schedule through December is a
         very common way to rot a plant. And a plant that looked fine all summer can start stretching
-        in autumn, which isn&rsquo;t a new problem so much as a seasonal one. Re-check your good
-        spots twice a year.
+        in fall, which isn&rsquo;t a new problem so much as a seasonal one. Re-check your good spots
+        twice a year.
       </p>
 
       <h2>Write the spot down</h2>

@@ -371,6 +371,25 @@ describe('composePassportNote', () => {
     expect(note).toContain('picked from the plant catalog');
   });
 
+  // American English: the September–November season reads "fall". The stored
+  // season key stays `autumn`.
+  it('names the autumn cadence "fall" in English', () => {
+    const note = noteOf(
+      summaryOf({
+        tasks: [
+          {
+            type: 'water',
+            customType: null,
+            frequency: 7,
+            seasonalCadences: [{ season: 'autumn', frequency: 10 }],
+          },
+        ],
+      })
+    );
+    expect(note).toContain('Water every 7 days (fall 10)');
+    expect(note).not.toMatch(/autumn/i);
+  });
+
   it('states every absence instead of omitting it', () => {
     const note = noteOf(
       summaryOf({

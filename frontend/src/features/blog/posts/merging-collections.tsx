@@ -30,7 +30,7 @@ export default function MergingCollections() {
       </p>
       <p>
         Expect some leaf drop in the first month regardless. That&rsquo;s adjustment, not a verdict
-        on your relationship or your new flat.
+        on your relationship or your new apartment.
       </p>
 
       <h2>Quarantine the incoming plants</h2>
@@ -41,10 +41,10 @@ export default function MergingCollections() {
       </p>
       <p>
         Pests travel between households exactly like this. One plant with a small spider mite
-        population that was in balance in a one-bedroom flat becomes an infestation across twenty
-        plants in a shared living room. Separate rooms, or even opposite ends of one room, plus a
-        proper look at the leaf undersides and where the stem meets the soil, is nearly all the
-        protection you need. It costs you three weeks of slightly awkward furniture.
+        population that was in balance in a one-bedroom apartment becomes an infestation across
+        twenty plants in a shared living room. Separate rooms, or even opposite ends of one room,
+        plus a proper look at the leaf undersides and where the stem meets the soil, is nearly all
+        the protection you need. It costs you three weeks of slightly awkward furniture.
       </p>
 
       <h2>The duplicate problem</h2>
@@ -54,7 +54,7 @@ export default function MergingCollections() {
         up two spots and produce a vaguely dispiriting effect.
       </p>
       <p>
-        Keep the healthier one, and give the other to a friend or a housemate or the office.
+        Keep the healthier one, and give the other to a friend or a roommate or the office.
         There&rsquo;s a temptation to keep both because they&rsquo;re each somebody&rsquo;s &mdash;
         which brings us to the actual issue.
       </p>
@@ -76,8 +76,8 @@ export default function MergingCollections() {
         two, &ldquo;ours&rdquo; can quietly mean &ldquo;yours, but now I feel responsible for them,
         and slightly resentful.&rdquo; And when a plant somebody has had for years dies in the
         merge, it lands harder than the other person expects &mdash; it was a thing they kept alive
-        through several flats, and it didn&rsquo;t survive moving in with you. Worth knowing before
-        you say &ldquo;it&rsquo;s just a plant.&rdquo;
+        through several apartments, and it didn&rsquo;t survive moving in with you. Worth knowing
+        before you say &ldquo;it&rsquo;s just a plant.&rdquo;
       </p>
       <p>
         The fix isn&rsquo;t romantic but it works: name who is responsible for each plant, out loud,
@@ -109,7 +109,7 @@ export default function MergingCollections() {
         </li>
         <li>
           <strong>Check pet safety if the household gained an animal.</strong> A collection that was
-          fine in a flat with no pets is a different question in a home with a cat that chews
+          fine in an apartment with no pets is a different question in a home with a cat that chews
           leaves. Our free <a href="/pet-safe">pet-safe checker</a> gives you the per-plant answer,
           and the <a href="/blog/most-common-toxic-houseplants-and-safer-swaps">safer-swaps post</a>{' '}
           covers what to do about the ones that don&rsquo;t pass.
@@ -131,7 +131,7 @@ export default function MergingCollections() {
       </p>
       <p>
         A shared spreadsheet does the job too. What matters is that after the boxes are unpacked,
-        every plant in the flat has exactly one name next to it.
+        every plant in the apartment has exactly one name next to it.
       </p>
     </article>
   );

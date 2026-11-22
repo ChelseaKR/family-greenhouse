@@ -324,7 +324,24 @@ describe('reminderEmail — climate', () => {
     const { body } = composeReminderEmail(
       input({ climate: { status: 'read', rain: false, frostLowC: 2.4 } })
     );
-    expect(body).toContain('A low of 2°C is forecast tonight — bring tender plants indoors.');
+    expect(body).toContain(
+      'A low of 36°F (2°C) is forecast tonight — bring tender plants indoors.'
+    );
+  });
+
+  it('leads the frost low with °F and keeps °C in parentheses, below freezing too', () => {
+    const { body } = composeReminderEmail(
+      input({ climate: { status: 'read', rain: false, frostLowC: -0.6 } })
+    );
+    expect(body).toContain('A low of 30°F (-1°C) is forecast tonight');
+  });
+
+  it('keeps the Spanish frost line in Celsius only', () => {
+    const { body } = composeReminderEmail(
+      input({ locale: 'es', climate: { status: 'read', rain: false, frostLowC: 2.4 } })
+    );
+    expect(body).toContain('Se prevé una mínima de 2 °C esta noche');
+    expect(body).not.toContain('°F');
   });
 });
 
