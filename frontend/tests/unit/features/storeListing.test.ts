@@ -102,6 +102,6 @@ describe('App Store keywords', () => {
 
   it('is the list docs/APP-STORE.md tells the submitter to paste', () => {
     const doc = read('docs/APP-STORE.md');
-    expect(doc).toContain(`\`${KEYWORDS}\` (97/100 chars)`);
+    expect(doc).toContain(`\`${KEYWORDS}\` (87/100 chars)`);
   });
 });
