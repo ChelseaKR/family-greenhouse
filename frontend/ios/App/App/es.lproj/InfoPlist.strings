@@ -1,0 +1,12 @@
+/*
+  InfoPlist.strings (es)
+
+  The permission prompts iOS shows for this app, in Spanish. Keep the keys and
+  the meaning in step with Info.plist and the other lproj; the frontend test
+  tests/unit/config/iosLocalizations.test.ts checks both.
+*/
+
+"NSCameraUsageDescription" = "Family Greenhouse usa la cámara solo cuando tocas Tomar foto, para fotografiar una planta para su perfil, identificarla o revisar una hoja. Los datos de ubicación se quitan de la foto antes de subirla.";
+
+"NSPhotoLibraryUsageDescription" = "Family Greenhouse abre tus fotos solo cuando tocas Elegir foto, y usa solo la foto de la planta que elijas. Los datos de ubicación se quitan antes de subirla.";
+

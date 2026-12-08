@@ -30,6 +30,7 @@
 		A11E001A0000000000000024 /* NativeIntroPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11E001B0000000000000025 /* NativeIntroPlugin.swift */; };
 		A11E001C0000000000000026 /* NativeReviewPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11E001D0000000000000027 /* NativeReviewPlugin.swift */; };
 		A11E001E0000000000000028 /* NativePurchasesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11E001F0000000000000029 /* NativePurchasesPlugin.swift */; };
+		A11E0021000000000000002B /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A11E0022000000000000002C /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -60,6 +61,8 @@
 		A11E001D0000000000000027 /* NativeReviewPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeReviewPlugin.swift; sourceTree = "<group>"; };
 		A11E001F0000000000000029 /* NativePurchasesPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePurchasesPlugin.swift; sourceTree = "<group>"; };
 		A11E0020000000000000002A /* FamilyGreenhouse.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = FamilyGreenhouse.storekit; sourceTree = "<group>"; };
+		A11E0023000000000000002D /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A11E0024000000000000002E /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -115,6 +118,7 @@
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
+				A11E0022000000000000002C /* InfoPlist.strings */,
 				A11E00030000000000000003 /* App.entitlements */,
 				A11E00020000000000000002 /* PrivacyInfo.xcprivacy */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
@@ -168,6 +172,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				es,
 				Base,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
@@ -195,6 +200,7 @@
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				A11E00010000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
+				A11E0021000000000000002B /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -240,6 +246,15 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		A11E0022000000000000002C /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A11E0023000000000000002D /* en */,
+				A11E0024000000000000002E /* es */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

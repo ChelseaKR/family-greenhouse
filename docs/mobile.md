@@ -126,6 +126,37 @@ check, sitter photos and caretaker photos.
 `tests/unit/utils/imageMetadata.test.ts` builds photos carrying a location in
 each of those containers and parses the result to prove the GPS block is gone.
 
+### Languages (iOS)
+
+**The iPhone app declares English and Spanish.** Every string inside the app
+is the web's (`src/i18n/locales`), but two things belong to the bundle, and
+until 0.53 it declared English only:
+
+- **The App Store's Languages line** is read from the bundle, so it said
+  "English" over a full Spanish catalog.
+- **The permission prompts.** iOS shows the camera and photo-library purpose
+  strings, and its own buttons and system sheets, in the app's language.
+
+The web view's language never depended on it. On an iOS 26.5 simulator set to
+Spanish (Mexico), `navigator.languages` was `["es-MX"]` and the app opened in
+Spanish with the English-only bundle as well as with this one (2026-11-21), so
+the i18n detector (`src/i18n/index.ts`) already picked Spanish on a first
+launch. A choice made in Settings → Preferences is stored and wins either way.
+
+What declares them: `CFBundleLocalizations` (`en`, `es`) in `Info.plist`, `es`
+in the project's `knownRegions`, and an `InfoPlist.strings` for each language
+(`App/en.lproj`, `App/es.lproj`) in the App target's resources. `Info.plist`
+keeps the English purpose strings as the fallback, and `en.lproj` repeats them
+word for word. `tests/unit/config/iosLocalizations.test.ts` holds all of it:
+both languages declared, every purpose key translated into each, English equal
+to `Info.plist`, and each prompt naming the button the person just tapped
+(`plants.photoPicker.take` and `.choose`) in that language. Adding a purpose
+key to `Info.plist` fails that test until both files carry it.
+
+The push permission prompt has no purpose string; iOS writes all of it, in the
+app's language. The reminder buttons are chosen in `AppDelegate.swift` from the
+device's first preferred language (see "Push notifications").
+
 ### Deep links
 
 **iOS: wired in the app, not yet in a shipped build.**
