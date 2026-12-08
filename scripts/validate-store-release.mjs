@@ -596,6 +596,16 @@ if (templateValues.get('VITE_APP_STORE_PURCHASES') !== 'false') {
       'products and the server switch are in place (docs/mobile.md, "In-App Purchase")'
   );
 }
+// "Identify from photo" in the iPhone app is off per build too: production has
+// no Plant.id key, and a button that can only answer "unavailable" is a dead
+// end in App Review (services/plantIdentificationAvailability.ts).
+if (templateValues.get('VITE_IOS_PLANT_IDENTIFICATION') !== 'false') {
+  fail(
+    `${envExamplePath} must set VITE_IOS_PLANT_IDENTIFICATION=false; identification in the ` +
+      'iPhone app is turned on per build, in the local .env.mobile.production, once production ' +
+      'has a Plant.id key'
+  );
+}
 
 // "Native push UI must remain hidden for this release" used to be a warn()
 // string, and warn() never touches the exit code (#469, #470) — a requirement
