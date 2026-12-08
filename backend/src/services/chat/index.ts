@@ -146,7 +146,7 @@ Rules:
 2. Keep answers concise (3–6 sentences for most questions, lists only when
    the question is explicitly asking for one).
 3. When you recommend an action, anchor it in the data you just looked up.
-   "Your Monstera was watered 11 days ago and the forecast is 32°C tomorrow,
+   "Your Monstera was watered 11 days ago and the forecast is 90°F (32°C) tomorrow,
    so water it today" beats "water your Monstera today".
 4. Refuse to recommend or speculate on pesticide/herbicide/fertilizer dosing
    beyond what a major nursery website would publish — redirect to "consult

@@ -11,6 +11,7 @@ import { GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { dynamodb, TABLE_NAME } from '../utils/dynamodb.js';
 import { logger } from '../utils/logger.js';
 import { optionalEnv } from '../utils/env.js';
+import { formatTemperature } from '../utils/temperature.js';
 import * as weather from './weather.js';
 import type { WeatherSnapshot, GeocodeResult } from './weather.js';
 
@@ -305,7 +306,7 @@ export function deriveClimateTips(snapshot: WeatherSnapshot): ClimateTip[] {
     tips.push({
       level: 'warning',
       appliesTo: ['outdoor', 'tropical'],
-      message: `Low of ${Math.round(todayLow)}°C tonight. Bring tender plants indoors.`,
+      message: `Low of ${formatTemperature(todayLow)} tonight. Bring tender plants indoors.`,
     });
   }
 
@@ -322,7 +323,7 @@ export function deriveClimateTips(snapshot: WeatherSnapshot): ClimateTip[] {
     tips.push({
       level: 'warning',
       appliesTo: [],
-      message: `Hot today (${Math.round(snapshot.tempC)}°C). Check soil moisture more often than usual.`,
+      message: `Hot today: ${formatTemperature(snapshot.tempC)}. Check soil moisture more often than usual.`,
     });
   }
 

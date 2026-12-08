@@ -101,7 +101,7 @@ describe('terms: the commercial sections render', () => {
 
   it('states in English that subscriptions renew automatically until cancelled', () => {
     const { container } = renderEnglish();
-    expect(container.textContent).toContain('renew automatically until they are cancelled');
+    expect(container.textContent).toContain('renew automatically until they are canceled');
   });
 
   it('states in Spanish that subscriptions renew automatically until cancelled', () => {

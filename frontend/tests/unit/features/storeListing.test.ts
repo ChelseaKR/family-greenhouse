@@ -33,7 +33,7 @@ describe('App Store description', () => {
   it('names In-App Purchase, the renewal terms and the Terms of Use', () => {
     expect(description).toContain('available in the app through In-App Purchase');
     expect(description).toContain(
-      'A subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period.'
+      'A subscription renews automatically unless it is canceled at least 24 hours before the end of the current period.'
     );
     expect(description).toContain('Terms of Use: https://familygreenhouse.net/legal/terms');
   });
