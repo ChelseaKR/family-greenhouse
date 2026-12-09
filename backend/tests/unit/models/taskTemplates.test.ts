@@ -232,3 +232,62 @@ describe('suggestTemplate: the houseplants people actually own', () => {
     expect(clashes).toEqual([]);
   });
 });
+
+describe('suggestTemplate: the holiday plants people bring home in December', () => {
+  // Each row is a commonName, scientificName or alsoKnownAs entry from the
+  // matching care guide in frontend/src/features/care/careGuides.ts, mapped
+  // to the template built from that guide. Before these templates existed,
+  // rosemary landed on the herb bundle (every 3 days) and amaryllis on
+  // nothing.
+  const CASES: Array<[string, string]> = [
+    // amaryllis
+    ['Amaryllis', 'amaryllis'],
+    ['Hippeastrum', 'amaryllis'],
+    ['Dutch Amaryllis', 'amaryllis'],
+    ['Barbados Lily', 'amaryllis'],
+    // rosemary
+    ['Rosemary', 'rosemary'],
+    ['Salvia rosmarinus', 'rosemary'],
+    ['Rosemary Tree', 'rosemary'],
+    ['Rosemary Topiary', 'rosemary'],
+    ['Rosmarinus officinalis', 'rosemary'],
+  ];
+
+  it.each(CASES)('matches %s to %s', (species, templateId) => {
+    expect(suggestTemplate(species)?.id).toBe(templateId);
+  });
+
+  it('keeps the generic names on their existing bundles', () => {
+    expect(suggestTemplate('sweet basil')?.id).toBe('herb');
+    expect(suggestTemplate('Thyme')?.id).toBe('herb');
+    expect(suggestTemplate('Oregano')?.id).toBe('herb');
+  });
+
+  it('waters rosemary about weekly, as its guide says, not every 3 days', () => {
+    const water = suggestTemplate('Rosemary')?.tasks.find((t) => t.type === 'water');
+    expect(water?.frequencyDays).toBe(7);
+  });
+
+  it('waters a blooming amaryllis weekly, the once end of its guide', () => {
+    const water = suggestTemplate('Amaryllis')?.tasks.find((t) => t.type === 'water');
+    expect(water?.frequencyDays).toBe(7);
+  });
+
+  it('puts the soil rule in the note of every holiday watering task', () => {
+    for (const id of ['amaryllis', 'rosemary']) {
+      const tpl = TEMPLATES.find((t) => t.id === id);
+      const water = tpl?.tasks.find((t) => t.type === 'water');
+      expect(water?.notes, `${id}: watering task needs its soil rule`).toBeTruthy();
+    }
+  });
+
+  it('adds no template for a holiday plant whose guide cites no number of days', () => {
+    // IA decision D3: no interval is invented for a guide that cites none.
+    // The christmas-cactus, poinsettia, paperwhite and norfolk-island-pine
+    // guides give no count of days between waterings.
+    const ids = TEMPLATES.map((t) => t.id);
+    for (const id of ['holiday-cactus', 'poinsettia', 'paperwhite', 'norfolk-island-pine']) {
+      expect(ids).not.toContain(id);
+    }
+  });
+});
