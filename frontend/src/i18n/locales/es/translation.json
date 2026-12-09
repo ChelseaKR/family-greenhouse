@@ -3638,7 +3638,8 @@
     "webBilledByApple": "{{plan}} se cobra a través del App Store. Cámbialo o cancélalo en los ajustes de suscripciones de tu iPhone (Ajustes, tu nombre, Suscripciones).",
     "plansInSettings": "Los planes están en Ajustes → Estado del plan, donde una persona administradora del hogar puede suscribirse.",
     "includesGarden": "Hasta {{plants}} plantas en un hogar, cualquier número de personas, el asistente de cuidados y enlaces de cuidador de hasta {{sitterDays}} días.",
-    "includesGreenhouse": "Todo lo de Garden, más cualquier número de hogares con hasta {{plants}} plantas en cada uno, plazas de cuidador, un enlace de pantalla de pared y claves de API."
+    "includesGreenhouse": "Todo lo de Garden, más cualquier número de hogares con hasta {{plants}} plantas en cada uno, plazas de cuidador, un enlace de pantalla de pared y claves de API.",
+    "adultRequired": "Solo una persona adulta puede contratar un plan de pago. Pide a tu madre, padre o tutor que se suscriba desde su cuenta."
   },
   "thirdPartyConsent": {
     "allow": "Permitir",
@@ -3709,5 +3710,10 @@
       "repot": "Trasplante",
       "custom": "Otras"
     }
+  },
+  "ageGate": {
+    "title": "Las cuentas de Family Greenhouse empiezan a los {{age}} años",
+    "body": "Tu cuenta de Apple indica una edad menor de {{age}} años, así que esta app no puede crear una cuenta, iniciar sesión ni aceptar una invitación a un hogar aquí. No se guardó nada.",
+    "parent": "Madres, padres y tutores: pueden cuidar las plantas juntos desde su propia cuenta. Si creen que esto es un error, o quieren que se elimine una cuenta, escriban a <supportLink>{{supportEmail}}</supportLink>."
   }
 }
