@@ -47,6 +47,7 @@ import { useAuthStore } from '@/store/authStore';
 import { PhotoTimeline } from './PhotoTimeline';
 import { CareGuidanceCard } from './CareGuidanceCard';
 import { CareGuideCard } from './CareGuideCard';
+import { careGuideForPlant } from '@/features/care/careGuideAliases';
 import { PetToxicityNote } from './PetToxicityNote';
 import { NoCareDataNotice } from './NoCareDataNotice';
 import { CareReportCard } from './CareReportCard';
@@ -689,6 +690,8 @@ export function PlantDetailPage() {
       {/* Curated care guidance — only renders if plant.species matches a known entry */}
       <CareGuidanceCard species={plant.species} plantName={plant.name} />
 
+      <CareGuidePageLink species={plant.species} name={plant.name} />
+
       {/* When neither the curated guide nor a Perenual match exists, both the
           care guide and suggested schedule are hidden. Say so honestly rather
           than leaving an unexplained blank where care guidance would be. */}
@@ -1102,5 +1105,33 @@ function SnoozeMenu({ isSnoozing, onPick }: SnoozeMenuProps) {
         ))}
       </ul>
     </details>
+  );
+}
+
+/**
+ * A link to our own cited `/care/<slug>` guide when the plant's species (or,
+ * with no species, its name) is one of the guides. careGuideAliases.ts
+ * decides the match and answers null when unsure, so a plant with no guide
+ * shows nothing here.
+ *
+ * English only: the guides are written in English, and a Spanish screen may
+ * show no English (spanishFirstScreens.test.tsx), which the guide's name in
+ * the link and the page behind it both would be.
+ */
+function CareGuidePageLink({ species, name }: { species: string | null; name: string }) {
+  const { t, i18n } = useTranslation();
+  const english = (i18n.resolvedLanguage ?? i18n.language ?? 'en').startsWith('en');
+  if (!english) return null;
+  const guide = careGuideForPlant({ species, name });
+  if (!guide) return null;
+  return (
+    <p>
+      <Link
+        to={`/care/${guide.slug}`}
+        className="inline-flex min-h-touch items-center font-medium text-primary-700 underline hover:text-primary-800"
+      >
+        {t('plantSafetyPage.careGuideLink', { name: guide.commonName })}
+      </Link>
+    </p>
   );
 }
