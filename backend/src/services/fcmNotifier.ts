@@ -1,5 +1,7 @@
 import { createSign } from 'node:crypto';
-import { GetSecretValueCommand, SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
+// Type-only: the Secrets Manager SDK loads on the first credential read
+// (issue #730), not at every cold start of the bundles that import this.
+import type { SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
 import { z } from 'zod';
 import { logger } from '../utils/logger.js';
 // Borrowed from the SMS channel rather than written twice: collapse keys are
@@ -128,7 +130,9 @@ const MAX_COLLAPSE_ID_BYTES = 64;
 
 let secretsClient: SecretsManagerClient | null = null;
 
-function secrets(): SecretsManagerClient {
+function secrets({
+  SecretsManagerClient,
+}: typeof import('@aws-sdk/client-secrets-manager')): SecretsManagerClient {
   if (!secretsClient) {
     secretsClient = new SecretsManagerClient({ region: process.env.AWS_REGION || 'us-east-1' });
   }
@@ -175,7 +179,8 @@ async function resolveCredentials(): Promise<CredentialState> {
   }
 
   try {
-    const result = await secrets().send(new GetSecretValueCommand({ SecretId: secretId }));
+    const sm = await import('@aws-sdk/client-secrets-manager');
+    const result = await secrets(sm).send(new sm.GetSecretValueCommand({ SecretId: secretId }));
     const raw = result.SecretString?.trim();
     if (!raw) throw new Error('secret has no string value');
     const parsed = serviceAccountSchema.parse(JSON.parse(raw));

@@ -79,12 +79,6 @@ import {
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import type { QueryCommandInput } from '@aws-sdk/lib-dynamodb';
-import {
-  CopyObjectCommand,
-  DeleteObjectCommand,
-  ListObjectsV2Command,
-  S3Client,
-} from '@aws-sdk/client-s3';
 import { dynamodb, TABLE_NAME } from '../utils/dynamodb.js';
 import { optionalEnv } from '../utils/env.js';
 import { logger } from '../utils/logger.js';
@@ -497,6 +491,10 @@ function copySource(bucket: string, key: string): string {
 export async function moveImagePrefix(fromPrefix: string, toPrefix: string): Promise<number> {
   const bucket = optionalEnv('IMAGES_BUCKET');
   if (!bucket) return 0;
+  // Loaded on use (issue #730): the S3 SDK is a cold-start cost for every
+  // bundle that imports this service, and only a trash move touches photos.
+  const { CopyObjectCommand, DeleteObjectCommand, ListObjectsV2Command, S3Client } =
+    await import('@aws-sdk/client-s3');
   const s3 = new S3Client({ region: process.env.AWS_REGION || 'us-east-1' });
   let continuationToken: string | undefined;
   let moved = 0;

@@ -1,9 +1,13 @@
-import { SNSClient, PublishCommand } from '@aws-sdk/client-sns';
+// Type-only at module scope: the SNS SDK is loaded on the first real send
+// (issue #730). Fifteen bundles import this module, SMS is off by default, and
+// evaluating the SDK at every cold start is wasted init time.
+import type { SNSClient } from '@aws-sdk/client-sns';
 import { logger } from '../utils/logger.js';
 
 let cachedClient: SNSClient | null = null;
+type SnsSdk = typeof import('@aws-sdk/client-sns');
 
-function sns(): SNSClient {
+function sns({ SNSClient }: SnsSdk): SNSClient {
   if (!cachedClient) {
     cachedClient = new SNSClient({
       region: process.env.AWS_REGION || 'us-east-1',
@@ -72,8 +76,9 @@ export async function sendSms(msg: SmsMessage): Promise<boolean> {
     return false;
   }
 
-  await sns().send(
-    new PublishCommand({
+  const snsSdk = await import('@aws-sdk/client-sns');
+  await sns(snsSdk).send(
+    new snsSdk.PublishCommand({
       PhoneNumber: msg.to,
       Message: text,
       MessageAttributes: {
