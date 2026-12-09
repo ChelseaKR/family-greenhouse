@@ -465,3 +465,31 @@ describe('pet-safety turns are held until the guard passes (ADR 0011)', () => {
     expect(deltas).toEqual(['Spider plant is non-toxic to cats.']);
   });
 });
+
+describe('treatment questions are held until the guard passes (#892)', () => {
+  it('never streams a treatment strength stated with nothing retrieved', async () => {
+    const text = 'Try a hydrogen peroxide soil drench (3% solution diluted with water).';
+    vi.mocked(invokeChatModelStream).mockReturnValueOnce(
+      mockedStream(['Try a hydrogen peroxide soil drench ', '(3% solution diluted with water).'], {
+        content: [{ type: 'text', text }],
+        stopReason: 'end_turn',
+        inputTokens: 100,
+        outputTokens: 10,
+        costUsd: 0.0003,
+      })
+    );
+
+    const events = await collect({
+      userId: 'u1',
+      householdId: 'hh-1',
+      message: 'How much hydrogen peroxide should I use for fungus gnats?',
+    });
+    const delivered = events
+      .filter((event) => event.type === 'delta')
+      .map((event) => (event.type === 'delta' ? event.text : ''))
+      .join('');
+
+    expect(delivered).toBe(GROUNDING_BLOCK_MESSAGE);
+    expect(delivered).not.toContain('3%');
+  });
+});
