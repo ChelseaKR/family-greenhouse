@@ -32,6 +32,7 @@ import {
   sentenceName,
   type CareToxicity,
 } from './careToxicity';
+import { careCtaSentence } from './careCtaCopy';
 
 const SITE = SITE_URL;
 
@@ -435,8 +436,12 @@ export function CareGuidePage() {
           className="mt-6 flex flex-col items-start gap-3 rounded-xl border border-primary-200 bg-primary-50 p-5 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-sm text-gray-700">
-            Family Greenhouse tracks your {sentenceName(guide.commonName)}’s schedule and reminds
-            the right person in your household. Free for up to 8 plants, no card.
+            {careCtaSentence(guide.slug) ?? (
+              <>
+                Family Greenhouse tracks your {sentenceName(guide.commonName)}’s schedule and
+                reminds the right person in your household. Free for up to 8 plants, no card.
+              </>
+            )}
           </p>
           <Link
             to={registerHref}
