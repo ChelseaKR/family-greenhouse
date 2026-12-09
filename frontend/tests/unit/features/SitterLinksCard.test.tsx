@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
@@ -372,5 +372,114 @@ describe('SitterLinksCard plan caps', () => {
       await screen.findByText(/keeps 1 live sitter link at a time\. Revoke the current one/)
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /create sitter link/i })).toBeDisabled();
+  });
+});
+
+/**
+ * Mid-trip, a link that stops working within 48 hours says so, with the end
+ * time in the household's zone and a next step the plan actually allows.
+ */
+describe('SitterLinksCard ending-soon state', () => {
+  const endsTomorrow = {
+    id: 'l1',
+    label: 'Neighbor',
+    status: 'active',
+    createdBy: 'user-1',
+    startsAt: iso(-5 * DAY),
+    expiresAt: iso(DAY),
+  };
+
+  function renderWithZone(
+    links: unknown[],
+    plan: 'seedling' | 'garden',
+    timeZone: string | null = null
+  ) {
+    signInAs('admin');
+    server.use(
+      http.get(`${API}/plants`, () => HttpResponse.json([])),
+      http.get(`${API}/households/hh-1/sitter-links`, () => HttpResponse.json(links)),
+      http.get(`${API}/billing/me`, () => HttpResponse.json({ planId: plan })),
+      http.get(`${API}/billing/plans`, () =>
+        HttpResponse.json({
+          paymentsAvailable: true,
+          plans: [
+            {
+              id: 'seedling',
+              name: 'Seedling',
+              monthlyPrice: 0,
+              features: { awayKit: false },
+              limits: { sitterLinkMaxDays: 7, sitterLinksActive: 1 },
+            },
+            {
+              id: 'garden',
+              name: 'Garden',
+              monthlyPrice: 2.99,
+              features: { awayKit: true },
+              limits: { sitterLinkMaxDays: 90, sitterLinksActive: 10 },
+            },
+          ],
+        })
+      )
+    );
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    return render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <SitterLinksCard householdId="hh-1" timeZone={timeZone} />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+  }
+
+  it('Garden: names the end in the household zone and sets a new link to start that day', async () => {
+    const user = userEvent.setup();
+    renderWithZone([endsTomorrow], 'garden', 'Asia/Tokyo');
+
+    const notice = await screen.findByTestId('sitter-link-ending-soon');
+    expect(within(notice).getByText('Neighbor ends soon')).toBeInTheDocument();
+    // Tokyo's short zone name, printed so a traveler elsewhere is not off by hours.
+    expect(within(notice).getByText(/This link stops working .*GMT\+9/)).toBeInTheDocument();
+    expect(screen.getByText('Ends soon')).toBeInTheDocument();
+    expect(screen.queryByTestId('going-away-offer')).not.toBeInTheDocument();
+
+    await user.click(
+      await within(notice).findByRole('button', { name: 'Start the new link that day' })
+    );
+    const starts = screen.getByLabelText('Starts (optional)') as HTMLInputElement;
+    const end = new Date(endsTomorrow.expiresAt);
+    const expected = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+    expect(starts.value).toBe(expected);
+  });
+
+  it('Seedling: says a second link cannot wait in line, and shows the Garden offer once', async () => {
+    renderWithZone([endsTomorrow], 'seedling');
+
+    const notice = await screen.findByTestId('sitter-link-ending-soon');
+    expect(
+      within(notice).getByText(/a new one can be created only after this one ends/)
+    ).toBeInTheDocument();
+    const offer = await within(notice).findByTestId('going-away-offer');
+    expect(offer).toHaveAttribute('data-reason', 'second');
+    expect(screen.getAllByTestId('going-away-offer')).toHaveLength(1);
+    expect(
+      within(notice).queryByRole('button', { name: 'Start the new link that day' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('a link with a week left, a revoked link, and an expired link show no warning', async () => {
+    renderWithZone(
+      [
+        { ...endsTomorrow, id: 'week', label: 'Week', expiresAt: iso(7 * DAY) },
+        { ...endsTomorrow, id: 'rev', label: 'Revoked', status: 'revoked' },
+        { ...endsTomorrow, id: 'old', label: 'Old', expiresAt: iso(-DAY) },
+      ],
+      'garden'
+    );
+
+    expect(await screen.findByText('Week')).toBeInTheDocument();
+    expect(screen.queryByTestId('sitter-link-ending-soon')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ends soon')).not.toBeInTheDocument();
   });
 });
