@@ -54,7 +54,7 @@ describe('deferred legal catalog', () => {
     expect(leafKeys(esTranslation).filter((k) => k.startsWith('legal.'))).toEqual([]);
   });
 
-  it('carries the same 130 keys in both locales, all rooted at `legal.`', () => {
+  it('carries the same 138 keys in both locales, all rooted at `legal.`', () => {
     const en = leafKeys(enLegal).sort();
     const es = leafKeys(esLegal).sort();
     expect(en).toEqual(es);
@@ -73,8 +73,9 @@ describe('deferred legal catalog', () => {
     // of the Terms (ADR 0041), +5 for the Terms' operator section, its
     // paid-links section (ADR 0038), and the not-veterinary-advice line, +1
     // for the time-zone collection bullet (0.48.0), +1 for Apple In-App
-    // Purchase as a named third party in the privacy policy (ADR 0041).
-    expect(en).toHaveLength(137);
+    // Purchase as a named third party in the privacy policy (ADR 0041), +1 for
+    // the iPhone age range in the privacy policy (age assurance).
+    expect(en).toHaveLength(138);
     expect(en.every((k) => k.startsWith('legal.'))).toBe(true);
   });
 

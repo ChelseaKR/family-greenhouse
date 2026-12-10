@@ -532,7 +532,7 @@
     "changeQuestion": "Can I change or cancel later?",
     "changeAnswer": "Yes. Plan changes and cancellation are self-service from Settings → Plan status, which opens our payment provider's portal. Canceling returns your household to the free Seedling tier at the end of the paid period.",
     "whereQuestion": "Where do I buy?",
-    "whereAnswer": "Plan changes happen inside your account, under Settings → Plan status, and are made by a household admin. Purchases are not offered in the mobile apps.",
+    "whereAnswer": "Plan changes happen inside your account, under Settings → Plan status, and are made by a household admin. In the iPhone app you can subscribe through the App Store; on the web, checkout is through Stripe. A plan bought either way covers the whole household. The Android app doesn't offer purchases yet.",
     "dataQuestion": "What happens to existing data?",
     "dataAnswerHeld": "Existing plants, household records, tasks, and care history remain available under the current plan limits. The hold does not delete user data.",
     "dataAnswerOpen": "Nothing is deleted when a plan changes. If a downgrade puts you over the new caps, existing plants, members and homes stay readable and editable — only adding more is blocked until you are back under the limit. Export and your care history are never behind a plan.",
@@ -3556,7 +3556,8 @@
     "webBilledByApple": "{{plan}} is billed through the App Store. Change or cancel it in your iPhone’s subscription settings (Settings, your name, Subscriptions).",
     "plansInSettings": "Plans are in Settings → Plan status, where a household admin can subscribe.",
     "includesGarden": "Up to {{plants}} plants in one home, any number of people, the plant care assistant, and plant sitter links of up to {{sitterDays}} days.",
-    "includesGreenhouse": "Everything in Garden, plus any number of homes with up to {{plants}} plants in each, caretaker seats, a wall display link and API keys."
+    "includesGreenhouse": "Everything in Garden, plus any number of homes with up to {{plants}} plants in each, caretaker seats, a wall display link and API keys.",
+    "adultRequired": "Only an adult can start a paid plan. Ask a parent or guardian to subscribe from their account."
   },
   "thirdPartyConsent": {
     "allow": "Allow",
@@ -3626,5 +3627,10 @@
       "repot": "Repotting",
       "custom": "Other"
     }
+  },
+  "ageGate": {
+    "title": "Family Greenhouse accounts start at {{age}}",
+    "body": "Your Apple Account shows an age under {{age}}, so this app can’t create an account, sign in or accept a household invitation here. Nothing was saved.",
+    "parent": "Parents and guardians: you can care for plants together from your own account. If you think this is wrong, or you want an account deleted, email <supportLink>{{supportEmail}}</supportLink>."
   }
 }

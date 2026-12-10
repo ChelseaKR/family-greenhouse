@@ -545,7 +545,7 @@
     "changeQuestion": "¿Puedo cambiar o cancelar más adelante?",
     "changeAnswer": "Sí. Los cambios de plan y la cancelación se gestionan desde Ajustes → Estado del plan, que abre el portal de nuestro proveedor de pagos. Al cancelar, tu hogar vuelve al plan gratuito Seedling al final del periodo pagado.",
     "whereQuestion": "¿Dónde se compra?",
-    "whereAnswer": "Los cambios de plan se hacen dentro de tu cuenta, en Ajustes → Estado del plan, y los realiza una persona administradora del hogar. Las compras no están disponibles en las aplicaciones móviles.",
+    "whereAnswer": "Los cambios de plan se hacen dentro de tu cuenta, en Ajustes → Estado del plan, y los realiza una persona administradora del hogar. En la aplicación para iPhone puedes suscribirte a través de la App Store; en la web, el pago se hace con Stripe. Un plan comprado de cualquiera de las dos formas cubre todo el hogar. La aplicación para Android todavía no ofrece compras.",
     "dataQuestion": "¿Qué pasa con los datos existentes?",
     "dataAnswerHeld": "Las plantas, los registros del hogar, las tareas y el historial de cuidados siguen disponibles dentro de los límites del plan actual. La pausa no elimina datos.",
     "dataAnswerOpen": "No se elimina nada al cambiar de plan. Si al bajar de plan superas los nuevos límites, las plantas, los miembros y los hogares existentes se pueden seguir viendo y editando; solo se bloquea añadir más hasta que vuelvas a estar por debajo del límite. La exportación y tu historial de cuidados nunca dependen del plan.",
@@ -3638,7 +3638,8 @@
     "webBilledByApple": "{{plan}} se cobra a través del App Store. Cámbialo o cancélalo en los ajustes de suscripciones de tu iPhone (Ajustes, tu nombre, Suscripciones).",
     "plansInSettings": "Los planes están en Ajustes → Estado del plan, donde una persona administradora del hogar puede suscribirse.",
     "includesGarden": "Hasta {{plants}} plantas en un hogar, cualquier número de personas, el asistente de cuidados y enlaces de cuidador de hasta {{sitterDays}} días.",
-    "includesGreenhouse": "Todo lo de Garden, más cualquier número de hogares con hasta {{plants}} plantas en cada uno, plazas de cuidador, un enlace de pantalla de pared y claves de API."
+    "includesGreenhouse": "Todo lo de Garden, más cualquier número de hogares con hasta {{plants}} plantas en cada uno, plazas de cuidador, un enlace de pantalla de pared y claves de API.",
+    "adultRequired": "Solo una persona adulta puede contratar un plan de pago. Pide a tu madre, padre o tutor que se suscriba desde su cuenta."
   },
   "thirdPartyConsent": {
     "allow": "Permitir",
@@ -3709,5 +3710,10 @@
       "repot": "Trasplante",
       "custom": "Otras"
     }
+  },
+  "ageGate": {
+    "title": "Las cuentas de Family Greenhouse empiezan a los {{age}} años",
+    "body": "Tu cuenta de Apple indica una edad menor de {{age}} años, así que esta app no puede crear una cuenta, iniciar sesión ni aceptar una invitación a un hogar aquí. No se guardó nada.",
+    "parent": "Madres, padres y tutores: pueden cuidar las plantas juntos desde su propia cuenta. Si creen que esto es un error, o quieren que se elimine una cuenta, escriban a <supportLink>{{supportEmail}}</supportLink>."
   }
 }
