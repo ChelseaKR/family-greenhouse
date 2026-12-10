@@ -34,6 +34,7 @@ describe('matchCareGuideSlug', () => {
   it.each([
     ['Hippeastrum', 'amaryllis'],
     ['amaryllis', 'amaryllis'],
+    ['Red Lion amaryllis', 'amaryllis'],
     ['Euphorbia pulcherrima', 'poinsettia'],
     ['Epipremnum aureum', 'pothos'],
     ["Epipremnum aureum 'Marble Queen'", 'pothos'],
@@ -73,6 +74,8 @@ describe('matchCareGuideSlug', () => {
     ['Euphorbia'],
     ['Calla lily'],
     ['Orchid'],
+    // A different plant whose name holds a guide's name.
+    ['Amaryllis belladonna'],
     // Words that merely contain a guide's name.
     ['Aloes'],
     ['Hoyas everywhere'],

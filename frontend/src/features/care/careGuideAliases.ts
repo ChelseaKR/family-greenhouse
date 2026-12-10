@@ -444,6 +444,18 @@ const WHOLE_NAME_ONLY: ReadonlySet<string> = new Set([
 const NEVER_MATCH: ReadonlySet<string> = new Set(['euphorbia']);
 
 /**
+ * Plants whose name holds a guide's name but which are a different plant.
+ * "Amaryllis belladonna" is the true amaryllis, an outdoor bulb from South
+ * Africa, not the Hippeastrum the amaryllis guide describes. Each is matched
+ * like a guide's name, so it outranks the shorter name inside it, and then
+ * gives no link.
+ */
+const OTHER_PLANTS: readonly string[] = ['Amaryllis belladonna'];
+
+/** The slug of an OTHER_PLANTS term: a match that is no guide. */
+const NO_GUIDE = '';
+
+/**
  * Lowercase, accents and apostrophes dropped, every other mark a space:
  * "Devil’s Ivy" and "devils ivy" read the same, "Fiddle-Leaf Fig" and
  * "fiddle leaf fig" too.
@@ -476,6 +488,10 @@ function buildTerms(): Term[] {
       if (!text || NEVER_MATCH.has(text)) continue;
       terms.push({ words: text.split(' '), text, slug: guide.slug });
     }
+  }
+  for (const name of OTHER_PLANTS) {
+    const text = normalizePlantName(name);
+    terms.push({ words: text.split(' '), text, slug: NO_GUIDE });
   }
   return terms;
 }
@@ -520,7 +536,8 @@ export function matchCareGuideSlug(text: string | null | undefined): string | nu
       )
   );
   const slugs = new Set(kept.map((h) => h.slug));
-  return slugs.size === 1 ? [...slugs][0] : null;
+  if (slugs.size !== 1 || slugs.has(NO_GUIDE)) return null;
+  return [...slugs][0];
 }
 
 /**

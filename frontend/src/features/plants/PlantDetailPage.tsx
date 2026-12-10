@@ -1114,9 +1114,9 @@ function SnoozeMenu({ isSnoozing, onPick }: SnoozeMenuProps) {
  * decides the match and answers null when unsure, so a plant with no guide
  * shows nothing here.
  *
- * English only: the guides are written in English, and a Spanish screen may
- * show no English (spanishFirstScreens.test.tsx), which the guide's name in
- * the link and the page behind it both would be.
+ * English only: the guides are written in English (docs/i18n.md), so on a
+ * Spanish screen the guide's name in the link and the page behind it would
+ * both be English.
  */
 function CareGuidePageLink({ species, name }: { species: string | null; name: string }) {
   const { t, i18n } = useTranslation();
