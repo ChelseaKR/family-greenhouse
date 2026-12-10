@@ -451,6 +451,8 @@ describe('SitterLinksCard ending-soon state', () => {
     const end = new Date(endsTomorrow.expiresAt);
     const expected = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
     expect(starts.value).toBe(expected);
+    // Focus follows the change, so a screen-reader user hears where it went.
+    expect(starts).toHaveFocus();
   });
 
   it('Seedling: says a second link cannot wait in line, and shows the Garden offer once', async () => {
@@ -463,6 +465,8 @@ describe('SitterLinksCard ending-soon state', () => {
     const offer = await within(notice).findByTestId('going-away-offer');
     expect(offer).toHaveAttribute('data-reason', 'second');
     expect(screen.getAllByTestId('going-away-offer')).toHaveLength(1);
+    // Nor does the form's own Garden hint repeat the pitch underneath.
+    expect(screen.queryByText(/Garden allows sitter links up to 90 days/)).not.toBeInTheDocument();
     expect(
       within(notice).queryByRole('button', { name: 'Start the new link that day' })
     ).not.toBeInTheDocument();

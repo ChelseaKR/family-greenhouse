@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -92,6 +92,9 @@ export function SitterLinksCard({
   const [days, setDays] = useState('14');
   const [daysTouched, setDaysTouched] = useState(false);
   const [startDate, setStartDate] = useState('');
+  // The ending-soon "start the new link that day" button fills this field
+  // further down the card; focus moves to it so the change is seen and heard.
+  const startDateRef = useRef<HTMLInputElement>(null);
   const [label, setLabel] = useState('');
 
   const linksQuery = useQuery({
@@ -244,7 +247,10 @@ export function SitterLinksCard({
                   variant="secondary"
                   size="sm"
                   className="mt-2"
-                  onClick={() => setStartDate(todayLocalDateValue(new Date(endingSoon.expiresAt)))}
+                  onClick={() => {
+                    setStartDate(todayLocalDateValue(new Date(endingSoon.expiresAt)));
+                    startDateRef.current?.focus();
+                  }}
                 >
                   {t('household.sitterLinks.endingSoonNewLinkAction')}
                 </Button>
@@ -333,6 +339,7 @@ export function SitterLinksCard({
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
+              ref={startDateRef}
               label={t('household.sitterLinks.startsLabel')}
               type="date"
               min={todayLocalDateValue()}
@@ -389,7 +396,8 @@ export function SitterLinksCard({
           >
             {t('household.sitterLinks.create')}
           </Button>
-          {limits?.planId === 'seedling' && awayReason === null && (
+          {/* The ending-soon notice already carries the Garden offer. */}
+          {limits?.planId === 'seedling' && awayReason === null && endingSoonStep !== 'upgrade' && (
             <p className="text-xs text-gray-600">
               {t('household.sitterLinks.seedlingHint')}
               {/* No "see plans" link in the apps (Guideline 3.1.1). */}
