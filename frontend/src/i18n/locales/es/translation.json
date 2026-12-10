@@ -545,7 +545,7 @@
     "changeQuestion": "¿Puedo cambiar o cancelar más adelante?",
     "changeAnswer": "Sí. Los cambios de plan y la cancelación se gestionan desde Ajustes → Estado del plan, que abre el portal de nuestro proveedor de pagos. Al cancelar, tu hogar vuelve al plan gratuito Seedling al final del periodo pagado.",
     "whereQuestion": "¿Dónde se compra?",
-    "whereAnswer": "Los cambios de plan se hacen dentro de tu cuenta, en Ajustes → Estado del plan, y los realiza una persona administradora del hogar. Las compras no están disponibles en las aplicaciones móviles.",
+    "whereAnswer": "Los cambios de plan se hacen dentro de tu cuenta, en Ajustes → Estado del plan, y los realiza una persona administradora del hogar. En la aplicación para iPhone puedes suscribirte a través de la App Store; en la web, el pago se hace con Stripe. Un plan comprado de cualquiera de las dos formas cubre todo el hogar. La aplicación para Android todavía no ofrece compras.",
     "dataQuestion": "¿Qué pasa con los datos existentes?",
     "dataAnswerHeld": "Las plantas, los registros del hogar, las tareas y el historial de cuidados siguen disponibles dentro de los límites del plan actual. La pausa no elimina datos.",
     "dataAnswerOpen": "No se elimina nada al cambiar de plan. Si al bajar de plan superas los nuevos límites, las plantas, los miembros y los hogares existentes se pueden seguir viendo y editando; solo se bloquea añadir más hasta que vuelvas a estar por debajo del límite. La exportación y tu historial de cuidados nunca dependen del plan.",

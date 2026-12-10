@@ -532,7 +532,7 @@
     "changeQuestion": "Can I change or cancel later?",
     "changeAnswer": "Yes. Plan changes and cancellation are self-service from Settings → Plan status, which opens our payment provider's portal. Canceling returns your household to the free Seedling tier at the end of the paid period.",
     "whereQuestion": "Where do I buy?",
-    "whereAnswer": "Plan changes happen inside your account, under Settings → Plan status, and are made by a household admin. Purchases are not offered in the mobile apps.",
+    "whereAnswer": "Plan changes happen inside your account, under Settings → Plan status, and are made by a household admin. In the iPhone app you can subscribe through the App Store; on the web, checkout is through Stripe. A plan bought either way covers the whole household. The Android app doesn't offer purchases yet.",
     "dataQuestion": "What happens to existing data?",
     "dataAnswerHeld": "Existing plants, household records, tasks, and care history remain available under the current plan limits. The hold does not delete user data.",
     "dataAnswerOpen": "Nothing is deleted when a plan changes. If a downgrade puts you over the new caps, existing plants, members and homes stay readable and editable — only adding more is blocked until you are back under the limit. Export and your care history are never behind a plan.",
