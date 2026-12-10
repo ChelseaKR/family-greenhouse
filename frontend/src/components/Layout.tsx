@@ -26,6 +26,7 @@ import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { DoubleCarePrompt } from '@/features/tasks/DoubleCarePrompt';
 import { PaymentFailedBanner } from '@/features/billing/PaymentFailedBanner';
 import { ConnectionNotice } from './ConnectionNotice';
+import { OfflineQueuePanel } from '@/offline/OfflineQueuePanel';
 import { PullToRefresh } from './PullToRefresh';
 import { useNativeResumeRefresh } from '@/hooks/useNativeResumeRefresh';
 import { useDetectedTimeZone } from '@/hooks/useDetectedTimeZone';
@@ -244,6 +245,8 @@ export function Layout() {
         <main className={isChatRoute ? '' : 'py-6'}>
           <div className={isChatRoute ? '' : 'px-4 sm:px-6 lg:px-8'}>
             {!isChatRoute && <ConnectionNotice />}
+            {/* Completions saved on this device while offline (#666). */}
+            <OfflineQueuePanel showList={!isChatRoute} />
             {showPaymentFailedBanner && <PaymentFailedBanner subscription={subscription} />}
             <Outlet />
           </div>

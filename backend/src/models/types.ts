@@ -309,6 +309,12 @@ export interface TaskCompletion {
    * every ordinary completion (and on rows that predate the feature).
    */
   duplicateOfCompletionId?: string | null;
+  /**
+   * The idempotency key of the request that wrote this completion, when it
+   * came from the app's offline queue (#666). Lets a replay whose first
+   * attempt was applied be recognized as its own, not as a conflict.
+   */
+  clientRequestId?: string | null;
 }
 
 // DynamoDB item types

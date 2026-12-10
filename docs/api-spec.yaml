@@ -342,6 +342,11 @@ paths:
         `details.code = DUPLICATE_CARE` and logs NOTHING. Re-submit with
         `confirmDuplicate: true` to log it anyway; that row is tagged with
         the completion it duplicates and counted in the monthly analytics.
+        With `idempotencyKey` (the app's offline queue) the call is applied at
+        most once per key for 24 hours: a repeat of the same request returns
+        the first answer with `Idempotent-Replayed: true`, a reuse with a
+        different body is 422, and a stale `expectedNextDue` is a 409
+        `TASK_CONFLICT` naming the newest completion instead of a 200 no-op.
       tags: [Tasks]
       parameters:
         - $ref: '#/components/parameters/TaskId'
@@ -360,6 +365,12 @@ paths:
                 confirmDuplicate:
                   type: boolean
                   description: Log the completion even though it duplicates another member's.
+                idempotencyKey:
+                  type: string
+                  pattern: '^[A-Za-z0-9_-]{16,64}$'
+                  description: >-
+                    One key per completion, resent on every attempt. Requires
+                    expectedNextDue.
       responses:
         '200':
           description: Task completed
@@ -367,11 +378,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Task'
+        '422':
+          description: >-
+            `details.code = IDEMPOTENCY_KEY_REUSED`: the idempotency key was
+            already used for a different request. Nothing was written.
         '409':
           description: >-
             Suspected double-care; nothing was logged. `details.duplicate`
             carries who completed it, when, the task id / care type, whether it
-            was the very same task, and the window in hours.
+            was the very same task, and the window in hours. With an
+            idempotency key, also `details.code = TASK_CONFLICT` (the
+            occurrence moved; `details.lastCompletion` names the newest
+            completion, or null after a snooze or reschedule) or
+            `IDEMPOTENCY_IN_PROGRESS` (the first attempt is still running;
+            retry).
           content:
             application/json:
               schema:
@@ -381,8 +401,18 @@ paths:
                   details:
                     type: object
                     properties:
-                      code: { type: string, enum: [DUPLICATE_CARE] }
+                      code:
+                        type: string
+                        enum: [DUPLICATE_CARE, TASK_CONFLICT, IDEMPOTENCY_IN_PROGRESS]
                       plantName: { type: string }
+                      currentNextDue: { type: string, format: date-time }
+                      lastCompletion:
+                        type: object
+                        nullable: true
+                        properties:
+                          completedBy: { type: string }
+                          completedByName: { type: string }
+                          completedAt: { type: string, format: date-time }
                       duplicate:
                         type: object
                         properties:

@@ -166,7 +166,10 @@ describe('the Done (Water) button on a Plants row', () => {
     await pass(200);
     expect(completes()).toHaveLength(1);
     expect(completes()[0].what).toBe('POST /tasks/t1/complete');
-    expect(completes()[0].body).toEqual({ expectedNextDue: TASKS[0].nextDue });
+    expect(completes()[0].body).toEqual({
+      expectedNextDue: TASKS[0].nextDue,
+      idempotencyKey: expect.any(String),
+    });
     await pass(UNDO_WINDOW_MS * 3);
     expect(completes()).toHaveLength(1);
   });
