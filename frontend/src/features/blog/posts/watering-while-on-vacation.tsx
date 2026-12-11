@@ -23,8 +23,8 @@ export default function WateringWhileOnVacation() {
       <ul>
         <li>
           <strong>Pull plants back from hot windows.</strong> A south-facing sill in July dries a
-          pot far faster than the middle of the same room. Moving a plant a metre inland for a week
-          costs it nothing and buys you days.
+          pot far faster than the middle of the same room. Moving a plant three feet (a meter)
+          inland for a week costs it nothing and buys you days.
         </li>
         <li>
           <strong>Close the blinds and leave the heating off.</strong> Cooler and dimmer means
@@ -91,7 +91,7 @@ export default function WateringWhileOnVacation() {
       <p>
         A clear bag over a plant, loosely tented on sticks, traps humidity and can hold a fussy
         plant for a couple of weeks. Genuinely useful for ferns and calatheas, which suffer most in
-        a dry empty flat.
+        a dry empty apartment.
       </p>
       <p>
         Keep it out of direct sun. A sealed bag in a sunny window becomes an oven, and a cooked
@@ -100,14 +100,14 @@ export default function WateringWhileOnVacation() {
 
       <h2>Over two weeks: you need a person</h2>
       <p>
-        Past a fortnight, every passive system is either running dry or drowning something. If you
+        Past two weeks, every passive system is either running dry or drowning something. If you
         have a collection you care about, get a human in.
       </p>
       <p>
         It doesn&rsquo;t need to be a plant person, and it doesn&rsquo;t need to be often. One visit
-        in the middle of a three-week trip resets the clock on everything. A neighbour with a key, a
-        friend who wants your parking space, a housemate who stayed behind &mdash; all fine. What
-        matters is that they get instructions specific enough to follow without judgement calls,
+        in the middle of a three-week trip resets the clock on everything. A neighbor with a key, a
+        friend who wants your parking space, a roommate who stayed behind &mdash; all fine. What
+        matters is that they get instructions specific enough to follow without judgment calls,
         which is a genuinely different skill from knowing how to care for plants yourself. We wrote
         a whole post on that:{' '}
         <a href="/blog/what-to-leave-for-a-plant-sitter">what to leave for a plant sitter</a>.
@@ -127,7 +127,7 @@ export default function WateringWhileOnVacation() {
 
       <h2>The bit that&rsquo;s easy to forget</h2>
       <p>
-        Whoever covers for you &mdash; a sitter, a housemate, the partner who stayed home &mdash;
+        Whoever covers for you &mdash; a sitter, a roommate, the partner who stayed home &mdash;
         needs to know what was already done before you left, or they&rsquo;ll redo it. Coming back
         to a plant that was watered the day you left and again the day after by someone being
         helpful is the classic version of this.

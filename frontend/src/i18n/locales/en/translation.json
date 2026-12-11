@@ -1103,7 +1103,7 @@
     "editTitle": "Edit plant",
     "noCareData": {
       "title": "No care guide for this species yet",
-      "body": "We don't recognise this species, so the care guide and suggested schedule are hidden — we'd rather show nothing than guess. You can still add your own care tasks below, or pick a recognised species when editing this plant."
+      "body": "We don't recognize this species, so the care guide and suggested schedule are hidden — we'd rather show nothing than guess. You can still add your own care tasks below, or pick a recognized species when editing this plant."
     },
     "photoTimeline": {
       "loading": "Loading photos…",
@@ -1300,11 +1300,11 @@
     "askedBadge": "Asked the family",
     "askedByBadge": "{{name}} asked the family",
     "askedNote": "“{{note}}”",
-    "askedToast_one": "Asked {{count}} housemate",
-    "askedToast_other": "Asked {{count}} housemates",
+    "askedToast_one": "Asked {{count}} roommate",
+    "askedToast_other": "Asked {{count}} roommates",
     "askNobodyReachable": "Nobody could be reached right now — it’s up for grabs anyway",
-    "askNotDelivered_one": "Asked — but we couldn’t reach your housemate just now",
-    "askNotDelivered_other": "Asked — but we couldn’t reach any of the {{count}} housemates just now",
+    "askNotDelivered_one": "Asked — but we couldn’t reach your roommate just now",
+    "askNotDelivered_other": "Asked — but we couldn’t reach any of the {{count}} roommates just now",
     "askFamily": {
       "button": "Ask family",
       "title": "Ask the family about {{plant}}?",
@@ -1330,7 +1330,7 @@
       "season": {
         "spring": "spring",
         "summer": "summer",
-        "autumn": "autumn",
+        "autumn": "fall",
         "winter": "winter"
       },
       "legend": "Seasonal cadence",
@@ -1587,7 +1587,7 @@
       "anotherMember": "another member",
       "revokeNotYours": "Only its creator or an admin can revoke this",
       "cardTitle": "Plant-sitter links",
-      "cardDescription": "Going away? Share a temporary link so a neighbour or friend can see due care, plant names, current spaces, and placement notes — never your saved city, private notes, or member details. The link expires on its own, and you can revoke it any time.",
+      "cardDescription": "Going away? Share a temporary link so a neighbor or friend can see due care, plant names, current spaces, and placement notes — never your saved city, private notes, or member details. The link expires on its own, and you can revoke it any time.",
       "readyTitle": "Your sitter link is ready",
       "readyBody": "Copy it now — for security, we won’t show the full link again. You can always create a new one.",
       "labelPlaceholder": "e.g. The Smiths’ plants",
@@ -1921,7 +1921,7 @@
     "quietLegend": "Quiet hours for this channel",
     "quietStart": "From",
     "quietEnd": "Until",
-    "quietHelp": "Nothing is posted during quiet hours. The morning post goes out when they end — or at 08:00 if none are set — in the {{zone}} time zone.",
+    "quietHelp": "Nothing is posted during quiet hours. The morning post goes out when they end — or at 8:00 AM if none are set — in the {{zone}} time zone.",
     "quietBothEnds": "Set both ends of the quiet hours, or leave both blank.",
     "localeLabel": "Language of the posts",
     "locale": {
@@ -2622,8 +2622,8 @@
   "moveDay": {
     "titleWinter": "Move day: bring these plants in",
     "titleSummer": "Move day: these plants can go back out",
-    "signalWinter": "Tonight’s low is {{low}}°C — under the {{line}}°C frost line.",
-    "signalSummer": "It’s {{temp}}°C today — over the {{line}}°C heat line.",
+    "signalWinter": "Tonight’s low is {{low, temperature}} — under the {{line, temperature}} frost line.",
+    "signalSummer": "It’s {{temp, temperature}} today — over the {{line, temperature}} heat line.",
     "count_one": "{{count}} plant isn’t in its {{season}} space. The moves are split across the household; claim or hand off any of them from the task list.",
     "count_other": "{{count}} plants aren’t in their {{season}} space. The moves are split across the household; claim or hand off any of them from the task list.",
     "season": {

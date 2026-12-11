@@ -243,6 +243,13 @@ describe('a chat turn tells the model today’s date', () => {
     expect(SYSTEM_PROMPT).not.toMatch(/\b20\d\d\b/);
   });
 
+  // The worked example steers how the assistant writes temperatures, so it
+  // leads with °F and keeps °C in parentheses, like every other surface.
+  it('writes its example temperature as °F first with °C in parentheses', () => {
+    expect(SYSTEM_PROMPT).toContain('the forecast is 90°F (32°C) tomorrow');
+    expect(SYSTEM_PROMPT.replace(/\d+°F \(-?\d+°C\)/g, '')).not.toMatch(/°C/);
+  });
+
   it('gives every call of a tool loop the same date, read once, and persists none of it', async () => {
     vi.mocked(householdService.getHousehold).mockResolvedValue(household('America/Los_Angeles'));
     vi.mocked(plantService.getPlants).mockResolvedValue([]);

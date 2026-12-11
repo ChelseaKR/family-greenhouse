@@ -633,6 +633,9 @@ describe('AddPlantPage identification top-up (ADR 0019)', () => {
         isNativePlatform: () => true,
         getPlatform: () => 'ios',
       };
+      // The suite exercises an iPhone build that offers identification; the
+      // default build hides it (the describe block after this one).
+      vi.stubEnv('VITE_IOS_PLANT_IDENTIFICATION', 'true');
       // The Plant.id permission (Guideline 5.1.2(i)) is its own test below;
       // the rest of this suite starts from a device that already said yes.
       grantThirdPartyConsent('identify');
@@ -640,6 +643,7 @@ describe('AddPlantPage identification top-up (ADR 0019)', () => {
 
     afterEach(() => {
       delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+      vi.unstubAllEnvs();
       localStorage.clear();
     });
 
@@ -748,6 +752,71 @@ describe('AddPlantPage identification top-up (ADR 0019)', () => {
       ).toBeInTheDocument();
       expect(screen.queryByTestId('identify-top-up-card')).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /Buy/ })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Identify from photo, by platform (Guideline 2.1)', () => {
+    function setPlatform(platform: 'ios' | 'android') {
+      (window as unknown as { Capacitor?: unknown }).Capacitor = {
+        isNativePlatform: () => true,
+        getPlatform: () => platform,
+      };
+    }
+
+    async function pickNativePhoto_() {
+      pickNativePhoto.mockResolvedValueOnce(
+        new File(['plant-bytes'], 'plant-photo.jpg', { type: 'image/jpeg' })
+      );
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('button', { name: 'Choose photo' }));
+    }
+
+    afterEach(() => {
+      delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+      vi.unstubAllEnvs();
+      localStorage.clear();
+    });
+
+    it('is not offered in an iPhone build that does not turn it on, and nothing is sent', async () => {
+      setPlatform('ios');
+      renderPage();
+      await pickNativePhoto_();
+
+      // The photo is taken: the form shows it, with no identify button and no
+      // Plant.id permission dialog to reach.
+      await waitFor(() => expect(pickNativePhoto).toHaveBeenCalled());
+      expect(await screen.findByAltText(/preview/i)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /identify from photo/i })).toBeNull();
+      expect(screen.queryByText('Send this photo to Plant.id?')).toBeNull();
+      expect(plantService.identifyPlant).not.toHaveBeenCalled();
+    });
+
+    it('is offered in an iPhone build that sets VITE_IOS_PLANT_IDENTIFICATION=true', async () => {
+      setPlatform('ios');
+      vi.stubEnv('VITE_IOS_PLANT_IDENTIFICATION', 'true');
+      renderPage();
+      await pickNativePhoto_();
+      expect(
+        await screen.findByRole('button', { name: /identify from photo/i })
+      ).toBeInTheDocument();
+    });
+
+    it('is not turned on by any value but exactly "true"', async () => {
+      setPlatform('ios');
+      vi.stubEnv('VITE_IOS_PLANT_IDENTIFICATION', '1');
+      renderPage();
+      await pickNativePhoto_();
+      expect(await screen.findByAltText(/preview/i)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /identify from photo/i })).toBeNull();
+    });
+
+    it('is still offered in the Android app, whatever the iPhone switch says', async () => {
+      setPlatform('android');
+      renderPage();
+      await pickNativePhoto_();
+      expect(
+        await screen.findByRole('button', { name: /identify from photo/i })
+      ).toBeInTheDocument();
     });
   });
 

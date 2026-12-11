@@ -31,7 +31,7 @@ export default function NonPlantPeople() {
 
       <h2>Rules for instructions a non-plant-person can follow</h2>
 
-      <h3>Remove every judgement call</h3>
+      <h3>Remove every judgment call</h3>
       <p>
         &ldquo;Water it when the soil feels dry an inch down&rdquo; requires a person to have a
         calibrated sense of what dry-an-inch-down feels like, and the confidence to act on it.
@@ -134,7 +134,7 @@ export default function NonPlantPeople() {
       </p>
       <p>
         None of that is the point, though. The point is that the person helping should never have to
-        make a judgement call, and should never be corrected for making it wrong. Any system that
+        make a judgment call, and should never be corrected for making it wrong. Any system that
         gets you there works &mdash; masking tape included.
       </p>
     </article>

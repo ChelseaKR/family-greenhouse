@@ -29,6 +29,13 @@ Privacy text or infrastructure changed.
 
 ### Added
 
+- **The iPhone app declares Spanish as well as English.** The bundle now lists
+  `en` and `es` (`CFBundleLocalizations`, the project's known regions, and an
+  `InfoPlist.strings` for each), so the App Store can list both languages and
+  the camera and photo-library prompts read in Spanish ("…cuando tocas Tomar
+  foto…"). The app itself already opened in Spanish on a Spanish iPhone. `tests/unit/config/iosLocalizations.test.ts` keeps the two files in
+  step with `Info.plist` and with the app's own button names (docs/mobile.md,
+  "Languages (iOS)").
 - **A way to give an outage household its 14 days.**
   `npm run trial:restart-outage -- <householdId>` restarts the no-card Garden
   trial for 14 days from now, for one household whose trial ended during the
@@ -51,6 +58,21 @@ Privacy text or infrastructure changed.
   device. Linked from `docs/accessibility.md` and the README.
 
 ### Changed
+
+- **American English throughout the English site and app.** Temperatures now
+  read °F first with °C in parentheses everywhere a reader sees one: the
+  dashboard climate card ("39°F (4°C)"), the climate tips ("Low of 30°F (-1°C)
+  tonight."), the Move Day frost and heat lines, the reminder email's frost
+  line, a care guide and the assistant's worked example. The frost and heat
+  lines are still measured in Celsius; only the text changed, and Spanish keeps
+  Celsius. British spellings and words in the blog, care guides, help, Terms
+  and App Store description are now American: meter and centimeter (with feet
+  first), judgment, neighbor, parlor, theater, labeled, recognize,
+  sulfurous, canceled and canceling, "two weeks" for fortnight, "period" for
+  full stop, apartment for flat, fall for autumn (including the seasonal
+  cadence label), roommate for housemate and jar for jam jar. Quiet-hours help
+  gives times as 8:00 AM and 10:00 PM to 7:00 AM. The Terms wording changed, so
+  their effective date is set when the next release ships.
 
 - **The parlor palm and cyclamen guides answer the watering question in
   search results.** The parlor palm guide's title is now "How Often to Water a

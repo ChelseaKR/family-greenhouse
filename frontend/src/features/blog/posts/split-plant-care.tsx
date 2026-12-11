@@ -18,7 +18,7 @@ export default function SplitPlantCare() {
       <p>
         If you live alone, you have one signal: the plant looks thirsty, and nobody else is coming.
         Add a second person and that signal gets noisier. The drooping leaf might mean nobody
-        watered it. It might mean your housemate watered it yesterday and it&rsquo;s just dramatic.
+        watered it. It might mean your roommate watered it yesterday and it&rsquo;s just dramatic.
         You can&rsquo;t tell by looking, so you either water it again &mdash; which is its own
         problem &mdash; or you assume it&rsquo;s handled and walk past.
       </p>
@@ -115,7 +115,7 @@ export default function SplitPlantCare() {
         </li>
         <li>
           <strong>A named plan for gaps.</strong> Trips, illness, deadline weeks. Decide in advance
-          what happens: the other person covers, or you both accept that a fortnight of drought is
+          what happens: the other person covers, or you both accept that two weeks of drought is
           survivable for most of the collection. Either is fine. Undecided is not.
         </li>
       </ol>

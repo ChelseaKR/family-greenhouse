@@ -140,13 +140,13 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: 'how-to-split-plant-care-with-your-partner',
-    title: 'How to split plant care with a partner or housemates',
+    title: 'How to split plant care with a partner or roommates',
     description:
       '“We’ll both just do it” is the one arrangement that reliably fails — two people who might water a plant water it less often than one person who knows it’s theirs. Four ways to actually divide it, and what each costs you.',
     metaDescription:
       '"We\'ll both just do it" is the arrangement that reliably fails. Four ways to actually divide plant care in a household, and what each one costs you.',
     date: '2026-06-24',
-    updated: '2026-09-14',
+    updated: '2026-11-22',
     readingMinutes: 6,
     Component: SplitPlantCare,
   },
@@ -158,7 +158,7 @@ export const POSTS: BlogPost[] = [
     metaDescription:
       'Water well and go for up to five days. For one to two weeks, group plants together or use a wick or bath tray. Past two weeks, you need a person.',
     date: '2026-07-01',
-    updated: '2026-11-03',
+    updated: '2026-11-22',
     readingMinutes: 6,
     Component: WateringWhileOnVacation,
   },
@@ -170,7 +170,7 @@ export const POSTS: BlogPost[] = [
     metaDescription:
       'Write actions, not conditions. The five things to leave a plant sitter, how to word instructions they can follow, and the permission most people forget.',
     date: '2026-07-08',
-    updated: '2026-09-14',
+    updated: '2026-11-22',
     readingMinutes: 6,
     Component: PlantSitterHandoff,
   },
@@ -178,11 +178,11 @@ export const POSTS: BlogPost[] = [
     slug: 'plant-care-instructions-for-non-plant-people',
     title: 'Setting up plant care so a non-plant-person can help',
     description:
-      'You can’t delegate noticing to someone who isn’t interested — only doing. How to hand over plants in a way that survives contact with a housemate who does not care about plants.',
+      'You can’t delegate noticing to someone who isn’t interested — only doing. How to hand over plants in a way that survives contact with a roommate who does not care about plants.',
     metaDescription:
-      'You can only delegate doing, not noticing. How to hand over your plants so the instructions survive contact with a housemate who does not care.',
+      'You can only delegate doing, not noticing. How to hand over your plants so the instructions survive contact with a roommate who does not care.',
     date: '2026-07-15',
-    updated: '2026-09-14',
+    updated: '2026-11-22',
     readingMinutes: 6,
     Component: NonPlantPeople,
   },
@@ -190,11 +190,11 @@ export const POSTS: BlogPost[] = [
     slug: 'merging-plant-collections-when-you-move-in-together',
     title: 'Moving in together: merging two plant collections',
     description:
-      'Two collections, one flat, and a caretaker gap nobody notices until something dies. Quarantine, duplicates, the awkward truth about “our” plants, and reconciling two watering schedules without an argument.',
+      'Two collections, one apartment, and a caretaker gap nobody notices until something dies. Quarantine, duplicates, the awkward truth about “our” plants, and reconciling two watering schedules without an argument.',
     metaDescription:
       'Quarantine, duplicates, the awkward truth about "our" plants, and how to reconcile two watering schedules without starting an argument about it.',
     date: '2026-07-22',
-    updated: '2026-09-14',
+    updated: '2026-11-22',
     readingMinutes: 6,
     Component: MergingCollections,
   },
@@ -206,7 +206,7 @@ export const POSTS: BlogPost[] = [
     metaDescription:
       'Overwatering causes soft yellow lower leaves and wilting in wet soil, so it looks like thirst. How to tell in two minutes and fix an overwatered plant.',
     date: '2026-07-29',
-    updated: '2026-11-17',
+    updated: '2026-11-22',
     readingMinutes: 6,
     Component: SignsOfOverwatering,
   },
@@ -214,11 +214,11 @@ export const POSTS: BlogPost[] = [
     slug: 'how-much-light-does-my-room-get',
     title: 'How much light does your room actually get?',
     description:
-      '“Bright indirect light” describes about one square metre of most rented flats. The shadow test, why light falls off faster than it looks, and what to do about a genuinely dark home.',
+      '“Bright indirect light” describes about ten square feet (one square meter) of most rented apartments. The shadow test, why light falls off faster than it looks, and what to do about a genuinely dark home.',
     metaDescription:
       'The shadow test for measuring indoor light, why brightness falls off faster than it looks away from a window, and what to do about a genuinely dark home.',
     date: '2026-08-12',
-    updated: '2026-09-14',
+    updated: '2026-11-22',
     readingMinutes: 6,
     Component: RoomLight,
   },

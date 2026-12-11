@@ -7,6 +7,7 @@ import { MoveDayCard } from '@/features/dashboard/MoveDayCard';
 import type { ClimateResponse } from '@/services/climateService';
 import type { MoveDayList, MoveDayResult } from '@/services/moveDayService';
 import { useAuthStore } from '@/store/authStore';
+import i18n, { ensureLanguageCatalog } from '@/i18n';
 import { server } from '../../msw/server';
 
 const API = 'http://localhost:4000';
@@ -124,7 +125,7 @@ describe('MoveDayCard', () => {
     expect(await screen.findByText(/bring these plants in/i)).toBeInTheDocument();
     // The snapshot's own numbers, rounded — never a date or degree it did not measure.
     expect(
-      screen.getByText(/tonight.s low is 2°C — under the 5°C frost line/i)
+      screen.getByText(/tonight.s low is 36°F \(2°C\) — under the 41°F \(5°C\) frost line/i)
     ).toBeInTheDocument();
     expect(screen.getByText(/2 plants aren.t in their winter space/i)).toBeInTheDocument();
 
@@ -143,6 +144,23 @@ describe('MoveDayCard', () => {
     expect(screen.queryByText(/frost-tender/i)).not.toBeInTheDocument();
   });
 
+  // The English line leads with °F through the i18next `temperature`
+  // formatter; the Spanish catalog keeps its own Celsius-only wording.
+  it('keeps the Spanish frost line in Celsius only', async () => {
+    await ensureLanguageCatalog('es');
+    await i18n.changeLanguage('es');
+    try {
+      mock(climate(), ready(list()));
+      renderCard();
+      expect(
+        await screen.findByText(/la mínima será de 2°C, por debajo del umbral de helada de 5°C\./)
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/°F/)).not.toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
+
   it('renders the summer variant from the same snapshot numbers', async () => {
     mock(
       climate(),
@@ -156,7 +174,9 @@ describe('MoveDayCard', () => {
     );
     renderCard();
     expect(await screen.findByText(/these plants can go back out/i)).toBeInTheDocument();
-    expect(screen.getByText(/it.s 34°C today — over the 32°C heat line/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/it.s 93°F \(34°C\) today — over the 90°F \(32°C\) heat line/i)
+    ).toBeInTheDocument();
     expect(screen.getByText(/1 plant isn.t in its summer space/i)).toBeInTheDocument();
   });
 
