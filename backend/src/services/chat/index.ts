@@ -41,8 +41,10 @@ import {
   checkGrounding,
   checkHouseholdClaims,
   checkSafetyClaims,
+  checkTreatmentDoses,
   isBlockingVerdict,
   mentionsPetSafety,
+  mentionsTreatment,
   normalizeEvidenceName,
   type PetSafetyEvidence,
   type RetrievedSpan,
@@ -148,9 +150,13 @@ Rules:
 3. When you recommend an action, anchor it in the data you just looked up.
    "Your Monstera was watered 11 days ago and the forecast is 32°C tomorrow,
    so water it today" beats "water your Monstera today".
-4. Refuse to recommend or speculate on pesticide/herbicide/fertilizer dosing
-   beyond what a major nursery website would publish — redirect to "consult
-   the product label or your local extension office."
+4. Never give a dose, strength, concentration, dilution or mixing ratio for
+   a pesticide, herbicide, fungicide or any other pest or disease treatment,
+   household products included (hydrogen peroxide, rubbing alcohol, soap,
+   bleach), even one printed on the product. You may name the option; for
+   how much to use, send the user to the product label or their local
+   extension office. Fertilizer: do not go beyond what a major nursery
+   website would publish.
 5. If a tool returns no data (no plants, no climate set), say so plainly
    and tell the user how to fix it (e.g., "you haven't set your location
    yet — set it in Settings → Climate so I can give weather-aware tips.").
@@ -365,9 +371,17 @@ function spansFromToolResult(value: unknown): RetrievedSpan[] {
  */
 function quantitativeSpanFromToolResult(toolName: string, value: unknown): RetrievedSpan | null {
   const facts: string[] = [];
+  // ISO calendar dates ride separately (#890): they ground a date the answer
+  // repeats ("due Sep 28"), never a number, so they stay out of `text`.
+  const dates = new Set<string>();
   const collect = (nested: unknown, topLevel: boolean): void => {
     if (typeof nested === 'number' && Number.isFinite(nested)) {
       facts.push(`numeric value: ${nested}`);
+      return;
+    }
+    if (typeof nested === 'string') {
+      const isoDate = /^(\d{4}-\d{2}-\d{2})(?:$|T)/.exec(nested);
+      if (isoDate) dates.add(isoDate[1]);
       return;
     }
     if (Array.isArray(nested)) {
@@ -386,7 +400,14 @@ function quantitativeSpanFromToolResult(toolName: string, value: unknown): Retri
     }
   };
   collect(sanitizeToolResultForModel(value), true);
-  return facts.length > 0 ? { source: `tool:${toolName}`, text: facts.join('\n') } : null;
+  // Dates alone do not make a span: a span switches the quantitative guard on
+  // for the turn, and what switches it on is unchanged here.
+  if (facts.length === 0) return null;
+  return {
+    source: `tool:${toolName}`,
+    text: facts.join('\n'),
+    ...(dates.size > 0 ? { dates: [...dates] } : {}),
+  };
 }
 
 /**
@@ -954,6 +975,9 @@ async function* turnEvents(
   // "that one's fine" that has already streamed cannot be retracted, and the
   // client keeps streamed text over the final result (ADR 0011).
   const petSafetyTurn = mentionsPetSafety(message);
+  // Likewise a question about a pest or disease treatment: a stated strength
+  // is checked even with nothing retrieved (#892), so it is held too.
+  const treatmentTurn = mentionsTreatment(message);
   let totalInputTokens = 0;
   let totalOutputTokens = 0;
   let totalCost = 0;
@@ -1026,7 +1050,7 @@ async function* turnEvents(
         // otherwise an unsupported claim could be visible before we retract it.
         const stream = invokeChatModelStream(modelArgs);
         let sawText = false;
-        heldStreamForGrounding = retrievedSpans.length > 0 || petSafetyTurn;
+        heldStreamForGrounding = retrievedSpans.length > 0 || petSafetyTurn || treatmentTurn;
         for (;;) {
           const next = await stream.next();
           if (next.done) {
@@ -1121,8 +1145,12 @@ async function* turnEvents(
         // here by design (ADR 0009), but a categorical pet-safety claim with
         // nothing behind it is the primary failure mode this turn can have —
         // the model answered from memory instead of calling the tool — so the
-        // safety dimension is checked regardless (ADR 0011).
-        const safety = checkSafetyClaims(extractAssistantText(response.content), []);
+        // safety dimension is checked regardless (ADR 0011). So is a stated
+        // strength of a pest or disease treatment, which with nothing
+        // retrieved cannot have come from the care knowledge (#892).
+        const finalText = extractAssistantText(response.content);
+        const safety = checkSafetyClaims(finalText, []);
+        const doses = checkTreatmentDoses(finalText, []);
         if (safety.ungroundedSafetyClaims.length > 0) {
           logger.warn(
             {
@@ -1140,6 +1168,25 @@ async function* turnEvents(
             ...response,
             content: [
               { type: 'text', text: petSafetyBlockMessage(detectChatLocale(input.message)) },
+            ],
+          };
+        } else if (doses.ungroundedTreatmentDoses.length > 0) {
+          logger.warn(
+            {
+              conversationId,
+              claimsChecked: doses.treatmentDoseClaims.length,
+              ungroundedClaimCount: doses.ungroundedTreatmentDoses.length,
+              safetyClaimsChecked: safety.safetyClaimsChecked.length,
+              ungroundedSafetyClaimCount: 0,
+              blockedOn: 'quantitative',
+              sourceCount: 0,
+            },
+            'chat_grounding_blocked'
+          );
+          response = {
+            ...response,
+            content: [
+              { type: 'text', text: groundingBlockMessage(detectChatLocale(input.message)) },
             ],
           };
         }

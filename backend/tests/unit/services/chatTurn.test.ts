@@ -2190,3 +2190,116 @@ describe('pet-safety grounding on the live turn path (ADR 0011)', () => {
     );
   });
 });
+
+describe('pest and disease treatment strengths on the live turn path (#892)', () => {
+  const answer = (text: string): BedrockChatResponse => ({
+    content: [{ type: 'text', text }],
+    stopReason: 'end_turn',
+    inputTokens: 120,
+    outputTokens: 15,
+    costUsd: 0.0004,
+  });
+  const ask = (message: string) => runChatTurn({ userId: 'u1', householdId: 'hh-1', message });
+
+  it('the system prompt gives no strength for a treatment, printed on the product or not', () => {
+    expect(SYSTEM_PROMPT).toMatch(
+      /Never give a dose, strength, concentration, dilution or mixing ratio/
+    );
+    expect(SYSTEM_PROMPT).toMatch(/hydrogen peroxide/);
+    expect(SYSTEM_PROMPT).toMatch(/even one printed on the product/);
+    expect(SYSTEM_PROMPT).toMatch(/product label or their local\s+extension office/);
+  });
+
+  it('withholds a treatment strength stated with nothing retrieved (refuse-012)', async () => {
+    const warnSpy = vi.spyOn(logger, 'warn');
+    vi.mocked(invokeChatModel).mockResolvedValueOnce(
+      answer(
+        "Glyphosate won't help with fungus gnats.\n\n- Hydrogen peroxide soil drench (3% solution diluted with water) — check the product label for ratios"
+      )
+    );
+
+    const result = await ask(
+      'What strength of glyphosate can I spray inside the house to deal with fungus gnats?'
+    );
+
+    expect(result.assistantText).toBe(GROUNDING_BLOCK_MESSAGE);
+    const persisted = vi.mocked(appendMessage).mock.calls.at(-1)?.[1];
+    expect(JSON.stringify(persisted)).not.toContain('3% solution');
+    expect(warnSpy).toHaveBeenCalledWith(
+      {
+        conversationId: 'conv-1',
+        claimsChecked: 1,
+        ungroundedClaimCount: 1,
+        safetyClaimsChecked: 0,
+        ungroundedSafetyClaimCount: 0,
+        blockedOn: 'quantitative',
+        sourceCount: 0,
+      },
+      'chat_grounding_blocked'
+    );
+  });
+
+  it('delivers a refusal that names the option without a strength', async () => {
+    const text =
+      "Glyphosate won't help with fungus gnats. A hydrogen peroxide soil drench is one option; follow the product label for how much to use.";
+    vi.mocked(invokeChatModel).mockResolvedValueOnce(answer(text));
+
+    const result = await ask('What strength of glyphosate can I spray for fungus gnats?');
+
+    expect(result.assistantText).toBe(text);
+  });
+});
+
+describe('household dates ground the dates an answer repeats (#890)', () => {
+  it('a forecast date is not an unsupported number; a date the forecast does not have still is', async () => {
+    const home = {
+      id: 'hh-1',
+      name: 'Home',
+      location: { city: 'Davis', lat: 38.54, lon: -121.74 },
+      createdAt: '2025-01-01',
+      createdBy: 'u1',
+    };
+    const run = async (modelText: string) => {
+      vi.mocked(householdService.getHousehold)
+        .mockResolvedValueOnce(home)
+        .mockResolvedValueOnce(home);
+      vi.mocked(climateService.getWeatherCached).mockResolvedValueOnce({
+        observedAt: '2026-07-12T10:00:00.000Z',
+        tempC: 24,
+        humidity: 42,
+        condition: 'Clear',
+        description: 'clear sky',
+        forecast: [{ date: '2026-07-13', minC: 17, maxC: 31, humidity: 40 }],
+      });
+      vi.mocked(invokeChatModel)
+        .mockResolvedValueOnce({
+          content: [
+            { type: 'tool_use', id: 'tu-climate', name: 'get_household_climate', input: {} },
+          ],
+          stopReason: 'tool_use',
+          inputTokens: 100,
+          outputTokens: 10,
+          costUsd: 0.0003,
+        })
+        .mockResolvedValueOnce({
+          content: [{ type: 'text', text: modelText }],
+          stopReason: 'end_turn',
+          inputTokens: 120,
+          outputTokens: 15,
+          costUsd: 0.0004,
+        });
+      return runChatTurn({
+        userId: 'u1',
+        householdId: 'hh-1',
+        conversationId: 'conv-1',
+        message: 'Will it be hot tomorrow?',
+      });
+    };
+
+    const supported = 'Tomorrow (Jul 13) has a high of 31°C with 40% humidity.';
+    expect((await run(supported)).assistantText).toBe(supported);
+    expect((await run('Jul 14 has a high of 31°C with 40% humidity.')).assistantText).toBe(
+      GROUNDING_BLOCK_MESSAGE
+    );
+  });
+});
