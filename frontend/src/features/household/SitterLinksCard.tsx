@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -20,7 +20,13 @@ import { getErrorMessage } from '@/services/api';
 import { formatDate } from '@/i18n/format';
 import { useAuthStore } from '@/store/authStore';
 import { useIsHouseholdAdmin } from '@/hooks/useActiveHouseholdRole';
-import { groupSitterLinks, sitterLinkState } from './sitterLinkState';
+import {
+  endingSoonNextStep,
+  formatSitterLinkEnd,
+  groupSitterLinks,
+  isSitterLinkEndingSoon,
+  sitterLinkState,
+} from './sitterLinkState';
 import { SitterGapPrompt } from './SitterGapPrompt';
 import { GoingAwayOffer, type GoingAwayReason } from './GoingAwayOffer';
 import { SITTER_LINK_MAX_DAYS_CEILING, sitterLinkLimitsFor } from './sitterPlanLimits';
@@ -56,14 +62,21 @@ interface SitterLinksCardProps {
    * form (see GoingAwayOffer). The free form stays right below it.
    */
   showAwayOffer?: boolean;
+  /**
+   * The household's IANA zone (ADR 0025), used to say when a link that is
+   * ending soon stops working. Unset falls back to this device's zone; the
+   * zone name is printed either way.
+   */
+  timeZone?: string | null;
 }
 
 export function SitterLinksCard({
   householdId,
   members = [],
   showAwayOffer = false,
+  timeZone = null,
 }: SitterLinksCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const myUserId = useAuthStore((s) => s.user?.id ?? null);
   const isAdmin = useIsHouseholdAdmin();
@@ -79,6 +92,9 @@ export function SitterLinksCard({
   const [days, setDays] = useState('14');
   const [daysTouched, setDaysTouched] = useState(false);
   const [startDate, setStartDate] = useState('');
+  // The ending-soon "start the new link that day" button fills this field
+  // further down the card; focus moves to it so the change is seen and heard.
+  const startDateRef = useRef<HTMLInputElement>(null);
   const [label, setLabel] = useState('');
 
   const linksQuery = useQuery({
@@ -173,10 +189,24 @@ export function SitterLinksCard({
   // household over its own 90 days is never offered an upgrade that changes
   // nothing. None of them disables the free link: the length can always be
   // set back to the plan's maximum, from the offer itself.
+  // A live link that stops working within 48 hours, mid-trip. The soonest
+  // one is named; the next step depends on what the plan allows right now.
+  const endingSoon =
+    currentLinks
+      .filter((link) => isSitterLinkEndingSoon(link))
+      .sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt))[0] ?? null;
+  const endingSoonStep = endingSoon
+    ? endingSoonNextStep(linksQuery.isSuccess ? limits : null, currentLinks.length)
+    : 'none';
+
   const typedDays = parseInt(shownDays, 10) || 0;
   const overLength = limits !== null && typedDays > limits.maxDays;
+  // When the ending-soon notice is already showing the 'second' offer, the
+  // form does not repeat it.
   const awayReason: GoingAwayReason | null = atActiveCap
-    ? 'second'
+    ? endingSoonStep === 'upgrade'
+      ? null
+      : 'second'
     : overLength
       ? 'longer'
       : showAwayOffer
@@ -193,6 +223,46 @@ export function SitterLinksCard({
       {!created && awayReason === 'entry' && (
         <div className="mb-4">
           <GoingAwayOffer householdId={householdId} reason="entry" />
+        </div>
+      )}
+
+      {!created && endingSoon && (
+        <div className="mb-4 space-y-3" data-testid="sitter-link-ending-soon">
+          <Alert
+            variant="warning"
+            title={t('household.sitterLinks.endingSoonTitle', {
+              label: endingSoon.label || t('household.sitterLinks.untitled'),
+            })}
+          >
+            <p>
+              {t('household.sitterLinks.endingSoonWhen', {
+                end: formatSitterLinkEnd(endingSoon.expiresAt, timeZone, i18n.language),
+              })}
+            </p>
+            {endingSoonStep === 'newLink' && (
+              <>
+                <p className="mt-1">{t('household.sitterLinks.endingSoonNewLink')}</p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="mt-2"
+                  onClick={() => {
+                    setStartDate(todayLocalDateValue(new Date(endingSoon.expiresAt)));
+                    startDateRef.current?.focus();
+                  }}
+                >
+                  {t('household.sitterLinks.endingSoonNewLinkAction')}
+                </Button>
+              </>
+            )}
+            {endingSoonStep === 'upgrade' && (
+              <p className="mt-1">{t('household.sitterLinks.endingSoonSeedling')}</p>
+            )}
+          </Alert>
+          {endingSoonStep === 'upgrade' && (
+            <GoingAwayOffer householdId={householdId} reason="second" />
+          )}
         </div>
       )}
 
@@ -269,6 +339,7 @@ export function SitterLinksCard({
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
+              ref={startDateRef}
               label={t('household.sitterLinks.startsLabel')}
               type="date"
               min={todayLocalDateValue()}
@@ -325,7 +396,8 @@ export function SitterLinksCard({
           >
             {t('household.sitterLinks.create')}
           </Button>
-          {limits?.planId === 'seedling' && awayReason === null && (
+          {/* The ending-soon notice already carries the Garden offer. */}
+          {limits?.planId === 'seedling' && awayReason === null && endingSoonStep !== 'upgrade' && (
             <p className="text-xs text-gray-600">
               {t('household.sitterLinks.seedlingHint')}
               {/* No "see plans" link in the apps (Guideline 3.1.1). */}
@@ -372,6 +444,7 @@ export function SitterLinksCard({
           <ul className="mt-2 divide-y divide-primary-100/60 rounded-lg border border-primary-100/70">
             {currentLinks.map((link) => {
               const scheduled = sitterLinkState(link) === 'scheduled';
+              const endsSoon = !scheduled && isSitterLinkEndingSoon(link);
               const mine = link.createdBy === myUserId;
               // Admins revoke anything; a member only what they created.
               const canRevoke = isAdmin || mine;
@@ -392,9 +465,13 @@ export function SitterLinksCard({
                             start: formatDate(link.startsAt),
                             end: formatDate(link.expiresAt),
                           })
-                        : t('household.sitterLinks.windowActive', {
-                            end: formatDate(link.expiresAt),
-                          })}
+                        : endsSoon
+                          ? t('household.sitterLinks.windowActive', {
+                              end: formatSitterLinkEnd(link.expiresAt, timeZone, i18n.language),
+                            })
+                          : t('household.sitterLinks.windowActive', {
+                              end: formatDate(link.expiresAt),
+                            })}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -406,12 +483,16 @@ export function SitterLinksCard({
                         'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ' +
                         (scheduled
                           ? 'bg-parchment text-gray-700 ring-1 ring-primary-200/50'
-                          : 'bg-primary-100 text-primary-900')
+                          : endsSoon
+                            ? 'bg-amber-100 text-amber-900'
+                            : 'bg-primary-100 text-primary-900')
                       }
                     >
                       {scheduled
                         ? t('household.sitterLinks.badgeScheduled')
-                        : t('household.sitterLinks.badgeActive')}
+                        : endsSoon
+                          ? t('household.sitterLinks.badgeEndingSoon')
+                          : t('household.sitterLinks.badgeActive')}
                     </span>
                     {canRevoke ? (
                       <Button

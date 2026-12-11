@@ -414,6 +414,7 @@ export function HouseholdPage() {
             householdId={householdId}
             members={household.members}
             showAwayOffer={awayEntry}
+            timeZone={household.timezone}
           />
         </div>
       )}
