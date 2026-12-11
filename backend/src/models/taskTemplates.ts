@@ -5,6 +5,15 @@
  *
  * Add a new template by appending to TEMPLATES below; tests guarantee every
  * template has a stable id and every task has valid frequency bounds.
+ *
+ * Holiday plant templates (rosemary, amaryllis) take every number and note
+ * from the matching care guide in frontend/src/features/care/careGuides.ts
+ * (slug in the comment on each line). A template is added only when its guide
+ * cites a number of days: no interval is invented for a plant whose guide
+ * gives none (IA decision D3; see
+ * frontend/src/features/onboarding/guidePlantHandoff.ts). Plants whose guides
+ * give no count (Christmas cactus, poinsettia, paperwhite, Norfolk Island
+ * pine) have no template of their own.
  */
 import { TaskType } from './schemas.js';
 
@@ -134,11 +143,10 @@ export const TEMPLATES: TaskTemplate[] = [
   {
     id: 'herb',
     name: 'Culinary herb',
-    description: 'Basil, mint, rosemary, thyme — sunny window, regular harvesting.',
+    description: 'Basil, mint, thyme, oregano — sunny window, regular harvesting.',
     suitsKeywords: [
       'basil',
       'mint',
-      'rosemary',
       'thyme',
       'oregano',
       'herb',
@@ -153,6 +161,44 @@ export const TEMPLATES: TaskTemplate[] = [
       { type: 'water', frequencyDays: 3 },
       { type: 'fertilize', frequencyDays: 30 },
       { type: 'prune', frequencyDays: 14, notes: 'Pinch tops to encourage bushy growth' },
+    ],
+  },
+  {
+    // Guide: rosemary (UF/IFAS, Illinois Extension, NC State Extension).
+    // Rosemary used to ride the herb bundle at 3 days; its guide says about
+    // weekly and names overwatering as the usual killer.
+    id: 'rosemary',
+    name: 'Rosemary',
+    description: 'Rosemary and rosemary trees — full sun, soil kept on the dry side.',
+    suitsKeywords: ['rosemary', 'rosmarinus'],
+    tasks: [
+      {
+        type: 'water',
+        // rosemary: UF/IFAS "about once every week or so".
+        frequencyDays: 7,
+        // rosemary: quickFacts.water + sections.watering.
+        notes:
+          'Water when the soil is dry to the touch and keep it on the dry side. Pour off any water caught in a foil wrap.',
+      },
+    ],
+  },
+  {
+    // Guide: amaryllis (Clemson Cooperative Extension, UF/IFAS, NC State).
+    id: 'amaryllis',
+    name: 'Amaryllis',
+    description: 'Hippeastrum bulbs — sunny window, water when the surface is dry.',
+    suitsKeywords: ['amaryllis', 'hippeastrum', 'barbados lily'],
+    tasks: [
+      {
+        type: 'water',
+        // amaryllis: Clemson, in bloom "about once or twice a week"; 7 is
+        // the once-a-week end, because the guide names wet soil as the cause
+        // of bulb rot and the dry surface stays the check.
+        frequencyDays: 7,
+        // amaryllis: quickFacts.water + sections.watering.
+        notes:
+          'Water when the soil surface feels dry, let it drain, and empty the saucer. A new bulb needs little water until it sprouts.',
+      },
     ],
   },
 ];
