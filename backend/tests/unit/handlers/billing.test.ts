@@ -257,6 +257,47 @@ describe('billing handler', () => {
   });
 
   describe('getCurrentSubscription', () => {
+    // Latency (issue #730): the three reads behind GET /billing/me are
+    // independent, so they go out together and the route waits for one
+    // round trip, not three. Each read is held open until all three have
+    // started; a handler that awaited them one by one would never start the
+    // second and this test would time out.
+    it('starts its three reads together and makes each exactly once', async () => {
+      const billing = await import('../../../src/services/billing.js');
+      const { getCurrentSubscription } = await import('../../../src/handlers/billing/handler.js');
+
+      let started = 0;
+      let releaseAll: () => void = () => {};
+      const allStarted = new Promise<void>((resolve) => {
+        releaseAll = resolve;
+      });
+      const held = <T>(value: T) => {
+        started += 1;
+        if (started === 3) releaseAll();
+        return allStarted.then(() => value);
+      };
+      vi.mocked(billing.getHouseholdSubscription).mockImplementationOnce(() =>
+        held({ planId: 'garden', status: 'active' } as never)
+      );
+      vi.mocked(getHouseholdCounters).mockImplementationOnce(() =>
+        held({ plantCount: 1, memberCount: 1 })
+      );
+      vi.mocked(getCreditBalance).mockImplementationOnce(() =>
+        held({ remaining: 0, expiresAt: null })
+      );
+
+      const res = (await getCurrentSubscription(
+        buildEvent({ httpMethod: 'GET' }),
+        ctx,
+        () => {}
+      )) as APIGatewayProxyResult;
+
+      expect(res.statusCode).toBe(200);
+      expect(billing.getHouseholdSubscription).toHaveBeenCalledTimes(1);
+      expect(getHouseholdCounters).toHaveBeenCalledTimes(1);
+      expect(getCreditBalance).toHaveBeenCalledTimes(1);
+    }, 2_000);
+
     it('returns the household subscription from billing service', async () => {
       const billing = await import('../../../src/services/billing.js');
       const { getCurrentSubscription } = await import('../../../src/handlers/billing/handler.js');

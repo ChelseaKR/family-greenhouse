@@ -34,6 +34,19 @@ export const SENTRY_DATA_COLLECTION: DataCollection = {
   stackFrameVariables: false,
 };
 
+/**
+ * Init options that only make sense because the handlers ship as single
+ * esbuild bundles. `enableRuntimeChannelInjection` installs module loader
+ * hooks so libraries loaded LATER from node_modules emit tracing channels; a
+ * bundled Lambda loads nothing later, so the hooks add init cost (measured
+ * with `node scripts/measure-cold-init.mjs --sentry`) and no spans. Error
+ * capture, the AWS Lambda wrapper and tracing via the AWS integration are
+ * unaffected.
+ */
+export const SENTRY_INIT_OPTIONS_FOR_BUNDLE = {
+  enableRuntimeChannelInjection: false,
+} as const satisfies Partial<SentryInitOptions>;
+
 /** `beforeSend`: keep the stack trace, drop anything that names the caller. */
 export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
   delete event.user;
@@ -59,6 +72,12 @@ export function initSentry(): Promise<SentryModule | null> {
           tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE ?? '0.1'),
           release: process.env.GIT_SHA,
           includeLocalVariables: false,
+          // Every dependency is bundled into one file by esbuild, so no
+          // library is loaded through Node's module loader after init and the
+          // runtime diagnostics-channel injection has nothing to hook. Left
+          // on, it registers module loader hooks on the first invocation of
+          // every cold Lambda (issue #730; see SENTRY_INIT_OPTIONS_FOR_BUNDLE).
+          ...SENTRY_INIT_OPTIONS_FOR_BUNDLE,
           dataCollection: SENTRY_DATA_COLLECTION,
           beforeSend: scrubSentryEvent,
         });

@@ -43,6 +43,11 @@ await esbuild.build({
   bundle: true,
   minify: true,
   sourcemap: true,
+  // Stack traces need only the mappings, not a copy of every source file.
+  // Leaving the sources out cuts each map (and the Lambda zip that carries
+  // it) several-fold; a smaller package downloads and unpacks faster on a
+  // cold start (issue #730).
+  sourcesContent: false,
   platform: 'node',
   target: 'node20',
   outdir: 'dist',

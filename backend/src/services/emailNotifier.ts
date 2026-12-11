@@ -1,11 +1,27 @@
-import { SESClient, SendRawEmailCommand } from '@aws-sdk/client-ses';
+// Type-only at module scope: the SES SDK is loaded on the first send (issue
+// #730). Fifteen bundles import this module and most invocations send no mail,
+// so evaluating the SDK at every cold start is wasted init time.
+import type { SESClient } from '@aws-sdk/client-ses';
 import { logger } from '../utils/logger.js';
 import * as emailSuppression from './emailSuppression.js';
 import { buildRawMessage } from './email/mime.js';
 
 let cachedClient: SESClient | null = null;
+type SesSdk = typeof import('@aws-sdk/client-ses');
+let sdk: Promise<SesSdk> | null = null;
 
-function ses(): SESClient {
+function loadSdk(): Promise<SesSdk> {
+  if (!sdk) {
+    sdk = import('@aws-sdk/client-ses');
+    // A failed load is not cached, so the next send tries again.
+    sdk.catch(() => {
+      sdk = null;
+    });
+  }
+  return sdk;
+}
+
+function ses({ SESClient }: SesSdk): SESClient {
   if (!cachedClient) {
     cachedClient = new SESClient({
       region: process.env.AWS_REGION || 'us-east-1',
@@ -172,8 +188,9 @@ export async function sendEmailAccepted(msg: EmailMessage): Promise<EmailAccepta
     replyTo: replyTo || undefined,
     headers: msg.headers,
   });
-  await ses().send(
-    new SendRawEmailCommand({
+  const sesSdk = await loadSdk();
+  await ses(sesSdk).send(
+    new sesSdk.SendRawEmailCommand({
       Source: from,
       Destinations: [msg.to],
       ConfigurationSetName: configurationSet || undefined,

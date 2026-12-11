@@ -41,8 +41,11 @@
  * SigV4 caps a presigned URL at 7 days, and one signed with a Lambda's
  * temporary credentials also dies with that role session.
  */
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+// Types only at module scope: the S3 SDK and presigner are loaded on the first
+// signature (issue #730). Every route's middleware chain imports this module,
+// and most responses carry no photo, so evaluating the SDK at cold start would
+// tax billing, auth and the rest for nothing.
+import type { S3Client } from '@aws-sdk/client-s3';
 import { requireEnv } from '../utils/env.js';
 import { logger } from '../utils/logger.js';
 
@@ -179,6 +182,23 @@ export function photoUrlLifetime(options: PhotoUrlLifetimeOptions = {}): PhotoUr
 
 let client: S3Client | undefined;
 
+type S3Sdk = typeof import('@aws-sdk/client-s3');
+type PresignerSdk = typeof import('@aws-sdk/s3-request-presigner');
+let sdk: Promise<{ s3: S3Sdk; presigner: PresignerSdk }> | undefined;
+
+function loadSdk(): Promise<{ s3: S3Sdk; presigner: PresignerSdk }> {
+  if (!sdk) {
+    sdk = Promise.all([import('@aws-sdk/client-s3'), import('@aws-sdk/s3-request-presigner')]).then(
+      ([s3, presigner]) => ({ s3, presigner })
+    );
+    // A failed load is not cached, so the next signature tries again.
+    sdk.catch(() => {
+      sdk = undefined;
+    });
+  }
+  return sdk;
+}
+
 /**
  * Signs with the function's own role, which Lambda hands to the process in
  * its environment. Read from the environment rather than the SDK's default
@@ -186,7 +206,7 @@ let client: S3Client | undefined;
  * and instance metadata) wherever the variables are absent, and a missing
  * credential here should fail at once, loudly, rather than after a timeout.
  */
-function signingClient(): S3Client {
+function signingClient({ S3Client }: S3Sdk): S3Client {
   if (!client) {
     client = new S3Client({
       region: process.env.AWS_REGION || 'us-east-1',
@@ -228,9 +248,10 @@ export async function signPhotoKey(
   const lifetime = photoUrlLifetime(options);
   if (!lifetime) return null;
   const ttlSeconds = options.ttlSeconds ?? PHOTO_URL_TTL_SECONDS;
-  return getSignedUrl(
-    signingClient(),
-    new GetObjectCommand({
+  const { s3, presigner } = await loadSdk();
+  return presigner.getSignedUrl(
+    signingClient(s3),
+    new s3.GetObjectCommand({
       Bucket: requireEnv('IMAGES_BUCKET'),
       Key: key,
       ResponseCacheControl: `private, max-age=${ttlSeconds}`,
