@@ -50,6 +50,8 @@ import {
 } from './models/schemas.js';
 import type { SpaceRotation } from './models/types.js';
 import { resolveInheritedAssignee, isExplicitAssignment } from './services/assignmentResolver.js';
+import { requestFingerprint } from './services/requestFingerprint.js';
+import { answerStaleCompletion, conflictMessage } from './services/completionConflict.js';
 import { ASK_HELP_WINDOW_MS, normalizeHelpNote } from './services/askFamilyRule.js';
 import { normalizeHouseholdTimeZone } from './services/householdTimeZone.js';
 import { TEMPLATES } from './models/taskTemplates.js';
@@ -631,6 +633,8 @@ interface Completion {
   notes: string | null;
   /** Double-care: the other member's completion this one knowingly duplicates. */
   duplicateOfCompletionId?: string | null;
+  /** Offline-queue idempotency key of the request that wrote it (#666). */
+  clientRequestId?: string | null;
 }
 
 interface MockUploadGrant {
@@ -719,6 +723,10 @@ export const db = {
   archiveImports: new Map<string, { digest: string; status: 'in_progress' | 'complete' }>(),
   tasks: new Map<string, Task>(),
   completions: new Map<string, Completion>(),
+  // Idempotency keys for keyed task completions (#666), keyed
+  // `${householdId}|${userId}|${route}|${key}` — mirrors services/idempotency.ts
+  // (this mock is single-threaded, so there is no in-flight state and no TTL).
+  idempotencyKeys: new Map<string, { fingerprint: string; statusCode: number; body: unknown }>(),
   photos: new Map<string, PlantPhoto>(),
   apiKeys: new Map<string, ApiKey>(),
   activity: new Map<string, ActivityEvent>(),
@@ -808,6 +816,7 @@ export function resetDb(): void {
   db.archiveImports.clear();
   db.tasks.clear();
   db.completions.clear();
+  db.idempotencyKeys.clear();
   db.photos.clear();
   db.apiKeys.clear();
   db.activity.clear();
@@ -6471,75 +6480,132 @@ app.post(
   requireHousehold,
   validateBody(completeTaskSchema),
   (req, res) => {
+    // Mirrors handlers/tasks completeTask: a keyed completion (#666) answers
+    // once per key and request, and refuses a reused key with another body.
     const user = (req as any).user;
-    const task = db.tasks.get(req.params.id);
-
-    if (!task || task.householdId !== user.householdId) {
-      return res.status(404).json({ message: 'Task not found' });
-    }
-
-    const expectedNextDue = (req as any).validatedBody.expectedNextDue as string | undefined;
-    if (expectedNextDue !== undefined && task.nextDue !== expectedNextDue) {
-      return res.json({ ...task, plantName: db.plants.get(task.plantId)?.name ?? task.plantName });
-    }
-
-    // Mirror handlers/tasks detectDoubleCare: on household-toolkit tiers,
-    // check this plant's completion log for another member's completion
-    // inside the care type's window BEFORE anything is written. A suspected
-    // duplicate is a 409 the client confirms past with confirmDuplicate.
-    const now = new Date();
-    let duplicateOfCompletionId: string | null = null;
-    if (householdHasToolkit(user.householdId)) {
-      const duplicate = pickRecentDuplicate(
-        [...db.completions.values()].filter(
-          (c) => c.householdId === task.householdId && c.plantId === task.plantId
-        ),
-        {
-          taskId: task.id,
-          taskType: task.customType || task.type,
-          actorId: user.userId,
-          now,
-        }
-      );
-      if (duplicate) {
-        if (!(req as any).validatedBody.confirmDuplicate) {
-          return res.status(409).json({
-            message: `${duplicate.completedByName} already logged ${duplicate.taskType} for ${task.plantName}. Send confirmDuplicate: true to log it anyway.`,
-            details: { code: 'DUPLICATE_CARE', plantName: task.plantName, duplicate },
-          });
-        }
-        duplicateOfCompletionId = duplicate.completionId;
-      }
-    }
-
-    // Mirror taskService.completeTask: advance the schedule from NOW (the
-    // production write is conditioned on the just-read nextDue, which makes
-    // a concurrent double-complete a no-op; this single-threaded mock can't
-    // race, so the sequential semantics below are identical).
-    const nextDue = new Date(now);
-    nextDue.setUTCDate(nextDue.getUTCDate() + task.frequency);
-    task.lastCompleted = now.toISOString();
-    task.nextDue = nextDue.toISOString();
-    advanceInheritedAssignment(task);
-
-    const dbUser = db.users.get(user.userId);
-    const completionId = uuidv4();
-    db.completions.set(completionId, {
-      id: completionId,
-      householdId: task.householdId,
-      plantId: task.plantId,
-      taskId: task.id,
-      taskType: task.customType || task.type,
-      completedBy: user.userId,
-      completedByName: dbUser?.name ?? user.email.split('@')[0],
-      completedAt: now.toISOString(),
-      notes: (req as any).validatedBody.notes || null,
-      duplicateOfCompletionId,
+    const validated = (req as any).validatedBody as {
+      notes?: string;
+      expectedNextDue?: string;
+      confirmDuplicate?: boolean;
+      idempotencyKey?: string;
+    };
+    const key = validated.idempotencyKey;
+    if (!key) return completeTaskLocally(req, res);
+    const mapKey = `${user.householdId}|${user.userId}|task.complete|${key}`;
+    const fingerprint = requestFingerprint({
+      taskId: req.params.id,
+      notes: validated.notes,
+      expectedNextDue: validated.expectedNextDue,
+      confirmDuplicate: validated.confirmDuplicate,
     });
-
-    res.json({ ...task, plantName: db.plants.get(task.plantId)?.name ?? task.plantName });
+    const stored = db.idempotencyKeys.get(mapKey);
+    if (stored) {
+      if (stored.fingerprint !== fingerprint) {
+        return res.status(422).json({
+          message: 'This idempotency key was already used for a different request.',
+          details: { code: 'IDEMPOTENCY_KEY_REUSED' },
+        });
+      }
+      res.set('Idempotent-Replayed', 'true');
+      return res.status(stored.statusCode).json(stored.body);
+    }
+    // Only a success is remembered, as in production.
+    const json = res.json.bind(res);
+    res.json = (payload: unknown) => {
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        db.idempotencyKeys.set(mapKey, { fingerprint, statusCode: res.statusCode, body: payload });
+      }
+      return json(payload);
+    };
+    return completeTaskLocally(req, res);
   }
 );
+
+function completeTaskLocally(req: express.Request, res: express.Response) {
+  const user = (req as any).user;
+  const task = db.tasks.get(req.params.id);
+
+  if (!task || task.householdId !== user.householdId) {
+    return res.status(404).json({ message: 'Task not found' });
+  }
+
+  const expectedNextDue = (req as any).validatedBody.expectedNextDue as string | undefined;
+  if (expectedNextDue !== undefined && task.nextDue !== expectedNextDue) {
+    const idempotencyKey = (req as any).validatedBody.idempotencyKey as string | undefined;
+    if (idempotencyKey) {
+      const answer = answerStaleCompletion({
+        task,
+        completions: [...db.completions.values()].filter(
+          (c) => c.householdId === task.householdId && c.plantId === task.plantId
+        ),
+        idempotencyKey,
+      });
+      if (answer.kind === 'conflict') {
+        return res
+          .status(409)
+          .json({ message: conflictMessage(answer.details), details: answer.details });
+      }
+    }
+    return res.json({ ...task, plantName: db.plants.get(task.plantId)?.name ?? task.plantName });
+  }
+
+  // Mirror handlers/tasks detectDoubleCare: on household-toolkit tiers,
+  // check this plant's completion log for another member's completion
+  // inside the care type's window BEFORE anything is written. A suspected
+  // duplicate is a 409 the client confirms past with confirmDuplicate.
+  const now = new Date();
+  let duplicateOfCompletionId: string | null = null;
+  if (householdHasToolkit(user.householdId)) {
+    const duplicate = pickRecentDuplicate(
+      [...db.completions.values()].filter(
+        (c) => c.householdId === task.householdId && c.plantId === task.plantId
+      ),
+      {
+        taskId: task.id,
+        taskType: task.customType || task.type,
+        actorId: user.userId,
+        now,
+      }
+    );
+    if (duplicate) {
+      if (!(req as any).validatedBody.confirmDuplicate) {
+        return res.status(409).json({
+          message: `${duplicate.completedByName} already logged ${duplicate.taskType} for ${task.plantName}. Send confirmDuplicate: true to log it anyway.`,
+          details: { code: 'DUPLICATE_CARE', plantName: task.plantName, duplicate },
+        });
+      }
+      duplicateOfCompletionId = duplicate.completionId;
+    }
+  }
+
+  // Mirror taskService.completeTask: advance the schedule from NOW (the
+  // production write is conditioned on the just-read nextDue, which makes
+  // a concurrent double-complete a no-op; this single-threaded mock can't
+  // race, so the sequential semantics below are identical).
+  const nextDue = new Date(now);
+  nextDue.setUTCDate(nextDue.getUTCDate() + task.frequency);
+  task.lastCompleted = now.toISOString();
+  task.nextDue = nextDue.toISOString();
+  advanceInheritedAssignment(task);
+
+  const dbUser = db.users.get(user.userId);
+  const completionId = uuidv4();
+  db.completions.set(completionId, {
+    id: completionId,
+    householdId: task.householdId,
+    plantId: task.plantId,
+    taskId: task.id,
+    taskType: task.customType || task.type,
+    completedBy: user.userId,
+    completedByName: dbUser?.name ?? user.email.split('@')[0],
+    completedAt: now.toISOString(),
+    notes: (req as any).validatedBody.notes || null,
+    duplicateOfCompletionId,
+    clientRequestId: (req as any).validatedBody.idempotencyKey ?? null,
+  });
+
+  res.json({ ...task, plantName: db.plants.get(task.plantId)?.name ?? task.plantName });
+}
 
 // GET /plants/:plantId/schedule-drift — mirrors handlers/tasks getPlantScheduleDrift.
 app.get('/plants/:plantId/schedule-drift', authMiddleware, requireHousehold, (req, res) => {

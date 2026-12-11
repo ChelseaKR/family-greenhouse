@@ -152,7 +152,10 @@ describe('DoubleCarePrompt', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Log it anyway' }));
 
     await waitFor(() => expect(useDoubleCareStore.getState().pending).toBeNull());
-    expect(bodies).toEqual([{ expectedNextDue: task.nextDue, confirmDuplicate: true }]);
+    // Every completion carries a fresh idempotency key (#666).
+    expect(bodies).toEqual([
+      { expectedNextDue: task.nextDue, confirmDuplicate: true, idempotencyKey: expect.any(String) },
+    ]);
     await waitFor(() =>
       expect(useToastStore.getState().toasts).toContainEqual(
         expect.objectContaining({ variant: 'success', message: 'Logged anyway' })

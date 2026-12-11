@@ -32,6 +32,9 @@ import {
   TaskFilters,
 } from '../../models/schemas.js';
 import * as taskService from '../../services/taskService.js';
+import * as idempotency from '../../services/idempotency.js';
+import type { Task } from '../../models/types.js';
+import { answerStaleCompletion, conflictMessage } from '../../services/completionConflict.js';
 import * as trashService from '../../services/trashService.js';
 import { audit } from '../../utils/auditLog.js';
 import * as askFamily from '../../services/askFamily.js';
@@ -368,6 +371,96 @@ export const deleteTask = createHandler(
   .use(userRateLimit())
   .use(requireHousehold());
 
+/** Route name the completion's idempotency keys are scoped to. */
+const COMPLETE_ROUTE = 'task.complete';
+
+/**
+ * The completion itself, shared by the unkeyed and keyed paths of
+ * the completion route. With `idempotencyKey` (the offline queue, #666) a
+ * stale occurrence is answered as its own replay or as a 409 conflict naming
+ * who completed it, instead of the unkeyed 200 no-op.
+ */
+async function performCompletion(
+  user: AuthenticatedEvent['user'],
+  taskId: string,
+  body: CompleteTaskInput
+): Promise<Task> {
+  const householdId = user.householdId!;
+  const userName = await resolveCompleterName(householdId, user.userId, user.email);
+
+  const duplicateOfCompletionId = await detectDoubleCare(householdId, taskId, user.userId, body);
+
+  let task: Task | null;
+  if (body.idempotencyKey) {
+    const outcome = await taskService.completeTaskWithOutcome(
+      householdId,
+      taskId,
+      user.userId,
+      userName,
+      body.notes,
+      body.expectedNextDue,
+      { duplicateOfCompletionId, clientRequestId: body.idempotencyKey }
+    );
+    if (!outcome) throw createHttpError(404, 'Task not found');
+    if (!outcome.changed) {
+      const completions = await taskService.getTaskCompletions(householdId, outcome.task.plantId);
+      const answer = answerStaleCompletion({
+        task: outcome.task,
+        completions,
+        idempotencyKey: body.idempotencyKey,
+      });
+      // Our own earlier attempt was applied: answer as it would have been
+      // answered, without crediting anyone a second time.
+      if (answer.kind === 'own') return outcome.task;
+      throw createHttpError(409, conflictMessage(answer.details), { details: answer.details });
+    }
+    task = outcome.task;
+  } else {
+    // The options argument is only passed when there is something to tag, so
+    // an ordinary completion keeps the six-argument call integrations rely on.
+    task = duplicateOfCompletionId
+      ? await taskService.completeTask(
+          householdId,
+          taskId,
+          user.userId,
+          userName,
+          body.notes,
+          body.expectedNextDue,
+          { duplicateOfCompletionId }
+        )
+      : await taskService.completeTask(
+          householdId,
+          taskId,
+          user.userId,
+          userName,
+          body.notes,
+          body.expectedNextDue
+        );
+  }
+
+  if (!task) {
+    throw createHttpError(404, 'Task not found');
+  }
+
+  // Credit, not a scoreboard: when somebody else's task gets done, the person
+  // whose task it was hears about it. `assignedTo` is untouched by
+  // completion, so the returned task still names the owner. Best-effort and
+  // swallowed — a completion must never fail because of an email — but
+  // awaited, because Lambda can freeze a dangling promise on return.
+  try {
+    await householdEmails.notifyCoveredCompletion({
+      householdId,
+      task,
+      completedBy: user.userId,
+      notes: body.notes ?? null,
+    });
+  } catch (err) {
+    logger.warn({ err: (err as Error).message, taskId }, 'household_email.care_credit_failed');
+  }
+
+  return task;
+}
+
 // POST /tasks/:id/complete
 export const completeTask = createHandler(
   async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
@@ -378,57 +471,68 @@ export const completeTask = createHandler(
       throw createHttpError(400, 'Task ID is required');
     }
 
-    const userName = await resolveCompleterName(user.householdId!, user.userId, user.email);
+    const key = validatedBody.idempotencyKey;
+    if (!key) {
+      return successResponse(await performCompletion(user, taskId, validatedBody));
+    }
 
-    const duplicateOfCompletionId = await detectDoubleCare(
-      user.householdId!,
+    // Keyed (#666): the same key with the same request answers once.
+    const scope = {
+      householdId: user.householdId!,
+      userId: user.userId,
+      route: COMPLETE_ROUTE,
+      key,
+    };
+    const fingerprint = idempotency.requestFingerprint({
       taskId,
-      user.userId,
-      validatedBody
-    );
-
-    // The options argument is only passed when there is something to tag, so
-    // an ordinary completion keeps the six-argument call integrations rely on.
-    const task = duplicateOfCompletionId
-      ? await taskService.completeTask(
-          user.householdId!,
-          taskId,
-          user.userId,
-          userName,
-          validatedBody.notes,
-          validatedBody.expectedNextDue,
-          { duplicateOfCompletionId }
-        )
-      : await taskService.completeTask(
-          user.householdId!,
-          taskId,
-          user.userId,
-          userName,
-          validatedBody.notes,
-          validatedBody.expectedNextDue
-        );
-
-    if (!task) {
-      throw createHttpError(404, 'Task not found');
+      notes: validatedBody.notes,
+      expectedNextDue: validatedBody.expectedNextDue,
+      confirmDuplicate: validatedBody.confirmDuplicate,
+    });
+    const reservation = await idempotency.reserveKey(scope, fingerprint);
+    if (reservation.status === 'replay') {
+      return {
+        statusCode: reservation.statusCode,
+        headers: { 'Content-Type': 'application/json', 'Idempotent-Replayed': 'true' },
+        body: reservation.body,
+      };
     }
-
-    // Credit, not a scoreboard: when somebody else's task gets done, the person
-    // whose task it was hears about it. `assignedTo` is untouched by
-    // completion, so the returned task still names the owner. Best-effort and
-    // swallowed — a completion must never fail because of an email — but
-    // awaited, because Lambda can freeze a dangling promise on return.
-    try {
-      await householdEmails.notifyCoveredCompletion({
-        householdId: user.householdId!,
-        task,
-        completedBy: user.userId,
-        notes: validatedBody.notes ?? null,
+    if (reservation.status === 'mismatch') {
+      throw createHttpError(422, 'This idempotency key was already used for a different request.', {
+        details: { code: 'IDEMPOTENCY_KEY_REUSED' },
       });
-    } catch (err) {
-      logger.warn({ err: (err as Error).message, taskId }, 'household_email.care_credit_failed');
+    }
+    if (reservation.status === 'in_progress') {
+      throw createHttpError(
+        409,
+        'A request with this idempotency key is still running. Retry shortly.',
+        {
+          details: { code: 'IDEMPOTENCY_IN_PROGRESS' },
+        }
+      );
     }
 
-    return successResponse(task);
+    let response: APIGatewayProxyResult;
+    try {
+      response = successResponse(await performCompletion(user, taskId, validatedBody));
+    } catch (err) {
+      // Only a success is remembered. A conflict or a 404 is recomputed on a
+      // retry and comes out the same; a 5xx must not block the retry.
+      try {
+        await idempotency.releaseKey(scope);
+      } catch (releaseErr) {
+        logger.warn({ err: (releaseErr as Error).message, taskId }, 'idempotency.release_failed');
+      }
+      throw err;
+    }
+    try {
+      await idempotency.recordResult(scope, response.statusCode, response.body);
+    } catch (err) {
+      // The completion row carries the key too, so a retry after this is
+      // still recognized as this request's own (answerStaleCompletion).
+      logger.warn({ err: (err as Error).message, taskId }, 'idempotency.record_failed');
+    }
+    return response;
   }
 )
   .use(authMiddleware())
