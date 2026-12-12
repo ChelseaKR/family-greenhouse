@@ -4,6 +4,9 @@ A small HTTP API over your household's plant data — for Home Assistant,
 dashboards, personal scripts, and the like. It reuses the same service layer
 as the app, so what you read here matches what you see in the UI.
 
+A Home Assistant integration built on this API lives in
+[`integrations/home-assistant/`](../integrations/home-assistant/README.md).
+
 > **Status:** key-authenticated; read endpoints plus an opt-in `write:tasks`
 > scope for completing/snoozing tasks. OAuth is the remaining gate before we
 > call this GA — see [Roadmap](#roadmap--limits) and

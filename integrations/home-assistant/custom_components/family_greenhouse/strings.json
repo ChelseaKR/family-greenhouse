@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Family Greenhouse",
+        "description": "Create an API key in Family Greenhouse under Settings, API keys. API keys are part of the Greenhouse plan, and only a household admin can create one. Give the key the read:tasks scope, read:plants if you want the plant count, and write:tasks only if you want to complete tasks from Home Assistant.",
+        "data": {
+          "api_key": "API key",
+          "base_url": "API address"
+        },
+        "data_description": {
+          "api_key": "Starts with fg_. It is shown once, when it is created.",
+          "base_url": "Leave as it is unless you run your own copy of Family Greenhouse."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Family Greenhouse needs a new API key",
+        "description": "The stored key was refused. It may have been revoked, or the household may no longer be on the Greenhouse plan. Create a new key for the same household.",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "That key was refused. Check that you copied all of it and that it has not been revoked.",
+      "plan_required": "This household's plan does not include API access. API keys are part of the Greenhouse plan.",
+      "missing_scope": "That key cannot read tasks. Create a key with the read:tasks scope.",
+      "cannot_connect": "Family Greenhouse could not be reached at that address."
+    },
+    "abort": {
+      "already_configured": "This household is already connected.",
+      "reauth_successful": "The new key works.",
+      "wrong_household": "That key belongs to a different household. Use a key for the household that is already connected."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "tasks_due_today": { "name": "Tasks due today", "unit_of_measurement": "tasks" },
+      "tasks_overdue": { "name": "Overdue tasks", "unit_of_measurement": "tasks" },
+      "next_task_due": { "name": "Next task due" },
+      "active_plants": { "name": "Active plants", "unit_of_measurement": "plants" }
+    },
+    "todo": {
+      "plant_care": { "name": "Plant care" }
+    }
+  },
+  "exceptions": {
+    "only_completion": {
+      "message": "Tasks can be checked off here. Edit them in Family Greenhouse."
+    },
+    "task_gone": {
+      "message": "That task is no longer in Family Greenhouse. The list will refresh."
+    },
+    "write_scope_required": {
+      "message": "This API key cannot complete tasks. Create a key with the write:tasks scope and reconnect."
+    },
+    "complete_failed": { "message": "The task could not be completed: {error}" }
+  }
+}
