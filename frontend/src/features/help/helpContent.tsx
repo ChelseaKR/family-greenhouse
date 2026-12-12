@@ -791,15 +791,13 @@ export const HELP_SECTIONS: HelpSection[] = [
         q: 'Someone can’t join — it says the household is full.',
         a: (
           <p>
-            The free <strong>Seedling</strong> plan holds two people, or three for a household
-            created before October 24, 2026. <strong>Garden</strong> and <strong>Greenhouse</strong>{' '}
-            have no member limit at all, so Garden — the cheaper of the two — is the tier that lifts
-            this. The cap is checked at the moment someone joins, and it only ever blocks a new
-            join: if you are already over it, everyone you have stays, and stays editable. Either
-            remove a member you no longer need, or move to Garden.
+            No plan limits how many people share a household, so the plan is never the reason. An
+            invite link admits up to 5 people and an emailed invitation admits 1; both stop working
+            after 7 days, when an admin turns invite links off, or when a member leaves or is
+            removed. Ask an admin to make a new invite from the Household page.
           </p>
         ),
-        text: 'The free Seedling plan holds two people, or three for a household created before October 24, 2026. Garden and Greenhouse have no member limit at all, so Garden, the cheaper of the two, is the tier that lifts this. The cap is checked at the moment someone joins, and it only ever blocks a new join: if you are already over it, everyone you have stays, and stays editable. Either remove a member you no longer need, or move to Garden.',
+        text: 'No plan limits how many people share a household, so the plan is never the reason. An invite link admits up to 5 people and an emailed invitation admits 1; both stop working after 7 days, when an admin turns invite links off, or when a member leaves or is removed. Ask an admin to make a new invite from the Household page.',
       },
       {
         id: 'multiple-households',
@@ -963,26 +961,24 @@ export const HELP_SECTIONS: HelpSection[] = [
         a: (
           <>
             <p>
-              The free <strong>Seedling</strong> plan is a real plan, not a trial: a couple and
-              their plants &mdash; one home, up to 2 members and 8 plants, with no card required and
-              no expiry. It includes plants and photos, unlimited tasks and reminders, invites and
-              task claiming, one plant-sitter link at a time (up to 7 days), climate tips, the last
-              30 days of analytics, the calendar feed, data export, and leaf-health checks each
-              month.
+              The free <strong>Seedling</strong> plan is a real plan, not a trial: one home,
+              everyone in it and up to 8 plants, with no card required and no expiry. It includes
+              plants and photos, unlimited tasks and reminders, invites and task claiming, one
+              plant-sitter link at a time (up to 7 days), climate tips, the last 30 days of
+              analytics, the calendar feed, data export, and leaf-health checks each month.
             </p>
             <p>
-              The paid plans are drawn on homes and hands, not on how many plants you own.{' '}
-              <strong>Garden</strong> is for a household that has to coordinate: one home, unlimited
-              members, 200 plants, your full analytics history, and the AI care assistant.{' '}
-              <strong>Greenhouse</strong> is for many homes and many hands: belong to every
-              household you help with, unlimited members, 5,000 plants, and API keys on top. Plant
-              identification is not part of the Garden plan: it is sold separately as a pack (see
-              the identification question above). Export and your care history are never behind a
-              plan.
+              People are free on every plan. <strong>Garden</strong> is for a household that has to
+              coordinate: one home, 200 plants, the Away Kit, plant tags, your full analytics
+              history, and the AI care assistant. <strong>Greenhouse</strong> is for many homes and
+              many hands: belong to every household you help with, 5,000 plants, and API keys on
+              top. Plant identification is not part of the Garden plan: it is sold separately as a
+              pack (see the identification question above). Export and your care history are never
+              behind a plan.
             </p>
           </>
         ),
-        text: 'The free Seedling plan is a real plan, not a trial: a couple and their plants — one home, up to 2 members and 8 plants, with no card required and no expiry. It includes plants and photos, unlimited tasks and reminders, invites and task claiming, one plant-sitter link at a time (up to 7 days), climate tips, the last 30 days of analytics, the calendar feed, data export, and leaf-health checks each month. The paid plans are drawn on homes and hands, not on how many plants you own. Garden is for a household that has to coordinate: one home, unlimited members, 200 plants, your full analytics history, and the AI care assistant. Greenhouse is for many homes and many hands: belong to every household you help with, unlimited members, 5,000 plants, and API keys on top. Plant identification is not part of the Garden plan: it is sold separately as a pack (see the identification question above). Export and your care history are never behind a plan.',
+        text: 'The free Seedling plan is a real plan, not a trial: one home, everyone in it and up to 8 plants, with no card required and no expiry. It includes plants and photos, unlimited tasks and reminders, invites and task claiming, one plant-sitter link at a time (up to 7 days), climate tips, the last 30 days of analytics, the calendar feed, data export, and leaf-health checks each month. People are free on every plan. Garden is for a household that has to coordinate: one home, 200 plants, the Away Kit, plant tags, your full analytics history, and the AI care assistant. Greenhouse is for many homes and many hands: belong to every household you help with, 5,000 plants, and API keys on top. Plant identification is not part of the Garden plan: it is sold separately as a pack (see the identification question above). Export and your care history are never behind a plan.',
       },
       {
         id: 'who-can-buy',

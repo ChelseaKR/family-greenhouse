@@ -412,7 +412,7 @@
     "goToRegistration": "Ir al registro",
     "signUpTitle": "Crear una cuenta",
     "registerTitle": "Empieza tu invernadero",
-    "registerSubtitle": "Gratis para un hogar, hasta 2 miembros del hogar y 8 plantas. Sin tarjeta de crédito. Tu hogar empieza con 14 días de Garden.",
+    "registerSubtitle": "Gratis para un hogar, todas las personas que vivan en él y hasta 8 plantas. Sin tarjeta de crédito. Tu hogar empieza con 14 días de Garden.",
     "guidePlantNext": "Después: añade tu {{name}} y dinos cuándo fue su último riego.",
     "fullName": "Nombre completo",
     "confirmPassword": "Confirmar contraseña",
@@ -533,7 +533,7 @@
   },
   "pricingStatus": {
     "freeAccountQuestion": "¿Puedo crear una cuenta?",
-    "freeAccountAnswer": "Sí. Las cuentas gratuitas incluyen un hogar, hasta 2 miembros del hogar y 8 plantas, sin tarjeta de crédito.",
+    "freeAccountAnswer": "Sí. Las cuentas gratuitas incluyen un hogar, todas las personas que vivan en él y hasta 8 plantas, sin tarjeta de crédito.",
     "headingHeld": "Qué sigue disponible",
     "headingOpen": "Preguntas frecuentes",
     "paidOfferQuestion": "¿Es esta una oferta de pago?",
@@ -550,7 +550,7 @@
     "dataAnswerHeld": "Las plantas, los registros del hogar, las tareas y el historial de cuidados siguen disponibles dentro de los límites del plan actual. La pausa no elimina datos.",
     "dataAnswerOpen": "No se elimina nada al cambiar de plan. Si al bajar de plan superas los nuevos límites, las plantas, los miembros y los hogares existentes se pueden seguir viendo y editando; solo se bloquea añadir más hasta que vuelvas a estar por debajo del límite. La exportación y tu historial de cuidados nunca dependen del plan.",
     "householdQuestion": "¿Cada persona de mi hogar necesita su propio plan?",
-    "householdAnswer": "No. Un plan cubre todo el hogar. Una persona administradora del hogar mantiene la suscripción y todos los miembros comparten las mismas plantas, tareas e historial de cuidados. Un hogar gratuito admite hasta dos personas; los hogares Garden y Greenhouse no tienen límite de miembros.",
+    "householdAnswer": "No. Un plan cubre todo el hogar. Una persona administradora del hogar mantiene la suscripción y todos los miembros comparten las mismas plantas, tareas e historial de cuidados. Ningún plan limita cuántas personas comparten un hogar.",
     "cardQuestion": "¿Necesito tarjeta de crédito?",
     "cardAnswer": "Para una cuenta gratuita no, ni para los 14 días de Garden con los que empieza un hogar nuevo: ninguno de los dos pide tarjeta. Para activar un plan de pago se pasa por el proceso de pago de nuestro proveedor, que pide una tarjeta. Si a los 14 días gratis de tu hogar les quedan más de dos días, el primer cobro es el día en que terminan; un hogar que nunca ha tenido una prueba tiene 14 días antes del primer cobro; en cualquier otro caso, la tarjeta se cobra en el momento del pago."
   },
@@ -2198,7 +2198,7 @@
       "plantsUsageUnlimited": "{{n}} plantas · sin límite",
       "plantsCountUnavailable": "Plantas — uso no disponible",
       "membersUsageUnlimited": "{{n}} miembros · sin límite",
-      "freeCapsGrandfathered": "Este hogar se creó antes de que cambiara el plan gratuito, así que conserva los límites gratuitos con los que se registró: {{plants}} plantas y {{members}} personas. Los hogares creados desde entonces tienen {{newPlants}} plantas y {{newMembers}} personas.",
+      "freeCapsGrandfathered": "Este hogar se creó antes de que cambiara el plan gratuito, así que conserva el límite gratuito de plantas con el que se registró: {{plants}} plantas. Los hogares creados desde entonces tienen {{newPlants}}.",
       "membersCountUnavailable": "Miembros — uso no disponible",
       "checkoutPendingTitle": "Pago recibido: estamos terminando",
       "checkoutPendingBody": "Tu pago se ha realizado. Tu plan se actualizará aquí en cuanto lo confirme nuestro proveedor de pagos, normalmente en unos segundos. No vuelvas a pasar por la caja: una segunda compra iniciaría una segunda suscripción y te cobraría dos veces.",
@@ -2757,7 +2757,7 @@
     "capMembersUnlimited": "Miembros ilimitados",
     "capPlants": "{{count}} plantas",
     "capPlantsUnlimited": "Plantas ilimitadas",
-    "taglineSeedling": "Una pareja y sus plantas",
+    "taglineSeedling": "Un hogar, todas las personas que vivan en él y sus primeras plantas",
     "taglineGarden": "Un hogar que necesita coordinarse",
     "taglineGreenhouse": "Muchos hogares, muchas manos",
     "featureUnlimitedMembers": "Miembros del hogar ilimitados",
@@ -2768,7 +2768,7 @@
     "featureSitterBasic": "1 enlace de cuidador a la vez, hasta 7 días",
     "featureAnalytics30": "30 días de estadísticas",
     "whyCoordinateTitle": "Para el hogar que necesita coordinarse",
-    "whyCoordinateBody": "El plan gratuito es una pareja y sus plantas: un hogar, dos personas, ocho plantas. Garden es para una casa donde más personas se reparten el riego: miembros ilimitados, todo el historial de cuidados en tus estadísticas y el asistente.",
+    "whyCoordinateBody": "El plan gratuito es un hogar con sus primeras ocho plantas y todas las personas que vivan en él. Garden es para una casa que necesita coordinarse: espacio para 200 plantas, enlaces más largos para quien cuida las plantas en tus viajes, etiquetas impresas para las plantas, todo el historial de cuidados en tus estadísticas y el asistente.",
     "whyHomesTitle": "Para quienes ayudan en más de un hogar",
     "whyHomesBody": "Greenhouse es muchos hogares, muchas manos: forma parte de todos los hogares que cuidas —tu casa, la de tus padres, el alquiler— y añade acceso a la API para automatizar."
   },
@@ -3211,7 +3211,7 @@
   "landing": {
     "meta": {
       "title": "Family Greenhouse — Cuidado de plantas compartido y recordatorios de riego",
-      "descriptionOpen": "Comparte con tu hogar los calendarios de riego, los recordatorios, los registros de cuidado y las tareas de tus plantas. Family Greenhouse es gratis para un hogar, hasta 2 personas y 8 plantas.",
+      "descriptionOpen": "Comparte con tu hogar los calendarios de riego, los recordatorios, los registros de cuidado y las tareas de tus plantas. Family Greenhouse es gratis para un hogar, todas las personas que vivan en él y hasta 8 plantas.",
       "descriptionClosed": "Un diario de cuidados compartido para los calendarios de riego, los recordatorios, las tareas y los registros de cuidado de las plantas de tu hogar. Si ya tienes cuenta, puedes seguir iniciando sesión."
     },
     "nav": {
@@ -3233,7 +3233,7 @@
         "headlinePost": " planta.",
         "subhead": "Family Greenhouse lleva un calendario de riego y cuidados para cada una de tus plantas, para que ninguna se quede sin agua ni se ahogue. Funciona igual de bien para una persona con unas cuantas macetas en la ventana que para todo un hogar que comparte la regadera."
       },
-      "signupNote": "Sin tarjeta de crédito. Tu hogar tiene 14 días de Garden y después sigue gratis para hasta 2 personas y 8 plantas. Confirmarás tu correo con un código que te enviamos."
+      "signupNote": "Sin tarjeta de crédito. Tu hogar tiene 14 días de Garden y después sigue gratis para todas las personas de tu hogar y hasta 8 plantas. Confirmarás tu correo con un código que te enviamos."
     },
     "mockup": {
       "label": "Vista previa del panel de Family Greenhouse con las próximas tareas de cuidado de plantas y la actividad del hogar.",
@@ -3271,8 +3271,8 @@
         "label": "Puedes seguir iniciando sesión y consultando tus datos de cuidado"
       },
       "people": {
-        "value": "2 personas",
-        "label": "Comparten un hogar gratis; sin límite con Garden"
+        "value": "Todos",
+        "label": "Comparten un hogar gratis, en todos los planes"
       },
       "minutes": {
         "value": "5 minutos",
@@ -3408,7 +3408,7 @@
       "eyebrow": "Planes",
       "open": {
         "title": "Un solo plan cubre todo el hogar",
-        "description": "Family Greenhouse se cobra por hogar, no por persona. El plan gratuito es para una pareja y sus plantas: un hogar, hasta 2 personas y 8 plantas, sin tarjeta de crédito. Garden es para un hogar que necesita coordinarse; Greenhouse, para muchos hogares y muchas manos. Un hogar nuevo empieza con 14 días de Garden gratis, sin tarjeta.",
+        "description": "Family Greenhouse se cobra por hogar, no por persona. El plan gratuito cubre un hogar, todas las personas que vivan en él y hasta 8 plantas, sin tarjeta de crédito. Garden es para un hogar que necesita coordinarse; Greenhouse, para muchos hogares y muchas manos. Un hogar nuevo empieza con 14 días de Garden gratis, sin tarjeta.",
         "footerNote": "Las condiciones de la prueba, la cancelación y los cambios de plan se explican en detalle en la",
         "footerLink": "página de planes"
       },
@@ -3420,7 +3420,7 @@
       },
       "held": {
         "title": "Empieza gratis; los planes de pago están en pausa",
-        "description": "Las cuentas gratuitas incluyen un hogar, hasta 2 miembros del hogar y 8 plantas, sin tarjeta de crédito. Los planes de pago, las compras y los cambios de plan siguen sin estar disponibles.",
+        "description": "Las cuentas gratuitas incluyen un hogar, todas las personas que vivan en él y hasta 8 plantas, sin tarjeta de crédito. Los planes de pago, las compras y los cambios de plan siguen sin estar disponibles.",
         "footerNote": "Lee el",
         "footerLink": "aviso completo sobre el estado de los planes"
       },
@@ -3469,8 +3469,8 @@
       "heldClosed": "Los planes de pago están en pausa"
     },
     "lede": {
-      "open": "Todas las personas con las que vives comparten una lista de plantas, un calendario y una sola factura. El plan gratuito es para una pareja y sus plantas: un hogar, hasta 2 miembros del hogar y 8 plantas. Garden es para un hogar que necesita coordinarse; Greenhouse, para muchos hogares y muchas manos. Un hogar nuevo empieza con 14 días de Garden gratis, sin tarjeta, y un plan de pago se puede cancelar cuando quieras.",
-      "heldOpen": "Las cuentas gratuitas incluyen un hogar, hasta 2 miembros del hogar y 8 plantas. Los planes de pago, las compras y los cambios de plan siguen en pausa.",
+      "open": "Todas las personas con las que vives comparten una lista de plantas, un calendario y una sola factura. El plan gratuito cubre un hogar, todas las personas que vivan en él y hasta 8 plantas. Garden es para un hogar que necesita coordinarse; Greenhouse, para muchos hogares y muchas manos. Un hogar nuevo empieza con 14 días de Garden gratis, sin tarjeta, y un plan de pago se puede cancelar cuando quieras.",
+      "heldOpen": "Las cuentas gratuitas incluyen un hogar, todas las personas que vivan en él y hasta 8 plantas. Los planes de pago, las compras y los cambios de plan siguen en pausa.",
       "heldClosed": "Por ahora están en pausa el registro de cuentas nuevas, los planes de pago, las compras y los cambios de plan."
     },
     "meta": {
@@ -3480,8 +3480,8 @@
         "heldClosed": "Estado de los planes — Family Greenhouse"
       },
       "description": {
-        "open": "Precio por hogar, no por persona. Empieza gratis: un hogar, hasta 2 miembros del hogar y 8 plantas. Un hogar nuevo tiene 14 días de Garden gratis, sin tarjeta.",
-        "heldOpen": "Crea una cuenta gratuita de Family Greenhouse para un hogar, hasta 2 personas y 8 plantas. Los planes de pago, las compras y los cambios de plan siguen en pausa.",
+        "open": "Precio por hogar, no por persona. Empieza gratis: un hogar, todas las personas que vivan en él y hasta 8 plantas. Un hogar nuevo tiene 14 días de Garden gratis, sin tarjeta.",
+        "heldOpen": "Crea una cuenta gratuita de Family Greenhouse para un hogar, todas las personas que vivan en él y hasta 8 plantas. Los planes de pago, las compras y los cambios de plan siguen en pausa.",
         "heldClosed": "Los planes de pago, las compras, los cambios de plan y el registro de cuentas nuevas están en pausa."
       }
     }

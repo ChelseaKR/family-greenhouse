@@ -2,6 +2,8 @@
 
 **Status: planning + code-readiness only. No ad account exists, no money has been spent, nothing has been submitted to any ad platform.** This document is what needs to be true code- and content-side for Chelsea to go from "I created a Google Ads / Meta account" to "the campaign is live" with nothing left to build. Every claim below is checked against the actual code (file/line references given); nothing is invented.
 
+> **Stale since 2026-12-11.** The free plan no longer caps members ([ADR 0050](adr/0050-seedling-has-no-member-cap.md)): it is one home, everyone in it and up to 8 plants. Every draft line below that says "2 people" (the supporting line, D2, H2 and the second D2) has to be rewritten before it is used, and the character counts beside them recounted. Garden's price in these drafts predates ADR 0042 as well.
+
 Context: organic search sends Family Greenhouse almost no traffic (381 impressions over 3 months per Search Console). Paid registration is open and card payments are live (`commercial-status.json`, effective 2026-09-01), so paid acquisition is now a real lever. This is a consumer, visual, household product — a different shape than gtfs-scorecard's B2B lane — so it fits Meta (feed/story creative, family/home targeting) as well as Google Search (intent-driven, caring-adjacent terms).
 
 ---

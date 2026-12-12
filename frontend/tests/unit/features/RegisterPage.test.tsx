@@ -114,7 +114,7 @@ describe('RegisterPage', () => {
       screen.getByRole('heading', { level: 1, name: /start your greenhouse/i })
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/free for one home, up to 2 household members and 8 plants/i)
+      screen.getByText(/free for one home, everyone in it and up to 8 plants/i)
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();

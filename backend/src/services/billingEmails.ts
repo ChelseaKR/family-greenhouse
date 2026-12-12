@@ -182,7 +182,7 @@ async function readHouseholdPlan(householdId: string): Promise<Plan> {
     })
   );
   // The caps this household is actually held to: a household created before
-  // the 2026-10-23 Seedling cut keeps 20 plants and 3 members (ADR 0040), and
+  // the 2026-10-23 Seedling cut keeps 20 plants (ADR 0040; no tier caps members, ADR 0050), and
   // an email that told it 8 and 2 would state a limit it does not have.
   return withSeedlingGrandfather(
     getPlan(result.Item?.planId as string | undefined),

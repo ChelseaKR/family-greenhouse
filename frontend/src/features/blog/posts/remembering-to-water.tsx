@@ -104,7 +104,8 @@ export default function RememberingToWater() {
         built for one person, and most plant care happens in households. It does the feedback-loop
         thing (completing a task pushes the next due date forward from now, not from the original
         schedule), and it lets multiple people see and act on the same plant list. It is free for
-        one home with up to 2 people and 8 plants; the spreadsheet still beats the sticky note.
+        one home with everyone in it and up to 8 plants; the spreadsheet still beats the sticky
+        note.
       </p>
     </article>
   );

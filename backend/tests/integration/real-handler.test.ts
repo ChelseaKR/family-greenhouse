@@ -406,7 +406,7 @@ describe('real-handler: households created before the 2026-10-23 Seedling cut (A
     });
     expect(me.statusCode).toBe(200);
     expect(me.body).toMatchObject({
-      usageDetail: { plantCount: 9, maxPlants: 20, maxMembers: 3 },
+      usageDetail: { plantCount: 9, maxPlants: 20, maxMembers: null },
     });
     expect(me.body).not.toHaveProperty('householdCreatedAt');
 

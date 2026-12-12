@@ -273,8 +273,12 @@ describe('an invite admits a limited number of people', () => {
 
   it('a join that the plan refuses does not use the invite up', async () => {
     const { householdId } = await seedHousehold(store, { admin: ADMIN, members: [MEMBER] });
-    // Seedling: two people, and the household already has two.
     await setHouseholdPlan(store, householdId, 'seedling');
+    // No tier caps members any more (ADR 0050), so the refusal the plan can
+    // still give is the homes cap (ADR 0014): Seedling takes a hand only from
+    // someone with no other home, and this joiner already has one.
+    const elsewhere = await seedHousehold(store, { admin: joiner(1) as typeof ADMIN });
+    await setHouseholdPlan(store, elsewhere.householdId, 'seedling');
     const emailed = await makeEmailedInvite(householdId);
     const refused = await join(emailed, joiner(1));
     expect(refused.statusCode).toBe(402);
