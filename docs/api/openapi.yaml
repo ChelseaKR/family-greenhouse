@@ -1,7 +1,7 @@
 # Family Greenhouse public API v1
 #
 # Read and opt-in task-write endpoints scoped to the household that owns the API key. Issue
-# keys from Settings → API keys (Greenhouse plan only). Authenticate either
+# keys from Settings → API keys (read-only keys on Garden and Greenhouse; write scopes on Greenhouse only). Authenticate either
 # with `Authorization: Bearer fg_...` or `X-Api-Key: fg_...`.
 #
 # Rate limit: 60 requests / minute / IP / route. The 429 response body

@@ -46,6 +46,7 @@ const FEATURE_KEYS: Array<keyof PlanFeatures> = [
   'moveDay',
   'chat',
   'apiKeys',
+  'apiKeysRead',
 ];
 
 describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
@@ -108,6 +109,7 @@ describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
       moveDay: false,
       chat: false,
       apiKeys: false,
+      apiKeysRead: false,
     });
     expect(PLANS.garden.features).toEqual({
       awayKit: true,
@@ -119,6 +121,7 @@ describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
       moveDay: true,
       chat: true,
       apiKeys: false,
+      apiKeysRead: true,
     });
     expect(PLANS.greenhouse.features).toEqual({
       awayKit: true,
@@ -130,6 +133,7 @@ describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
       moveDay: true,
       chat: true,
       apiKeys: true,
+      apiKeysRead: true,
     });
   });
 
@@ -138,6 +142,18 @@ describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
       expect(Object.keys(plan.limits).sort()).toEqual([...LIMIT_KEYS].sort());
       expect(Object.keys(plan.features).sort()).toEqual([...FEATURE_KEYS].sort());
     }
+  });
+
+  it('a tier that allows write-scoped API keys also allows read-only ones (ADR 0052)', () => {
+    // A write key reads too, and the middleware checks `apiKeysRead` first.
+    // A tier with `apiKeys` and without `apiKeysRead` would issue keys that
+    // can never authenticate.
+    for (const plan of Object.values(PLANS)) {
+      if (plan.features.apiKeys) expect(plan.features.apiKeysRead, plan.id).toBe(true);
+    }
+    expect(PLANS.seedling.features.apiKeysRead).toBe(false);
+    expect(PLANS.garden.features.apiKeysRead).toBe(true);
+    expect(PLANS.garden.features.apiKeys).toBe(false);
   });
 
   it('never represents unlimited as Infinity — only as null', () => {

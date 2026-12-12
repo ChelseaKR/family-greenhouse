@@ -102,8 +102,10 @@ describe('resolveTargetPlan', () => {
   it('names the lowest tier that includes a fixed-tier feature', async () => {
     const { resolveTargetPlan } = await import('../../../src/services/upgradeRequests.js');
     expect(resolveTargetPlan('chat', 'seedling')).toBe('garden');
-    expect(resolveTargetPlan('api_keys', 'seedling')).toBe('greenhouse');
-    expect(resolveTargetPlan('api_keys', 'garden')).toBe('greenhouse');
+    // Read-only keys start at Garden (ADR 0052), so that is what an ask for
+    // API keys names, and a Garden household already has them.
+    expect(resolveTargetPlan('api_keys', 'seedling')).toBe('garden');
+    expect(resolveTargetPlan('api_keys', 'garden')).toBeNull();
     expect(resolveTargetPlan('greenhouse_plan', 'garden')).toBe('greenhouse');
   });
 
@@ -219,7 +221,7 @@ describe('requestUpgrade — admin resolution', () => {
   });
 
   it('names the specific feature in both the email and the push', async () => {
-    const { emailNotifier, notifier } = await setup({ planId: 'garden' });
+    const { emailNotifier, notifier } = await setup({ planId: 'seedling' });
     const { requestUpgrade } = await import('../../../src/services/upgradeRequests.js');
 
     await requestUpgrade(request({ feature: 'api_keys' }));
@@ -227,7 +229,7 @@ describe('requestUpgrade — admin resolution', () => {
     const [email] = vi.mocked(emailNotifier.sendEmail).mock.calls[0];
     expect(email.subject).toBe('Sam asked to upgrade The Kelly-Reifs');
     expect(email.text).toContain('API keys');
-    expect(email.text).toContain('Greenhouse plan');
+    expect(email.text).toContain('Garden plan');
     const [, push] = vi.mocked(notifier.sendToUser).mock.calls[0];
     expect(push.title).toBe('Sam asked to upgrade The Kelly-Reifs');
     expect(push.body).toContain('API keys');

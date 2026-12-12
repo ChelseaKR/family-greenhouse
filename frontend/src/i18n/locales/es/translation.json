@@ -2073,8 +2073,9 @@
     },
     "apiKeys": {
       "writeScopeWarning": "Esta clave podrá completar y posponer tareas de tu hogar. Concede acceso de escritura solo a integraciones de confianza.",
-      "loadFailed": "No pudimos cargar tus claves de API, así que esta lista no refleja lo que existe. No ha cambiado nada: una clave que funcionaba hace un momento sigue funcionando, hasta que la revoques, hasta que salga del hogar quien la emitió o hasta que el hogar deje de estar en Greenhouse.",
-      "lockedBody": "Las claves permiten que scripts y Home Assistant lean los datos de tu hogar; el acceso de escritura se concede de forma explícita. Generar y usar claves forma parte del plan Greenhouse: una clave ya emitida deja de funcionar mientras el hogar no esté en ese plan, y vuelve a funcionar al subir de plan."
+      "loadFailed": "No pudimos cargar tus claves de API, así que esta lista no refleja lo que existe. No ha cambiado nada: una clave que funcionaba hace un momento sigue funcionando, hasta que la revoques, hasta que salga del hogar quien la emitió o hasta que el hogar pase al plan gratuito.",
+      "lockedBody": "Las claves permiten que scripts y Home Assistant lean los datos de tu hogar. Las claves de solo lectura vienen con Garden y Greenhouse; una clave que puede completar tareas viene con Greenhouse. Una clave ya emitida deja de funcionar mientras el hogar esté en el plan gratuito, y vuelve a funcionar al subir de plan.",
+      "writeNeedsGreenhouse": "Una clave que puede completar o posponer tareas viene con el plan Greenhouse. Las claves de solo lectura funcionan con Garden."
     },
     "calendarFeed": {
       "title": "Calendario",
@@ -2256,7 +2257,7 @@
       "profileDescription": "Cambia el nombre de tu cuenta. Todavía no se puede cambiar el correo electrónico."
     },
     "apiKeysPanel": {
-      "description": "Genera claves para acceder a los datos de tu hogar: Home Assistant, scripts, etc. Las claves son de solo lectura salvo que concedas explícitamente acceso de escritura. La disponibilidad depende del derecho a claves de API que ya tenga el hogar; los cambios a planes de pago están en pausa.",
+      "description": "Genera claves para acceder a los datos de tu hogar: Home Assistant, scripts, etc. Las claves son de solo lectura salvo que concedas explícitamente acceso de escritura. Las claves de solo lectura vienen con Garden y Greenhouse; el acceso de escritura viene con Greenhouse.",
       "created": "Clave nueva creada: cópiala ahora, no se volverá a mostrar.",
       "copyFailed": "No se pudo copiar automáticamente. Selecciona la clave y cópiala a mano.",
       "labelLabel": "Etiqueta de la clave",
@@ -2740,7 +2741,8 @@
     "featureSharedHousehold": "Un hogar compartido: invitaciones, reclamar tareas, actividad",
     "featureEverythingSeedling": "Todo lo de Seedling",
     "featureEverythingGarden": "Todo lo de Garden",
-    "featureApiAccess": "Acceso a la API para automatizar",
+    "featureApiRead": "Claves de API de solo lectura para paneles y Home Assistant",
+    "featureApiAccess": "Claves de API que pueden completar tareas",
     "featureImportExport": "Importación, exportación y calendario (CSV, JSON, .ics)",
     "trialNote": "Un hogar nuevo empieza con 14 días de Garden sin tarjeta y después pasa por sí solo al plan gratuito. Si eliges un plan de pago durante esos días, el proceso de pago pide una tarjeta, pero el primer cobro es el día en que terminan, no 14 días después; si quedan dos días o menos, o ya terminaron, el primer cobro es el día en que te suscribes. Un hogar que nunca tuvo esos días tiene en su lugar una prueba de 14 días en su primera suscripción de pago. Las pruebas son una sola por hogar, y cancelar antes del primer cobro no cuesta nada.",
     "howToBuyNote": "Los planes se eligen dentro de tu cuenta: primero crea una cuenta gratuita y después una persona administradora del hogar activa el plan de pago en Ajustes → Estado del plan. En esta página no se compra nada.",

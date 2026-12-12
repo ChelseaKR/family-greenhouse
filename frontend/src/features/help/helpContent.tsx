@@ -1085,13 +1085,14 @@ export const HELP_SECTIONS: HelpSection[] = [
               Seedling plan turns off the AI care assistant, the Away Kit (the sitter brief, the
               sitter photo-back and the return recap), the household toolkit, printed plant tags and
               Move Day; analytics go back to the last 30 days; and sitter links go back to one live
-              link of up to seven days. Dropping out of Greenhouse also turns off API keys, the wall
-              display, caretaker seats and the cross-home Today list. Nothing you made with any of
-              them is deleted.
+              link of up to seven days. Dropping to the free plan also turns off API keys. Dropping
+              out of Greenhouse turns off API keys that can change tasks, the wall display,
+              caretaker seats and the cross-home Today list. Nothing you made with any of them is
+              deleted.
             </p>
           </>
         ),
-        text: 'Nothing is deleted, ever. If you drop to a plan whose caps you are over, every plant and every member stays exactly where it is, and all of it stays readable and editable. Your tasks keep running and your reminders keep arriving. The only thing that changes is that you cannot add more plants or members until you are back under the cap, and the billing page shows a warning telling you where you stand. Archiving plants you are no longer caring for is the quickest way back under a plant cap. What does move with the tier is which features are switched on. Dropping to the free Seedling plan turns off the AI care assistant, the Away Kit (the sitter brief, the sitter photo-back and the return recap), the household toolkit, printed plant tags and Move Day; analytics go back to the last 30 days; and sitter links go back to one live link of up to seven days. Dropping out of Greenhouse also turns off API keys, the wall display, caretaker seats and the cross-home Today list. Nothing you made with any of them is deleted.',
+        text: 'Nothing is deleted, ever. If you drop to a plan whose caps you are over, every plant and every member stays exactly where it is, and all of it stays readable and editable. Your tasks keep running and your reminders keep arriving. The only thing that changes is that you cannot add more plants or members until you are back under the cap, and the billing page shows a warning telling you where you stand. Archiving plants you are no longer caring for is the quickest way back under a plant cap. What does move with the tier is which features are switched on. Dropping to the free Seedling plan turns off the AI care assistant, the Away Kit (the sitter brief, the sitter photo-back and the return recap), the household toolkit, printed plant tags and Move Day; analytics go back to the last 30 days; and sitter links go back to one live link of up to seven days. Dropping to the free plan also turns off API keys. Dropping out of Greenhouse turns off API keys that can change tasks, the wall display, caretaker seats and the cross-home Today list. Nothing you made with any of them is deleted.',
       },
       {
         id: 'change-plan',

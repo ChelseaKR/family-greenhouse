@@ -420,8 +420,12 @@ describe('free registration with paid activity on hold', () => {
 
     // The API keys description moved to the catalogs as well, so it is read
     // there; the component must not have grown a second copy of the claim.
-    expect(pricingCopy[0]).toMatch(/existing API-key entitlement/i);
-    expect(pricingCopy[1]).toMatch(/derecho a claves de API que ya tenga el hogar/i);
+    // It names the plans that include keys (ADR 0052) and so promises none to
+    // a free account. It used to say availability depended on "the
+    // household's existing API-key entitlement; paid plan changes are paused",
+    // which was written for the commercial hold and outlived it.
+    expect(pricingCopy[0]).toMatch(/Read-only keys come with Garden and Greenhouse/);
+    expect(pricingCopy[1]).toMatch(/Las claves de solo lectura vienen con Garden y Greenhouse/);
     expect(apiKeys).not.toMatch(/entitlement/i);
     for (const copy of pricingCopy) expect(copy).not.toMatch(/free-account entitlement/i);
     expect(pricingCopy[0]).toMatch(/current plan limits/i);

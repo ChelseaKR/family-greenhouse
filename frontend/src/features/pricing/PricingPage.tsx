@@ -21,8 +21,9 @@ import { PUBLIC_REGISTRATION_AVAILABLE, COMMERCIAL_HOLD_ACTIVE } from '@/config/
  *    where free is three, and the analytics window is the full history where
  *    free renders 30 days (`limits` in models/plans.ts);
  *  - many homes, many hands: Greenhouse's `homes` limit is unlimited where
- *    free and Garden are one (services/homesGate.ts), and API keys are
- *    Greenhouse-only (handlers/apiKeys);
+ *    free and Garden are one (services/homesGate.ts), and read-only API keys
+ *    start at Garden and write-scoped ones are Greenhouse-only
+ *    (handlers/apiKeys, ADR 0052);
  *  - nothing locked away: cancelling returns the household to the free tier,
  *    over-cap records stay readable and editable, and household export is not
  *    plan-gated (GET /me/export requires auth only).
