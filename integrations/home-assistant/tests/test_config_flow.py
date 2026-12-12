@@ -68,6 +68,21 @@ async def test_each_failure_is_named(
     assert hass.config_entries.async_entries(DOMAIN) == []
 
 
+async def test_a_403_that_names_the_plan_is_a_plan_error_not_a_scope_error(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get(f"{API}/me", json={"householdId": HOUSEHOLD, "apiVersion": "v1"})
+    aioclient_mock.get(
+        f"{API}/tasks",
+        status=403,
+        json={"message": "API access requires the Garden or Greenhouse plan."},
+    )
+
+    result = await _submit(hass)
+
+    assert result["errors"] == {"base": "plan_required"}
+
+
 async def test_an_answer_without_a_household_is_not_accepted(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:

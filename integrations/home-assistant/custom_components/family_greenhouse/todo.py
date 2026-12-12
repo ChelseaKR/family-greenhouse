@@ -20,7 +20,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from .api import FamilyGreenhouseError, MissingScopeError
+from .api import FamilyGreenhouseError, MissingScopeError, PlanRequiredError
 from .const import DOMAIN, TODO_HORIZON_DAYS
 from .coordinator import FamilyGreenhouseConfigEntry, FamilyGreenhouseCoordinator
 from .sensor import device_info
@@ -88,6 +88,10 @@ class PlantCareTodoList(CoordinatorEntity[FamilyGreenhouseCoordinator], TodoList
         except MissingScopeError as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="write_scope_required"
+            ) from err
+        except PlanRequiredError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="write_plan_required"
             ) from err
         except FamilyGreenhouseError as err:
             raise HomeAssistantError(

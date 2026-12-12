@@ -18,7 +18,8 @@ The count sensors list the task names ("Water Monstera") as an attribute, up to 
 
 ## What you need
 
-- A household on the **Greenhouse** plan. API keys are part of that plan.
+- A household on a paid plan that includes API keys. **Settings → API keys** in Family
+  Greenhouse says which plan that is, and which plan a key that can complete tasks needs.
 - To be an **admin** of the household. Only admins can create keys.
 - An API key from **Settings → API keys** with these scopes:
   - `read:tasks`: required.
@@ -50,8 +51,8 @@ repository). Install it by hand:
   occurrence and does not advance the task twice.
 - Tasks completed here appear in the household's activity feed under the API key's
   label, not under a person's name.
-- If the key is revoked, or the household leaves the Greenhouse plan, Home Assistant
-  asks for a new key. A key for a different household is refused.
+- If the key is revoked, or the household moves to a plan without API keys, Home
+  Assistant asks for a new key. A key for a different household is refused.
 - If the API cannot be reached, the entities become unavailable and the integration
   retries.
 

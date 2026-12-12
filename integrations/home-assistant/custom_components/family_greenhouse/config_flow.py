@@ -16,7 +16,7 @@ from .api import (
     FamilyGreenhouseError,
     InvalidKeyError,
     MissingScopeError,
-    NotGreenhouseError,
+    PlanRequiredError,
 )
 from .const import CONF_BASE_URL, DEFAULT_BASE_URL, DOMAIN
 
@@ -36,7 +36,7 @@ class FamilyGreenhouseConfigFlow(ConfigFlow, domain=DOMAIN):
             await client.get_tasks()
         except InvalidKeyError:
             return None, {"base": "invalid_auth"}
-        except NotGreenhouseError:
+        except PlanRequiredError:
             return None, {"base": "plan_required"}
         except MissingScopeError:
             return None, {"base": "missing_scope"}

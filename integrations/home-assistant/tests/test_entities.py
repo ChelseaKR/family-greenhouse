@@ -150,6 +150,48 @@ async def test_a_read_only_key_is_told_which_scope_it_lacks(
     assert raised.value.translation_key == "write_scope_required"
 
 
+async def test_a_plan_refusal_is_not_reported_as_a_missing_scope(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, loaded
+) -> None:
+    # The API answers 403 for both. Only the message tells them apart, and a
+    # new key would not fix this one.
+    aioclient_mock.post(
+        f"{API}/tasks/t-today/complete",
+        status=403,
+        json={
+            "message": "Changing tasks through the API requires the Greenhouse plan. This key can still read."
+        },
+    )
+
+    with pytest.raises(HomeAssistantError) as raised:
+        await hass.services.async_call(
+            "todo",
+            "update_item",
+            {"entity_id": TODO, "item": "t-today", "status": "completed"},
+            blocking=True,
+        )
+    assert raised.value.translation_key == "write_plan_required"
+
+
+async def test_a_downgraded_household_is_asked_to_reconnect_not_to_fix_scopes(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, entry
+) -> None:
+    aioclient_mock.get(
+        f"{API}/tasks",
+        status=403,
+        json={
+            "message": "API access requires the Greenhouse plan. This household has downgraded — upgrade to keep using this key."
+        },
+    )
+    entry.add_to_hass(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert "plan" in (entry.reason or "").lower()
+    assert "scope" not in (entry.reason or "").lower()
+
+
 async def test_renaming_an_item_is_refused_and_sends_nothing(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, loaded
 ) -> None:

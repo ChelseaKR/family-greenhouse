@@ -16,7 +16,7 @@ from .api import (
     FamilyGreenhouseError,
     InvalidKeyError,
     MissingScopeError,
-    NotGreenhouseError,
+    PlanRequiredError,
 )
 from .const import DOMAIN, UPDATE_INTERVAL
 
@@ -61,7 +61,7 @@ class FamilyGreenhouseCoordinator(DataUpdateCoordinator[Snapshot]):
     async def _async_update_data(self) -> Snapshot:
         try:
             tasks = await self.client.get_tasks()
-        except (InvalidKeyError, NotGreenhouseError) as err:
+        except (InvalidKeyError, PlanRequiredError) as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except MissingScopeError as err:
             raise ConfigEntryAuthFailed(
@@ -76,7 +76,7 @@ class FamilyGreenhouseCoordinator(DataUpdateCoordinator[Snapshot]):
         except MissingScopeError:
             # A tasks-only key is a legitimate, narrower grant.
             plants = None
-        except InvalidKeyError as err:
+        except (InvalidKeyError, PlanRequiredError) as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except FamilyGreenhouseError as err:
             raise UpdateFailed(str(err)) from err

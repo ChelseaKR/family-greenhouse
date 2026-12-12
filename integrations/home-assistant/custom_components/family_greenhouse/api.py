@@ -26,12 +26,27 @@ class MissingScopeError(FamilyGreenhouseError):
     """403: the key is valid but lacks the scope the route needs."""
 
 
-class NotGreenhouseError(FamilyGreenhouseError):
-    """402: the household's plan does not include API access."""
+class PlanRequiredError(FamilyGreenhouseError):
+    """The household's plan does not include what was asked for.
+
+    The API answers 402 when a key is issued on a plan without API access,
+    and 403 with a message naming the plan when an existing key is used after
+    the household has moved to a plan that no longer includes it.
+    """
 
 
 class RateLimitedError(FamilyGreenhouseError):
     """429: over the per-key or per-IP limit."""
+
+
+async def _error_message(response: aiohttp.ClientResponse) -> str:
+    """The `message` of an error body, or "" when there is none to read."""
+    try:
+        body = await response.json(content_type=None)
+    except (aiohttp.ClientError, ValueError):
+        return ""
+    message = body.get("message") if isinstance(body, dict) else None
+    return message if isinstance(message, str) else ""
 
 
 class FamilyGreenhouseClient:
@@ -51,8 +66,16 @@ class FamilyGreenhouseClient:
                     if response.status == 401:
                         raise InvalidKeyError("The API key was refused")
                     if response.status == 402:
-                        raise NotGreenhouseError("The household's plan does not include API access")
+                        raise PlanRequiredError("The household's plan does not include API access")
                     if response.status == 403:
+                        # Two different refusals share this status. A missing
+                        # scope is fixed by a new key; a plan refusal is not,
+                        # and telling someone to re-issue a key that will be
+                        # refused again sends them in a circle.
+                        if "plan" in (await _error_message(response)).lower():
+                            raise PlanRequiredError(
+                                "The household's plan does not include this API access"
+                            )
                         raise MissingScopeError(f"The API key lacks the scope for {method} {path}")
                     if response.status == 429:
                         raise RateLimitedError("The API rate limit was reached")
