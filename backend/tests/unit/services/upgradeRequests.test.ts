@@ -150,19 +150,13 @@ describe('resolveTargetPlan', () => {
     expect(resolveTargetPlan('plant_cap', 'seedling')).toBe('garden');
     expect(resolveTargetPlan('plant_cap', 'garden')).toBe('greenhouse');
     expect(resolveTargetPlan('plant_cap', 'greenhouse')).toBeNull();
-    // The first tier that actually adds seats is the answer — whichever that
-    // is in the catalog. Since ADR 0014 a cap is a `Limit`, so `null`
-    // (unlimited) is the HIGHEST ceiling, not a missing one: Garden's
-    // unlimited membership genuinely raises Seedling's three.
-    const seedlingMembers = PLANS.seedling.limits.members;
-    const gardenMembers = PLANS.garden.limits.members;
-    const gardenAddsSeats = isUnlimited(gardenMembers)
-      ? !isUnlimited(seedlingMembers)
-      : !isUnlimited(seedlingMembers) && gardenMembers > seedlingMembers;
-    expect(resolveTargetPlan('member_cap', 'seedling')).toBe(
-      gardenAddsSeats ? 'garden' : 'greenhouse'
-    );
-    expect(resolveTargetPlan('member_cap', 'greenhouse')).toBeNull();
+    // Members are unlimited on every tier since ADR 0050, so no tier adds
+    // seats and there is nothing to ask an admin to buy: the answer is null
+    // from every plan, which the service turns into "already included".
+    for (const id of ['seedling', 'garden', 'greenhouse'] as const) {
+      expect(isUnlimited(PLANS[id].limits.members), id).toBe(true);
+      expect(resolveTargetPlan('member_cap', id), id).toBeNull();
+    }
   });
 });
 

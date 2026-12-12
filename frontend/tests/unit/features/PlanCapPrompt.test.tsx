@@ -145,7 +145,15 @@ describe('grandfatheredFreeCaps', () => {
   it('names the kept caps for a Seedling household held above the catalog', () => {
     expect(
       grandfatheredFreeCaps({ planId: 'seedling', usageDetail: usage(9, 20, 2, 3) }, PLANS)
-    ).toEqual({ plants: 20, members: 3, newPlants: 8, newMembers: 2 });
+    ).toEqual({ plants: 20, newPlants: 8 });
+    // Since ADR 0050 the server sends no member cap for Seedling. The notice
+    // must still appear: it is about plants.
+    expect(
+      grandfatheredFreeCaps(
+        { planId: 'seedling', usageDetail: usage(9, 20, 2, null as never) },
+        PLANS
+      )
+    ).toEqual({ plants: 20, newPlants: 8 });
   });
 
   it('says nothing for a household on the current caps, a paid household, or unread data', () => {

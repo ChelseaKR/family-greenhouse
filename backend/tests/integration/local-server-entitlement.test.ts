@@ -464,10 +464,11 @@ describe('starting: what a household may begin (#476)', () => {
   });
 
   describe('member cap — POST /households/join/:inviteCode', () => {
-    it('refuses the third hand while the card is failing and takes it once it is good', async () => {
+    it('takes the third hand even while the card is failing: people are never capped (ADR 0050)', async () => {
       const admin = await loginAsSeed();
-      // The seed household is created now, after the 2026-10-23 cut, so
-      // Seedling holds two people (ADR 0040): the admin and one more.
+      // A lapsed Garden household is entitled to Seedling. Seedling held two
+      // people until ADR 0050; it now holds any number, so a failing card
+      // costs the household its paid tools, never a housemate.
       seedMember('cap-fill-1', 'cap-fill-1@example.com');
 
       onPlan('garden', 'unpaid');
@@ -477,13 +478,6 @@ describe('starting: what a household may begin (#476)', () => {
       expect(invite.status).toBe(201);
 
       const joiner = await createConfirmedUser('third@example.com');
-      const refused = await request(app)
-        .post(`/households/join/${invite.body.code}`)
-        .set(auth(joiner));
-      expect(refused.status).toBe(402);
-      expect(refused.body.message).toMatch(/limited to 2 members/);
-
-      onPlan('garden', 'active');
       const accepted = await request(app)
         .post(`/households/join/${invite.body.code}`)
         .set(auth(joiner));

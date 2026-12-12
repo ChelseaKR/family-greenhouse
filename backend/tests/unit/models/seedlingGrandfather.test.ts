@@ -27,10 +27,10 @@ const AFTER = new Date(CUT_MS + 24 * 60 * 60 * 1000).toISOString();
 const SEPTEMBER = '2026-09-20T18:00:00.000Z';
 
 describe('the new free caps (ADR 0040)', () => {
-  it('Seedling is 8 plants and 2 members in the catalog', () => {
+  it('Seedling is 8 plants in the catalog, with no member cap (ADR 0050)', () => {
     expect(PLANS.seedling.limits.plants).toBe(8);
-    expect(PLANS.seedling.limits.members).toBe(2);
-    expect(planSummary(PLANS.seedling)).toMatchObject({ maxPlants: 8, maxMembers: 2 });
+    expect(PLANS.seedling.limits.members).toBeNull();
+    expect(planSummary(PLANS.seedling)).toMatchObject({ maxPlants: 8, maxMembers: null });
   });
 
   it('the paid tiers did not move', () => {
@@ -41,30 +41,33 @@ describe('the new free caps (ADR 0040)', () => {
     expect(PLANS.greenhouse.limits.plants).toBe(5000);
   });
 
-  it('a household created after the cut is held to 8 and 2', () => {
+  it('a household created after the cut is held to 8 plants, and to no number of people', () => {
     const plan = getEntitledPlan({ planId: 'seedling', householdCreatedAt: AFTER });
     expect(limitOf(plan, 'plants')).toBe(8);
-    expect(limitOf(plan, 'members')).toBe(2);
+    expect(limitOf(plan, 'members')).toBeNull();
     expect(atCap(8, limitOf(plan, 'plants'))).toBe(true);
-    expect(atCap(2, limitOf(plan, 'members'))).toBe(true);
+    expect(atCap(2, limitOf(plan, 'members'))).toBe(false);
+    expect(atCap(50, limitOf(plan, 'members'))).toBe(false);
   });
 });
 
 describe('grandfathering by the household row’s createdAt (ADR 0040)', () => {
-  it('keeps the September household at 20 plants and 3 members, with room for its 10th plant', () => {
+  it('keeps the September household at 20 plants, with room for its 10th plant and any number of people', () => {
     const plan = getEntitledPlan({ planId: 'seedling', householdCreatedAt: SEPTEMBER });
     expect(plan.id).toBe('seedling');
     expect(limitOf(plan, 'plants')).toBe(GRANDFATHERED_SEEDLING_CAPS.plants);
-    expect(limitOf(plan, 'members')).toBe(GRANDFATHERED_SEEDLING_CAPS.members);
-    expect(GRANDFATHERED_SEEDLING_CAPS).toEqual({ plants: 20, members: 3 });
-    // 9 plants and 2 people: neither cap reached, so a 10th plant and a 3rd
-    // person may still be added.
+    // ADR 0050: grandfathering restores the plant cap only. The member cap
+    // is gone for everyone, so the old `members: 3` must not come back as a
+    // ceiling on the very households the rule protects.
+    expect(limitOf(plan, 'members')).toBeNull();
+    expect(GRANDFATHERED_SEEDLING_CAPS).toEqual({ plants: 20 });
+    // 9 plants and 2 people: a 10th plant and a 3rd (or 4th) person may be added.
     expect(atCap(9, limitOf(plan, 'plants'))).toBe(false);
     expect(atCap(2, limitOf(plan, 'members'))).toBe(false);
-    expect(atCap(3, limitOf(plan, 'members'))).toBe(true);
+    expect(atCap(3, limitOf(plan, 'members'))).toBe(false);
   });
 
-  it('changes only the two cut caps: features and every other limit are Seedling’s', () => {
+  it('changes only the plant cap: features and every other limit are Seedling’s', () => {
     const plan = getEntitledPlan({ planId: 'seedling', householdCreatedAt: SEPTEMBER });
     expect(plan.features).toEqual(PLANS.seedling.features);
     expect({ ...plan.limits, plants: 0, members: 0 }).toEqual({
@@ -167,12 +170,15 @@ describe('the cutoff itself', () => {
     const flat = (text: string) => text.replace(/\s+/g, ' ');
     // Moving the cutoff means moving these sentences: they state the date.
     expect(flat(read('frontend/src/i18n/locales/en/legal.json'))).toContain(
-      `before ${pacificDate} keeps the free limits it signed up with, ${GRANDFATHERED_SEEDLING_CAPS.members} people and ${GRANDFATHERED_SEEDLING_CAPS.plants} plants`
+      `before ${pacificDate} keeps the free plant limit it signed up with, ${GRANDFATHERED_SEEDLING_CAPS.plants} plants`
     );
     expect(flat(read('frontend/src/i18n/locales/es/legal.json'))).toContain(
-      `antes del 24 de octubre de 2026 conserva los límites gratuitos con los que se registró, ${GRANDFATHERED_SEEDLING_CAPS.members} personas y ${GRANDFATHERED_SEEDLING_CAPS.plants} plantas`
+      `antes del 24 de octubre de 2026 conserva el límite gratuito de plantas con el que se registró, ${GRANDFATHERED_SEEDLING_CAPS.plants} plantas`
     );
     const help = flat(read('frontend/src/features/help/helpContent.tsx'));
-    expect(help.split(`created before ${pacificDate}`).length - 1).toBe(4);
+    // Two statements (the plant-limit answer and its plain-text twin). The
+    // household-full answer named the date too, until ADR 0050 took the
+    // member cap, and the date with it, out of that answer.
+    expect(help.split(`created before ${pacificDate}`).length - 1).toBe(2);
   });
 });
