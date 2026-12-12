@@ -168,21 +168,25 @@ describe('help content', () => {
   it('answers "the household is full" with the caps the catalog actually enforces', () => {
     const article = articleText('households', 'household-full');
 
-    // backend/src/models/plans.ts: seedling members 2 (3 for a household
-    // created before the ADR 0040 cut), garden and greenhouse UNLIMITED. The
-    // retired numbers must not come back.
-    expect(article).toMatch(/holds two people, or three for a household created before/i);
+    // backend/src/models/plans.ts: members are UNLIMITED on every tier since
+    // ADR 0050, so no plan can be the reason a join is refused. The retired
+    // numbers must not come back, and neither may an upsell: sending the
+    // reader to a paid tier for a cap that does not exist bills them for
+    // nothing.
+    expect(article).toMatch(/no plan limits how many people share a household/i);
+    expect(article).not.toMatch(/holds two people/i);
     expect(article).not.toMatch(/\b6 on (Seedling|Garden)\b/i);
     expect(article).not.toMatch(/\b50 on Greenhouse\b/i);
-    expect(article).toMatch(/no member limit/i);
+    expect(article).not.toMatch(/move to (Garden|Greenhouse)/i);
 
-    // Garden is where the member cap is lifted, and it is the cheaper tier.
-    // Naming Greenhouse instead bills the reader twice over for nothing.
-    expect(article).toMatch(/move to Garden/i);
-    expect(article).not.toMatch(/move to Greenhouse/i);
+    // What can actually stop a join is the invite (ADR 0047): 5 people per
+    // link, 1 per emailed invitation, 7 days.
+    expect(article).toMatch(/invite link admits up to 5 people/i);
+    expect(article).toMatch(/after 7 days/i);
 
-    // The free cap here must agree with the one the billing topic states.
-    expect(articleText('billing', 'whats-free')).toMatch(/up to 2 members/i);
+    // The billing topic must agree: no member figure on the free plan.
+    expect(articleText('billing', 'whats-free')).toMatch(/everyone in it and up to 8 plants/i);
+    expect(articleText('billing', 'whats-free')).not.toMatch(/up to 2 members/i);
   });
 
   // Not a stale number this time, but a privacy assurance a household acts on,

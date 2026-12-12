@@ -40,10 +40,10 @@ describe('App Store description', () => {
 
   it('says what each plan adds, with the catalog’s numbers', () => {
     expect(description).toContain(
-      `the free Seedling plan covers one home with up to ${limit('seedling', 'members')} people and ${limit('seedling', 'plants')} plants`
+      `the free Seedling plan covers one home with everyone in it and up to ${limit('seedling', 'plants')} plants`
     );
     expect(description).toContain(
-      `Garden is billed yearly or monthly, and adds up to ${limit('garden', 'plants')} plants, any number of people, the plant care assistant, and sitter links of up to ${limit('garden', 'sitterLinkMaxDays')} days.`
+      `Garden is billed yearly or monthly, and adds up to ${limit('garden', 'plants')} plants, the plant care assistant, and sitter links of up to ${limit('garden', 'sitterLinkMaxDays')} days.`
     );
     expect(description).toContain('Greenhouse is billed monthly, and adds any number of homes.');
   });

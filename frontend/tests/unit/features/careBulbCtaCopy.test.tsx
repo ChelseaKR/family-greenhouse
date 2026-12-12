@@ -27,9 +27,9 @@ import { CARE_CTA_SENTENCE, careCtaSentence } from '@/features/care/careCtaCopy'
  * sentence, and the button and its `landing_cta_click` event do not change.
  */
 const AMARYLLIS =
-  'More than one person watering? Too much water can rot a bulb. Family Greenhouse shows everyone when your amaryllis was last watered, and by whom. Free for 2 people and 8 plants, no card.';
+  'More than one person watering? Too much water can rot a bulb. Family Greenhouse shows everyone when your amaryllis was last watered, and by whom. Free for your whole home and 8 plants, no card.';
 const PAPERWHITE =
-  "More than one person topping up the bowl? Family Greenhouse shows everyone when it was last done, and by whom, and anyone can claim it so it's done once. Free for 2 people and 8 plants, no card.";
+  "More than one person topping up the bowl? Family Greenhouse shows everyone when it was last done, and by whom, and anyone can claim it so it's done once. Free for your whole home and 8 plants, no card.";
 
 function renderGuide(slug: string) {
   return render(

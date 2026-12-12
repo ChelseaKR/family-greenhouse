@@ -64,11 +64,14 @@ function tfvar(name: string): string | undefined {
 }
 
 describe('help pages: the plan caps they state', () => {
-  it('states the free tier as one home, 3 members and 20 plants', () => {
+  it('states the free tier as one home, everyone in it and 8 plants', () => {
     const seedling = PLANS.seedling.limits;
     expect(seedling.homes).toBe(1);
+    // No member figure to substitute: the sentence says "everyone in it", so
+    // the catalog must agree that Seedling has no member cap (ADR 0050).
+    expect(seedling.members, 'the help page says everyone; the catalog caps members').toBeNull();
     expect(
-      occurrences(`one home, up to ${seedling.members} members and ${seedling.plants} plants`),
+      occurrences(`one home, everyone in it and up to ${seedling.plants} plants`),
       'the whats-free answer must state the free caps, re-derived from plans.ts'
     ).toBe(2);
   });
