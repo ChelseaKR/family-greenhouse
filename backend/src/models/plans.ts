@@ -236,19 +236,23 @@ export const PLANS: Record<PlanId, Plan> = {
   seedling: {
     id: 'seedling',
     name: 'Seedling',
-    description: 'A couple and their plants',
+    description: 'One home, everyone in it, and their first plants',
     monthlyPrice: 0,
     // Complete, not crippled: every core care feature is here. The caps were
     // 20 plants and 3 members, set generously to buy member #2. The owner cut
     // them to 8 and 2 on 2026-10-23 (ADR 0040), after measuring real use: the
     // outside households held 5, 6 and 9 plants with one or two people, so 20
-    // and 3 were limits nobody met, and Garden had no reason to exist for a
-    // household that size. Two members still lets a couple share at $0; the
-    // charge lands at the third hand. Households created before the cut keep
-    // 20 and 3 (`GRANDFATHERED_SEEDLING_CAPS`, below).
+    // and 3 were limits nobody met.
+    //
+    // The member cap came off on 2026-12-11 (ADR 0050). By then the apps this
+    // one is compared with shared a household at $0, so a charge at the third
+    // hand priced the one thing the product exists to do. People are free at
+    // every tier; Garden is bought for the toolkit, the Away Kit, Plant Tags
+    // and the room for more than 8 plants. Households created before the
+    // October cut still keep 20 plants (`GRANDFATHERED_SEEDLING_CAPS`, below).
     limits: {
       homes: 1,
-      members: 2,
+      members: UNLIMITED,
       plants: 8,
       tags: 0,
       analyticsHistoryDays: 30,
@@ -371,6 +375,8 @@ export const PLANS: Record<PlanId, Plan> = {
 
 /**
  * The moment the free caps changed from 20 plants / 3 members to 8 / 2.
+ * (The member cap has since been removed for everyone, ADR 0050; the plant
+ * half of this rule is what remains.)
  *
  * A household whose METADATA row was created before this instant keeps the
  * old caps for as long as it is on Seedling, whichever way it got there
@@ -388,10 +394,16 @@ export const PLANS: Record<PlanId, Plan> = {
  */
 export const SEEDLING_LIMITS_CUT_AT = '2026-10-24T07:00:00.000Z';
 
-/** The Seedling caps a household created before `SEEDLING_LIMITS_CUT_AT` keeps. */
-export const GRANDFATHERED_SEEDLING_CAPS: Readonly<Pick<PlanLimits, 'plants' | 'members'>> = {
+/**
+ * The Seedling cap a household created before `SEEDLING_LIMITS_CUT_AT` keeps.
+ *
+ * It used to carry `members: 3` as well. ADR 0050 took the member cap off
+ * Seedling for every household, so there is no member figure left to restore:
+ * a grandfathered household gets the catalog's unlimited members like anyone
+ * else, and only the plant cap differs.
+ */
+export const GRANDFATHERED_SEEDLING_CAPS: Readonly<Pick<PlanLimits, 'plants'>> = {
   plants: 20,
-  members: 3,
 };
 
 /**
@@ -428,7 +440,7 @@ export function seedlingCapsGrandfathered(householdCreatedAt: string | null | un
 
 /**
  * Seedling as a grandfathered household holds it: the same row, the same id,
- * features and allowances, with only the two caps that were cut put back.
+ * features and allowances, with only the plant cap that was cut put back.
  * Built once so every grandfathered resolution returns the same object.
  */
 const GRANDFATHERED_SEEDLING: Plan = Object.freeze({

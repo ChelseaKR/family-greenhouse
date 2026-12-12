@@ -449,10 +449,10 @@ describe('billing handler', () => {
 
       const body = JSON.parse(res.body);
       const usage = body.usage;
-      expect(usage).toEqual({ plantCount: 25, maxPlants: 8, memberCount: 8, maxMembers: 2 });
+      // Seedling caps plants at 8 and does not cap members (ADR 0050).
+      expect(usage).toEqual({ plantCount: 25, maxPlants: 8, memberCount: 8, maxMembers: null });
       expect(body.usageDetail).toEqual(usage);
       expect(usage.plantCount).toBeGreaterThan(usage.maxPlants);
-      expect(usage.memberCount).toBeGreaterThan(usage.maxMembers);
     });
 
     it('omits legacy usage and preserves partial knowledge in usageDetail', async () => {
@@ -477,7 +477,7 @@ describe('billing handler', () => {
         plantCount: 25,
         maxPlants: 8,
         memberCount: null,
-        maxMembers: 2,
+        maxMembers: null,
       });
     });
 
@@ -1736,7 +1736,7 @@ describe('billing handler', () => {
         // what they may currently USE, and those must match POST /plants.
         expect(body.planId).toBe('greenhouse');
         expect(body.usageDetail.maxPlants).toBe(8);
-        expect(body.usageDetail.maxMembers).toBe(2);
+        expect(body.usageDetail.maxMembers).toBeNull(); // no member cap on Seedling (ADR 0050)
       }
     );
 

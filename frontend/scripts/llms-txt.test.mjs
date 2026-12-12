@@ -94,7 +94,7 @@ test('llms.txt states the free limits in the pricing page\u2019s own words', () 
   const catalog = JSON.parse(
     readFileSync(join(FRONTEND_ROOT, 'src', 'i18n', 'locales', 'en', 'translation.json'), 'utf8')
   );
-  const limits = 'one home, up to 2 household members and 8 plants';
+  const limits = 'one home, everyone in it and up to 8 plants';
   assert.ok(catalog.pricingPage.lede.open.includes(limits), 'the pricing page lede states them');
   assert.ok(TEXT.includes(limits), 'llms.txt states them');
   // Negative control: a different cap is not found in the page's sentence.

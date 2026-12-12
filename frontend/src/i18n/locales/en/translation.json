@@ -399,7 +399,7 @@
     "goToRegistration": "Go to registration",
     "signUpTitle": "Sign up",
     "registerTitle": "Start your greenhouse",
-    "registerSubtitle": "Free for one home, up to 2 household members and 8 plants. No credit card. Your household starts with 14 days of Garden.",
+    "registerSubtitle": "Free for one home, everyone in it and up to 8 plants. No credit card. Your household starts with 14 days of Garden.",
     "guidePlantNext": "Next: add your {{name}} and pick when you last watered it.",
     "fullName": "Full name",
     "confirmPassword": "Confirm password",
@@ -520,7 +520,7 @@
   },
   "pricingStatus": {
     "freeAccountQuestion": "Can I create an account?",
-    "freeAccountAnswer": "Yes. Free accounts include one home, up to 2 household members and 8 plants, with no credit card.",
+    "freeAccountAnswer": "Yes. Free accounts include one home, everyone in it and up to 8 plants, with no credit card.",
     "headingHeld": "What remains available",
     "headingOpen": "Common questions",
     "paidOfferQuestion": "Is this a paid offer?",
@@ -537,7 +537,7 @@
     "dataAnswerHeld": "Existing plants, household records, tasks, and care history remain available under the current plan limits. The hold does not delete user data.",
     "dataAnswerOpen": "Nothing is deleted when a plan changes. If a downgrade puts you over the new caps, existing plants, members and homes stay readable and editable — only adding more is blocked until you are back under the limit. Export and your care history are never behind a plan.",
     "householdQuestion": "Does everyone in my household need their own plan?",
-    "householdAnswer": "No. One plan covers the whole household. A household admin holds the subscription, and every member shares the same plants, tasks, and care history under it. A free home holds up to two people; Garden and Greenhouse homes have no member limit.",
+    "householdAnswer": "No. One plan covers the whole household. A household admin holds the subscription, and every member shares the same plants, tasks, and care history under it. No plan limits how many people share a home.",
     "cardQuestion": "Do I need a credit card?",
     "cardAnswer": "Not for a free account, and not for the 14 days of Garden a new household starts with: neither asks for a card. Starting a paid plan goes through our payment provider's checkout, which collects a card. If your household’s 14 free days have more than two days left, the first charge is on the day they end; a household that has never had a trial gets 14 days before its first charge; otherwise the card is charged at checkout."
   },
@@ -2135,7 +2135,7 @@
       "plantsUsageUnlimited": "{{n}} plants · no limit",
       "plantsCountUnavailable": "Plants — usage unavailable",
       "membersUsageUnlimited": "{{n}} members · no limit",
-      "freeCapsGrandfathered": "This household was created before the free plan changed, so it keeps the free limits it signed up with: {{plants}} plants and {{members}} people. Households created since then get {{newPlants}} plants and {{newMembers}} people.",
+      "freeCapsGrandfathered": "This household was created before the free plan changed, so it keeps the free plant limit it signed up with: {{plants}} plants. Households created since then get {{newPlants}}.",
       "membersCountUnavailable": "Members — usage unavailable",
       "checkoutPendingTitle": "Payment received — finishing up",
       "checkoutPendingBody": "Your payment went through. Your plan updates here as soon as our payment provider confirms it, which usually takes a few seconds. Please do not check out again — a second purchase would start a second subscription and charge you twice.",
@@ -2682,7 +2682,7 @@
     "capMembersUnlimited": "Unlimited members",
     "capPlants": "{{count}} plants",
     "capPlantsUnlimited": "Unlimited plants",
-    "taglineSeedling": "A couple and their plants",
+    "taglineSeedling": "One home, everyone in it, and their first plants",
     "taglineGarden": "A household that has to coordinate",
     "taglineGreenhouse": "Many homes, many hands",
     "featureUnlimitedMembers": "Unlimited household members",
@@ -2693,7 +2693,7 @@
     "featureSitterBasic": "1 sitter link at a time, up to 7 days",
     "featureAnalytics30": "30 days of analytics",
     "whyCoordinateTitle": "For the household that has to coordinate",
-    "whyCoordinateBody": "Free is a couple and their plants: one home, two people, eight plants. Garden is for a home where more people share the watering — unlimited members, the whole care history in your analytics, and the assistant.",
+    "whyCoordinateBody": "Free is one home and its first eight plants, with everyone in it. Garden is for a home that has to coordinate: room for 200 plants, longer sitter links for trips, printed plant tags, the whole care history in your analytics, and the assistant.",
     "whyHomesTitle": "For the people who help at more than one home",
     "whyHomesBody": "Greenhouse is many homes, many hands: belong to every household you look after — your place, your parents’, the rental — and take on API access for automation."
   },
@@ -3129,7 +3129,7 @@
   "landing": {
     "meta": {
       "title": "Family Greenhouse — Shared Plant Care & Watering Reminders",
-      "descriptionOpen": "Share plant watering schedules, reminders, care logs, and tasks with your household. Family Greenhouse is free for one home, up to 2 people and 8 plants.",
+      "descriptionOpen": "Share plant watering schedules, reminders, care logs, and tasks with your household. Family Greenhouse is free for one home, everyone in it and up to 8 plants.",
       "descriptionClosed": "A shared care journal for household plant watering schedules, reminders, tasks, and care logs. Existing account holders can still sign in."
     },
     "nav": {
@@ -3151,7 +3151,7 @@
         "headlinePost": " plant alive.",
         "subhead": "Family Greenhouse keeps a watering and care schedule for every plant you own, so nothing gets missed or drowned. It works just as well for one person and a windowsill as it does for a whole household sharing the watering can."
       },
-      "signupNote": "No credit card. Your home gets 14 days of Garden, then stays free for up to 2 people and 8 plants. You’ll confirm your email with a code we send."
+      "signupNote": "No credit card. Your home gets 14 days of Garden, then stays free for everyone in your home and up to 8 plants. You’ll confirm your email with a code we send."
     },
     "mockup": {
       "label": "Preview of the Family Greenhouse dashboard showing upcoming plant-care tasks and household activity.",
@@ -3189,8 +3189,8 @@
         "label": "Sign-in and stored care data remain available"
       },
       "people": {
-        "value": "2 people",
-        "label": "Share one home free — unlimited on Garden"
+        "value": "Everyone",
+        "label": "Share one home free, on every plan"
       },
       "minutes": {
         "value": "5 minutes",
@@ -3326,7 +3326,7 @@
       "eyebrow": "Plans",
       "open": {
         "title": "One plan covers the whole household",
-        "description": "Family Greenhouse is priced per household, not per person. Free is a couple and their plants: one home, up to 2 people and 8 plants, no credit card. Garden is for a household that has to coordinate; Greenhouse is for many homes and many hands. A new household starts with 14 days of Garden free, with no card.",
+        "description": "Family Greenhouse is priced per household, not per person. Free is one home, everyone in it and up to 8 plants, no credit card. Garden is for a household that has to coordinate; Greenhouse is for many homes and many hands. A new household starts with 14 days of Garden free, with no card.",
         "footerNote": "Trial terms, cancellation, and how plan changes work are covered in full on the",
         "footerLink": "plans page"
       },
@@ -3338,7 +3338,7 @@
       },
       "held": {
         "title": "Start free; paid plans are paused",
-        "description": "Free accounts include one home, up to 2 household members and 8 plants, with no credit card. Paid plans, purchases, and plan changes remain unavailable.",
+        "description": "Free accounts include one home, everyone in it and up to 8 plants, with no credit card. Paid plans, purchases, and plan changes remain unavailable.",
         "footerNote": "Read the full",
         "footerLink": "plan-status notice"
       },
@@ -3387,8 +3387,8 @@
       "heldClosed": "Paid plans are paused"
     },
     "lede": {
-      "open": "Everyone you live with shares one plant list, one schedule, and one bill. Free is a couple and their plants: one home, up to 2 household members and 8 plants. Garden is for a household that has to coordinate, Greenhouse for many homes and many hands. A new household starts with 14 days of Garden free, with no card, and a paid plan can be canceled any time.",
-      "heldOpen": "Free accounts include one home, up to 2 household members and 8 plants. Paid plans, purchases, and plan changes remain paused.",
+      "open": "Everyone you live with shares one plant list, one schedule, and one bill. Free is one home, everyone in it and up to 8 plants. Garden is for a household that has to coordinate, Greenhouse for many homes and many hands. A new household starts with 14 days of Garden free, with no card, and a paid plan can be canceled any time.",
+      "heldOpen": "Free accounts include one home, everyone in it and up to 8 plants. Paid plans, purchases, and plan changes remain paused.",
       "heldClosed": "New account registration, paid plans, purchases, and plan changes are currently paused."
     },
     "meta": {
@@ -3398,8 +3398,8 @@
         "heldClosed": "Plan status — Family Greenhouse"
       },
       "description": {
-        "open": "Priced per household, not per person. Start free with one home, up to 2 household members and 8 plants. New households get 14 days of Garden free, no card.",
-        "heldOpen": "Create a free Family Greenhouse account for one home, up to 2 people and 8 plants. Paid plans, purchases, and plan changes remain paused.",
+        "open": "Priced per household, not per person. Start free with one home, everyone in it and up to 8 plants. New households get 14 days of Garden free, no card.",
+        "heldOpen": "Create a free Family Greenhouse account for one home, everyone in it and up to 8 plants. Paid plans, purchases, and plan changes remain paused.",
         "heldClosed": "Paid plans, purchases, plan changes, and new account registration are paused."
       }
     }

@@ -572,7 +572,7 @@ export function LandingPage() {
                   '@type': 'Offer',
                   price: '0',
                   priceCurrency: 'USD',
-                  description: 'Free for one home, up to 2 household members and 8 plants',
+                  description: 'Free for one home, everyone in it and up to 8 plants',
                 },
               }
             : {}),
