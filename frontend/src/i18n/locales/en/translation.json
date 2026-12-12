@@ -3260,6 +3260,10 @@
       "eyebrow": "Beyond the basics",
       "title": "More than a reminder app",
       "description": "The shared schedule is where it starts. These are the parts you grow into.",
+      "tags": {
+        "label": "A tag in the pot",
+        "body": "Print a QR label and stick it in the pot. Whoever is standing there scans it, sees when the plant was last cared for, and marks today's task done. They need no account and no app. Plant tags come with Garden."
+      },
       "weather": {
         "label": "Weather-aware nudges",
         "body": "Add your location and the app offers to skip a watering when rain or a cold snap is on the way."
