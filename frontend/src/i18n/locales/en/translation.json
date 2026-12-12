@@ -2900,7 +2900,7 @@
       "thanksBody": "The household can see it was looked after.",
       "completeFailedTitle": "We couldn’t record that",
       "completeFailedBody": "Nothing was logged. Please tap again in a moment.",
-      "footer": "This plant is looked after with"
+      "footer": "This plant is looked after with <appLink>Family Greenhouse</appLink>, a shared plant-care list for everyone in a home."
     }
   },
   "identifyTopUp": {
