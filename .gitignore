@@ -108,3 +108,8 @@ samconfig.toml
 # Visual-capture dumps (visual.spec.ts) — regenerated design-review artifacts,
 # not baselines. The spec mkdir's this dir on run; nothing should track them.
 frontend/tests/e2e/screenshots/
+
+# Home Assistant integration (Python)
+__pycache__/
+.pytest_cache/
+integrations/home-assistant/.venv/
