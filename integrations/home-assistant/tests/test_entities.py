@@ -57,7 +57,15 @@ async def test_a_tasks_only_key_reports_plants_as_unknown_not_zero(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, entry
 ) -> None:
     aioclient_mock.get(f"{API}/tasks", json=TASKS)
-    aioclient_mock.get(f"{API}/plants", status=403, json={"message": "missing scope"})
+    # The API's real wording. It contains the letters "plan" inside
+    # "read:plants", which must not be read as a refusal about the PLAN: a
+    # run against a real API caught exactly that, with the entry failing to
+    # set up for every tasks-only key.
+    aioclient_mock.get(
+        f"{API}/plants",
+        status=403,
+        json={"message": "This API key is missing the required scope: read:plants"},
+    )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()

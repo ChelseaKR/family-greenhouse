@@ -75,4 +75,21 @@ python3 -m venv .venv
 .venv/bin/python -m pytest
 ```
 
+### Run against a real API
+
+`tests/live/` runs the integration against a running Family Greenhouse API instead of
+mocked HTTP. It is skipped unless four variables are set:
+
+```bash
+export FG_LIVE_BASE=http://127.0.0.1:4000     # an IP address, not a hostname
+export FG_LIVE_WRITE_KEY=fg_...               # read:tasks, read:plants, write:tasks
+export FG_LIVE_READ_KEY=fg_...                # read:tasks only
+export FG_LIVE_HOUSEHOLD=...                  # the household both keys belong to
+.venv/bin/python -m pytest tests/live
+```
+
+Use an IP address because Home Assistant's test harness replaces the DNS resolver. The
+household needs a task due today, and each run completes one, so use a household made
+for this. The local server (`npm --workspace backend run dev`) is enough.
+
 The tests are not part of `npm run verify` or CI yet.

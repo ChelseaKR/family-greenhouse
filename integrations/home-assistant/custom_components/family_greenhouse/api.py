@@ -7,11 +7,14 @@ the routes this integration uses are wrapped.
 from __future__ import annotations
 
 import asyncio
+import re
 from typing import Any
 
 import aiohttp
 
 REQUEST_TIMEOUT_SECONDS = 20
+
+_NAMES_A_PLAN = re.compile(r"\bplan\b", re.IGNORECASE)
 
 
 class FamilyGreenhouseError(Exception):
@@ -72,7 +75,9 @@ class FamilyGreenhouseClient:
                         # scope is fixed by a new key; a plan refusal is not,
                         # and telling someone to re-issue a key that will be
                         # refused again sends them in a circle.
-                        if "plan" in (await _error_message(response)).lower():
+                        # The WORD "plan": a scope refusal names scopes such
+                        # as read:plants, which contains those four letters.
+                        if _NAMES_A_PLAN.search(await _error_message(response)):
                             raise PlanRequiredError(
                                 "The household's plan does not include this API access"
                             )
