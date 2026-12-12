@@ -11,9 +11,16 @@ as the app, so what you read here matches what you see in the UI.
 
 ## Eligibility
 
-Issuing API keys is part of the **Greenhouse** plan. On other plans the key
-endpoints return `402` with an upgrade message. Only household **admins** can
-issue or revoke keys.
+Read-only API keys are part of the **Garden** and **Greenhouse** plans. A key
+with a `write:*` scope is part of **Greenhouse** only
+([ADR 0052](adr/0052-read-only-api-keys-come-with-garden.md)). On the free plan
+the key endpoints return `402` with an upgrade message, and so does asking for a
+write scope on Garden. Only household **admins** can issue or revoke keys.
+
+The plan is checked again on every request. A household that moves from
+Greenhouse to Garden keeps reading with the keys it has, and their write scopes
+answer `403` until it is back on Greenhouse. On the free plan every key answers
+`403`. No key is revoked by a plan change.
 
 ## Authentication
 

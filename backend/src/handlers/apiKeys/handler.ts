@@ -33,21 +33,41 @@ const createSchema = z.object({
 });
 type CreateInput = z.infer<typeof createSchema>;
 
-async function requireGreenhousePlan(householdId: string) {
+/**
+ * May this household issue a key with these scopes? (ADR 0052)
+ *
+ * Read-only keys come with Garden and up (`features.apiKeysRead`); a key
+ * that can change tasks comes with Greenhouse (`features.apiKeys`). Omitted
+ * scopes mean every read scope, exactly as `createApiKey` grants them, so an
+ * unspecified key is a read-only key here too.
+ */
+async function requirePlanForScopes(
+  householdId: string,
+  scopes: readonly apiKeysService.ApiScope[] | undefined
+) {
   const sub = await billing.getHouseholdSubscription(householdId);
   // ENTITLEMENT, not the plan row (#476). middleware/apiKey.ts already gates
   // USING a key on getEntitledPlan, so minting one on `planId` alone was the
   // inconsistent half: an unpaid household could issue a key that its own
   // next request would then be refused with. Issuing is a new grant, and a
   // household that has lapsed is not entitled to new grants.
-  // And the FLAG, not the id (#592). #476 fixed WHICH plan this asks about;
-  // it still asked by naming a tier. `features.apiKeys` is authored per tier
-  // in plans.ts, so a tier added above Garden gets whatever its own row says
-  // rather than whatever this literal happens to exclude.
-  if (!featureOf(getEntitledPlan(sub), 'apiKeys')) {
+  // And the FLAG, not the id (#592): the flags are authored per tier in
+  // plans.ts, so a new tier gets whatever its own row says rather than
+  // whatever a literal here happens to exclude.
+  const plan = getEntitledPlan(sub);
+  if (!featureOf(plan, 'apiKeysRead')) {
     throw createHttpError(
       402,
-      'API access is included with the Greenhouse plan. Upgrade to issue API keys.'
+      'API access is included with the Garden and Greenhouse plans. Upgrade to issue API keys.'
+    );
+  }
+  const wantsWrite = (scopes ?? []).some((scope) =>
+    (apiKeysService.WRITE_API_SCOPES as readonly string[]).includes(scope)
+  );
+  if (wantsWrite && !featureOf(plan, 'apiKeys')) {
+    throw createHttpError(
+      402,
+      'API keys that can change tasks are included with the Greenhouse plan. Issue a read-only key, or upgrade.'
     );
   }
 }
@@ -68,7 +88,7 @@ export const createKey = createHandler(
   async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     const { user } = event as AuthenticatedEvent;
     const { validatedBody } = event as ValidatedEvent<CreateInput>;
-    await requireGreenhousePlan(user.householdId!);
+    await requirePlanForScopes(user.householdId!, validatedBody.scopes);
     const result = await apiKeysService.createApiKey(
       user.householdId!,
       user.userId,

@@ -2010,8 +2010,9 @@
     },
     "apiKeys": {
       "writeScopeWarning": "This key will be able to complete and snooze tasks in your household. Only grant write access to integrations you trust.",
-      "loadFailed": "We couldn’t load your API keys, so this list is not a record of what exists. Nothing changed: a key that was working a moment ago still is, until you revoke it, the member who issued it leaves, or the household leaves Greenhouse.",
-      "lockedBody": "Keys let scripts and Home Assistant read your household data, with write access as an explicit grant. Issuing and using keys is part of the Greenhouse plan: a key already issued stops working while the household is off that plan, and works again on upgrade."
+      "loadFailed": "We couldn’t load your API keys, so this list is not a record of what exists. Nothing changed: a key that was working a moment ago still is, until you revoke it, the member who issued it leaves, or the household moves to the free plan.",
+      "lockedBody": "Keys let scripts and Home Assistant read your household data. Read-only keys come with Garden and Greenhouse; a key that can complete tasks comes with Greenhouse. A key already issued stops working while the household is on the free plan, and works again on upgrade.",
+      "writeNeedsGreenhouse": "A key that can complete or snooze tasks comes with the Greenhouse plan. Read-only keys work on Garden."
     },
     "calendarFeed": {
       "title": "Calendar feed",
@@ -2193,7 +2194,7 @@
       "profileDescription": "Update the name on your account. Email changes aren't supported yet."
     },
     "apiKeysPanel": {
-      "description": "Issue keys for access to your household data — Home Assistant, scripts, etc. Keys are read-only unless you explicitly grant write access. Availability depends on the household’s existing API-key entitlement; paid plan changes are paused.",
+      "description": "Issue keys for access to your household data — Home Assistant, scripts, etc. Keys are read-only unless you explicitly grant write access. Read-only keys come with Garden and Greenhouse; write access comes with Greenhouse.",
       "created": "New key created — copy it now, it won't be shown again.",
       "copyFailed": "Could not copy automatically. Select the key and copy it manually.",
       "labelLabel": "Key label",
@@ -2665,7 +2666,8 @@
     "featureEverythingGarden": "Everything in Garden",
     "identificationNote": "Plant identification is not included in Garden. It is sold as a pack of {{credits}} identifications for {{price}}.",
     "identificationNoteNoPack": "Plant identification is not included in Garden.",
-    "featureApiAccess": "API access for automation",
+    "featureApiRead": "Read-only API keys for dashboards and Home Assistant",
+    "featureApiAccess": "API keys that can complete tasks",
     "featureImportExport": "Import, export and calendar feed (CSV, JSON, .ics)",
     "trialNote": "A new household starts with 14 days of Garden, no card needed, then moves to the free plan on its own. Choose a paid plan during those days and checkout collects a card, but your first charge is on the day they end, not 14 days later; with two days or fewer left, or after they end, the first charge is the day you subscribe. A household that never had the free days gets a 14-day trial on its first paid subscription instead. Trials are once per household, and canceling before the first charge costs nothing.",
     "howToBuyNote": "Plans are chosen inside your account: create a free account first, then a household admin starts a paid plan from Settings → Plan status. Nothing is purchased from this page.",

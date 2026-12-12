@@ -27,6 +27,13 @@ import type { AuthenticatedEvent } from './auth.js';
 export interface ApiKeyEvent extends AuthenticatedEvent {
   apiScopes: ApiScope[];
   /**
+   * Whether the household's ENTITLED plan allows write-scoped API use right
+   * now (`features.apiKeys`, ADR 0052). A key keeps the scopes it was issued
+   * with; the plan decides, on every request, whether the write ones still
+   * work. `requireApiScope` reads this.
+   */
+  apiWriteEntitled: boolean;
+  /**
    * Identity of the key itself, for attribution on write routes (activity
    * rows, audit logs). `createdBy` is the Cognito user id of the admin who
    * issued the key.
@@ -60,10 +67,11 @@ export const apiKeyMiddleware = (): middy.MiddlewareObj<
       throw createHttpError(401, 'Invalid API key');
     }
 
-    // API access is a Greenhouse-plan feature, but the key row itself has no
-    // notion of the household's CURRENT plan — only that it was valid to
-    // mint. Re-check on every use so a downgrade revokes access immediately
-    // instead of leaving already-issued keys live forever.
+    // API access is a plan feature (read-only keys from Garden, write-scoped
+    // use from Greenhouse, ADR 0052), but the key row itself has no notion of
+    // the household's CURRENT plan — only that it was valid to mint. Re-check
+    // on every use so a downgrade takes effect immediately instead of leaving
+    // already-issued keys live forever.
     const sub = await billing.getHouseholdSubscription(record.householdId);
     // Entitlement, not the plan row: a Greenhouse household that stopped
     // paying resolves to Seedling here, so an unpaid subscription revokes API
@@ -71,12 +79,17 @@ export const apiKeyMiddleware = (): middy.MiddlewareObj<
     // And the flag, not the id (#592) — the same conversion as the minting
     // gate in handlers/apiKeys, so the two halves of this feature keep asking
     // the identical question.
-    if (!featureOf(getEntitledPlan(sub), 'apiKeys')) {
+    const plan = getEntitledPlan(sub);
+    if (!featureOf(plan, 'apiKeysRead')) {
       throw createHttpError(
         403,
-        'API access requires the Greenhouse plan. This household has downgraded — upgrade to keep using this key.'
+        'API access requires the Garden or Greenhouse plan. This household has downgraded — upgrade to keep using this key.'
       );
     }
+    // Read by `requireApiScope` on the write routes. A Greenhouse household
+    // that moves to Garden keeps reading with the same key; its write scopes
+    // stop working until it is back on a plan that includes them.
+    (event as ApiKeyEvent).apiWriteEntitled = featureOf(plan, 'apiKeys');
 
     // ...and the same is true of the person who minted it. The key row records
     // that `createdBy` was a member when it was issued, not that they still
@@ -141,9 +154,18 @@ export const requireApiScope = (
   scope: ApiScope
 ): middy.MiddlewareObj<APIGatewayProxyEvent, APIGatewayProxyResult> => {
   const before: middy.MiddlewareFn<APIGatewayProxyEvent, APIGatewayProxyResult> = (request) => {
-    const scopes = (request.event as ApiKeyEvent).apiScopes ?? [];
+    const event = request.event as ApiKeyEvent;
+    const scopes = event.apiScopes ?? [];
     if (!scopes.includes(scope)) {
       throw createHttpError(403, `This API key is missing the required scope: ${scope}`);
+    }
+    // The key has the scope; the plan must still include write access
+    // (ADR 0052). Fails closed: anything but an explicit `true` refuses.
+    if (scope.startsWith('write:') && event.apiWriteEntitled !== true) {
+      throw createHttpError(
+        403,
+        'Changing tasks through the API requires the Greenhouse plan. This key can still read.'
+      );
     }
   };
 

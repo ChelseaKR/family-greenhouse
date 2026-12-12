@@ -36,9 +36,9 @@ const CREATED = {
   record: { id: 'key-1', label: 'CI', last4: 'text', scopes: [] },
 } as unknown as Awaited<ReturnType<typeof apiKeysService.createApiKey>>;
 
-function buildEvent(): APIGatewayProxyEvent {
+function buildEvent(scopes?: string[]): APIGatewayProxyEvent {
   return {
-    body: JSON.stringify({ label: 'CI' }),
+    body: JSON.stringify(scopes ? { label: 'CI', scopes } : { label: 'CI' }),
     headers: { 'content-type': 'application/json' },
     httpMethod: 'POST',
     isBase64Encoded: false,
@@ -116,15 +116,55 @@ describe('POST /api-keys plan gate', () => {
     expect(apiKeysService.createApiKey).toHaveBeenCalledWith('hh-1', 'user-1', 'CI', undefined);
   });
 
-  it('still refuses a Garden household', async () => {
+  it('refuses a free household outright', async () => {
     const createKey = await subject();
     vi.mocked(billing.getHouseholdSubscription).mockResolvedValueOnce(
-      subscription({ planId: 'garden', status: 'active' })
+      subscription({ planId: 'seedling' })
     );
     const res = (await createKey(buildEvent(), ctx, () => {})) as APIGatewayProxyResult;
 
     expect(res.statusCode).toBe(402);
+    expect(JSON.parse(res.body).message).toContain('Garden and Greenhouse plans');
     expect(apiKeysService.createApiKey).not.toHaveBeenCalled();
+  });
+
+  // ADR 0052: read-only keys start at Garden; a write scope needs Greenhouse.
+  it('mints a read-only key for a Garden household, with or without scopes named', async () => {
+    const createKey = await subject();
+    for (const scopes of [undefined, ['read:tasks'], ['read:plants', 'read:activity']]) {
+      vi.mocked(billing.getHouseholdSubscription).mockResolvedValueOnce(
+        subscription({ planId: 'garden', status: 'active' })
+      );
+      const res = (await createKey(buildEvent(scopes), ctx, () => {})) as APIGatewayProxyResult;
+      expect(res.statusCode, String(scopes)).toBe(201);
+    }
+    expect(apiKeysService.createApiKey).toHaveBeenCalledTimes(3);
+  });
+
+  it('refuses a Garden household a key with a write scope, even mixed with read scopes', async () => {
+    const createKey = await subject();
+    for (const scopes of [['write:tasks'], ['read:tasks', 'write:tasks']]) {
+      vi.mocked(billing.getHouseholdSubscription).mockResolvedValueOnce(
+        subscription({ planId: 'garden', status: 'active' })
+      );
+      const res = (await createKey(buildEvent(scopes), ctx, () => {})) as APIGatewayProxyResult;
+      expect(res.statusCode, String(scopes)).toBe(402);
+      expect(JSON.parse(res.body).message).toContain('change tasks');
+    }
+    expect(apiKeysService.createApiKey).not.toHaveBeenCalled();
+  });
+
+  it('mints a write-scoped key for a Greenhouse household', async () => {
+    const createKey = await subject();
+    vi.mocked(billing.getHouseholdSubscription).mockResolvedValueOnce(
+      subscription({ planId: 'greenhouse', status: 'active' })
+    );
+    const res = (await createKey(
+      buildEvent(['read:tasks', 'write:tasks']),
+      ctx,
+      () => {}
+    )) as APIGatewayProxyResult;
+    expect(res.statusCode).toBe(201);
   });
 
   /**
@@ -132,18 +172,28 @@ describe('POST /api-keys plan gate', () => {
    * a tier (`getEntitledPlan(sub).id !== 'greenhouse'`). Every case above names
    * a tier too, so all of them stay green whether the gate reads the id or the
    * flag — with three tiers the two answers are identical for every input that
-   * exists. These cases are generated from `features.apiKeys` instead, so the
+   * exists. These cases are generated from the flags instead, so the
    * expectation comes from the same row the gate consults, and a tier added
-   * later is covered without an edit here.
+   * later is covered without an edit here. Since ADR 0052 there are two
+   * flags: `apiKeysRead` decides a read-only key and `apiKeys` a write one.
    */
-  it.each(Object.values(PLANS).map((plan) => [plan.id, plan.features.apiKeys] as const))(
-    'decides minting by features.apiKeys, not by the plan id: %s (apiKeys=%s)',
-    async (planId, tierIncludesApiKeys) => {
+  it.each(
+    Object.values(PLANS).flatMap((plan) => [
+      [plan.id, 'read-only', undefined, plan.features.apiKeysRead] as const,
+      [plan.id, 'write-scoped', ['write:tasks'], plan.features.apiKeys] as const,
+    ])
+  )(
+    'decides minting by the plan flags, not by the plan id: %s, %s key',
+    async (planId, _kind, scopes, tierIncludesApiKeys) => {
       const createKey = await subject();
       vi.mocked(billing.getHouseholdSubscription).mockResolvedValueOnce(
         subscription({ planId, status: 'active' })
       );
-      const res = (await createKey(buildEvent(), ctx, () => {})) as APIGatewayProxyResult;
+      const res = (await createKey(
+        buildEvent(scopes ? [...scopes] : undefined),
+        ctx,
+        () => {}
+      )) as APIGatewayProxyResult;
 
       expect(res.statusCode).toBe(tierIncludesApiKeys ? 201 : 402);
       if (tierIncludesApiKeys) {

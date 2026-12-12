@@ -122,12 +122,19 @@ describe('public API v1 handler', () => {
       expect(JSON.parse(res.body)).toEqual({ message: 'API key required' });
     });
 
-    it("403s when the key's household has downgraded off Greenhouse", async () => {
-      vi.mocked(billing.getHouseholdSubscription).mockResolvedValue({ planId: 'garden' });
+    it("403s when the key's household has dropped to the free plan", async () => {
+      vi.mocked(billing.getHouseholdSubscription).mockResolvedValue({ planId: 'seedling' });
       const { me } = await import('../../../src/handlers/api/handler.js');
       const res = await invoke(me, buildEvent());
       expect(res.statusCode).toBe(403);
-      expect(JSON.parse(res.body).message).toContain('Greenhouse plan');
+      expect(JSON.parse(res.body).message).toContain('Garden or Greenhouse plan');
+    });
+
+    it('still answers a Garden household: read access starts there (ADR 0052)', async () => {
+      vi.mocked(billing.getHouseholdSubscription).mockResolvedValue({ planId: 'garden' });
+      const { me } = await import('../../../src/handlers/api/handler.js');
+      const res = await invoke(me, buildEvent());
+      expect(res.statusCode).toBe(200);
     });
 
     it('401s for an unknown/revoked key', async () => {
