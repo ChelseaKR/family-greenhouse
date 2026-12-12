@@ -77,6 +77,16 @@ describe('CaretakerPage', () => {
     expect(screen.getByText('Living Room · east window, top shelf')).toBeInTheDocument();
   });
 
+  it('links to the product with a fixed, token-free tag', async () => {
+    getView.mockResolvedValue(view);
+    renderPage();
+
+    await screen.findByText('Hello Dana — here’s what needs doing');
+    const link = screen.getByRole('link', { name: 'Family Greenhouse' });
+    expect(link).toHaveAttribute('href', '/?utm_source=caretaker_seat&utm_medium=referral');
+    expect(link.getAttribute('href')).not.toContain('a'.repeat(64));
+  });
+
   it('shows a friendly message for an expired or revoked seat', async () => {
     getView.mockRejectedValue(new CaretakerLinkInactiveError());
     renderPage();

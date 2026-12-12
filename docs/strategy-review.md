@@ -67,7 +67,7 @@ The architecture is consistent across both: raw client → cache + budget gate �
 
 ### The collaboration story is genuinely differentiated
 
-Every plant care app on the market is built for one user. We've spent real engineering on the case where four roommates need to coordinate watering without anyone feeling like the nag. The activity feed, member roster, role-aware permissions, and "who's the most-overdue plant pointed at" data — none of those exist in single-user apps. This is a moat if we lean into it.
+Every plant care app on the market is built for one user. _(No longer true as of 2026-12-11: see "Considered and declined" in [`roadmap.md`](roadmap.md). Several apps now advertise household sharing.)_ We've spent real engineering on the case where four roommates need to coordinate watering without anyone feeling like the nag. The activity feed, member roster, role-aware permissions, and "who's the most-overdue plant pointed at" data — none of those exist in single-user apps. This is a moat if we lean into it.
 
 ### Engineering quality is well above stage-appropriate
 
