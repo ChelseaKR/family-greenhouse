@@ -160,8 +160,21 @@ export interface PlanFeatures {
   moveDay: boolean;
   /** The AI care assistant (services/chat). */
   chat: boolean;
-  /** Public API keys (handlers/apiKeys, middleware/apiKey). */
+  /**
+   * Public API keys that can CHANGE the household: issuing or using a key
+   * with a `write:*` scope (handlers/apiKeys, middleware/apiKey). Greenhouse.
+   *
+   * Until ADR 0052 this flag gated every key. It keeps its name because the
+   * client reads it by name; what it means narrowed to the write half.
+   */
   apiKeys: boolean;
+  /**
+   * Read-only API keys: issuing and using a key whose scopes are all
+   * `read:*` (ADR 0052). Garden and up, so a household can point Home
+   * Assistant or a dashboard at its own plants without the top tier. Every
+   * tier with `apiKeys` must also have this: a write key reads too.
+   */
+  apiKeysRead: boolean;
 }
 
 export interface Plan {
@@ -270,6 +283,7 @@ export const PLANS: Record<PlanId, Plan> = {
       moveDay: false,
       chat: false,
       apiKeys: false,
+      apiKeysRead: false,
     },
   },
   garden: {
@@ -314,6 +328,7 @@ export const PLANS: Record<PlanId, Plan> = {
       moveDay: true,
       chat: true,
       apiKeys: false,
+      apiKeysRead: true,
     },
     // The CURRENT prices, created in Stripe on the owner's side for ADR 0042.
     // The amount is in the name because a Stripe price's amount can never
@@ -360,6 +375,7 @@ export const PLANS: Record<PlanId, Plan> = {
       moveDay: true,
       chat: true,
       apiKeys: true,
+      apiKeysRead: true,
     },
     stripePriceEnv: 'STRIPE_PRICE_ID_GREENHOUSE',
     annualStripePriceEnv: 'STRIPE_PRICE_ID_GREENHOUSE_ANNUAL',

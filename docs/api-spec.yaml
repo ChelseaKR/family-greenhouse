@@ -3293,7 +3293,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
 
-  # --- API Keys (Greenhouse plan only) ---
+  # --- API Keys (read-only on Garden and Greenhouse; write scopes on Greenhouse only) ---
   /api-keys:
     get:
       summary: List API keys for the active household

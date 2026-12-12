@@ -40,7 +40,7 @@ const FIXED_MINIMUM_PLAN: Partial<Record<UpgradeFeature, PaidPlanId>> = {
   // Greenhouse, not Garden: Garden includes no identifications (ADR 0042).
   identifications: 'greenhouse',
   leaf_health: 'garden',
-  api_keys: 'greenhouse',
+  api_keys: 'garden',
   away_kit: 'garden',
   garden_plan: 'garden',
   greenhouse_plan: 'greenhouse',

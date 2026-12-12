@@ -50,15 +50,42 @@ describe('ApiKeysSettings', () => {
       http.get(`${API}/me/households`, () =>
         HttpResponse.json([{ householdId: 'hh-1', name: 'Home', role: 'admin', joinedAt: '' }])
       ),
-      // Issuing keys is Greenhouse-only; the existing tests describe an
-      // entitled household, so the tier read answers Greenhouse here.
+      // The existing tests describe a fully entitled household (read and
+      // write keys), so the tier read answers Greenhouse here.
       http.get(`${API}/billing/me`, () => HttpResponse.json({ planId: 'greenhouse' }))
     );
   });
 
-  it('renders issuing LOCKED (not hidden) below Greenhouse, and keeps the existing keys listed', async () => {
+  // ADR 0052: read-only keys come with Garden, so a Garden admin gets the
+  // form. The write scope is shown, cannot be ticked, and says why.
+  it('lets a Garden admin issue a read-only key and holds the write scope for Greenhouse', async () => {
     server.use(
       http.get(`${API}/billing/me`, () => HttpResponse.json({ planId: 'garden' })),
+      http.get(`${API}/api-keys`, () => HttpResponse.json([KEY]))
+    );
+    renderSettings();
+
+    expect(await screen.findByTestId('write-scope-locked')).toHaveTextContent(
+      'A key that can complete or snooze tasks comes with the Greenhouse plan. Read-only keys work on Garden.'
+    );
+    expect(screen.getByRole('button', { name: 'Issue key' })).toBeInTheDocument();
+    expect(screen.queryByTestId('locked-included')).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Complete & snooze tasks' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: 'Read tasks' })).toBeEnabled();
+  });
+
+  it('leaves the write scope open to a Greenhouse admin', async () => {
+    server.use(http.get(`${API}/api-keys`, () => HttpResponse.json([KEY])));
+    renderSettings();
+
+    expect(await screen.findByText('Active keys (1)')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Complete & snooze tasks' })).toBeEnabled();
+    expect(screen.queryByTestId('write-scope-locked')).not.toBeInTheDocument();
+  });
+
+  it('renders issuing LOCKED (not hidden) on the free plan, and keeps the existing keys listed', async () => {
+    server.use(
+      http.get(`${API}/billing/me`, () => HttpResponse.json({ planId: 'seedling' })),
       http.get(`${API}/billing/plans`, () =>
         HttpResponse.json({
           paymentsAvailable: true,
@@ -90,9 +117,7 @@ describe('ApiKeysSettings', () => {
     );
     renderSettings();
 
-    expect(await screen.findByTestId('locked-included')).toHaveTextContent(
-      /Included with Greenhouse/
-    );
+    expect(await screen.findByTestId('locked-included')).toHaveTextContent(/Included with Garden/);
     // The admin viewer gets the change-plan link, not an ask button.
     expect(screen.getByRole('link', { name: 'Change plan' })).toHaveAttribute(
       'href',
