@@ -15,6 +15,7 @@ import {
   BriefcaseIcon,
   SparklesIcon,
   CloudIcon,
+  QrCodeIcon,
   CameraIcon,
   BellAlertIcon,
 } from '@heroicons/react/24/outline';
@@ -177,6 +178,12 @@ const personas = [
 // couple of plants, and the ones competitors mostly don't have. Copy:
 // `landing.beyond.<id>.label` / `.body`.
 const differentiators = [
+  // First because it is the one a household can't get elsewhere: a printed QR
+  // label that lets someone with no account see a plant's last care and mark
+  // its due task done (ADR 0016). The body names the plan, because tags are a
+  // Garden feature (`plantTags` in backend/src/models/plans.ts) and this band
+  // must not promise the free plan something it refuses.
+  { id: 'tags', icon: QrCodeIcon },
   { id: 'weather', icon: CloudIcon },
   { id: 'leaf', icon: CameraIcon },
   { id: 'cutting', icon: PruneIcon },
