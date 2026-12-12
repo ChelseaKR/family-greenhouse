@@ -320,6 +320,14 @@ home address with referrer `/sit/:token`, a new-tab open sends the referrer's
 origin only, and the token appears in no hit or `Referer` header. A deliberate
 raw-address hit was caught by the same check.
 
+**The plant tag page and the caretaker page** carry the same kind of link since
+2026-12-11: `/?utm_source=plant_tag&utm_medium=referral` and
+`/?utm_source=caretaker_seat&utm_medium=referral`, fixed text with no token. Read
+them the same way, by `pagePathPlusQueryString`. They have not been measured
+against the real gtag.js the way the sitter link was; the address scrubbing they
+rely on is the same function, which already maps `/tag/:token` and
+`/caretaker/:token` (`googleAnalytics.test.ts`).
+
 **Measured against the real gtag.js (2026-09-17),** with every request to
 Google recorded and aborted in a headless browser, so nothing reached the
 property:
