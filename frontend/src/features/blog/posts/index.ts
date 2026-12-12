@@ -76,7 +76,7 @@ export const POSTS: BlogPost[] = [
     metaDescription:
       'Why sticky notes and calendar reminders fail to keep plants watered, and what a real plant-care app does differently, ranked worst to best.',
     date: '2026-05-05',
-    updated: '2026-10-24',
+    updated: '2026-12-11',
     readingMinutes: 5,
     Component: RememberingToWater,
   },
@@ -86,7 +86,7 @@ export const POSTS: BlogPost[] = [
     description:
       "Almost every couple I've talked to has the same plant-care argument. Here's the structural fix that doesn't require either of you to remember more.",
     date: '2026-05-13',
-    updated: '2026-10-24',
+    updated: '2026-12-11',
     readingMinutes: 6,
     Component: SharingPlantCare,
   },
