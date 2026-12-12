@@ -3342,6 +3342,10 @@
       "eyebrow": "Más allá de lo básico",
       "title": "Más que una app de recordatorios",
       "description": "Todo empieza con el calendario compartido. Esto es lo que vas aprovechando con el tiempo.",
+      "tags": {
+        "label": "Una etiqueta en la maceta",
+        "body": "Imprime una etiqueta con código QR y ponla en la maceta. Quien esté ahí la escanea, ve cuándo se cuidó la planta por última vez y marca como hecha la tarea de hoy. No necesita cuenta ni app. Las etiquetas para plantas vienen con Garden."
+      },
       "weather": {
         "label": "Avisos según el clima",
         "body": "Agrega tu ubicación y la app te ofrece saltarte un riego cuando se acerca lluvia o una ola de frío."
