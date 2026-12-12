@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { provisionAccount, uiLogin, type ProvisionedAccount } from './helpers';
+import { fireNativeEvent, provisionAccount, uiLogin, type ProvisionedAccount } from './helpers';
 
 /**
  * The Plants list on a phone ("Today first"): the website under 640px and
@@ -242,18 +242,7 @@ test.describe('iOS app with bar tools (native frame stub)', () => {
     expect(tools.search.placeholder).toBe('Search plants');
 
     // A pick on the native menu and a search typed in the bar reach the page.
-    const fire = (name: string, data: unknown) =>
-      page.evaluate(
-        ([n, d]) => {
-          const f = (
-            window as unknown as {
-              __frame: { listeners: Record<string, Array<(x: unknown) => void>> };
-            }
-          ).__frame;
-          for (const l of f.listeners[n] ?? []) l(d);
-        },
-        [name, data] as const
-      );
+    const fire = (name: string, data: unknown) => fireNativeEvent(page, name, data);
     await fire('barMenuSelect', { path: '/plants', id: 'space:outside' });
     await expect(page.getByText('No plants found')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Remove filter: Outside' })).toBeVisible();
