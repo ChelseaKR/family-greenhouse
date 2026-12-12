@@ -1,4 +1,11 @@
-import { test, expect, request as playwrightRequest, Page, Locator } from '@playwright/test';
+import {
+  test,
+  expect,
+  request as playwrightRequest,
+  BrowserContext,
+  Page,
+  Locator,
+} from '@playwright/test';
 import { provisionAccount, uiLogin, navigateTo, ProvisionedAccount } from './helpers';
 
 /**
@@ -56,6 +63,29 @@ function taskRow(page: Page, care: RegExp): Locator {
     .filter({ hasText: care });
 }
 
+/**
+ * Take the connection away, but only once the Tasks page has finished
+ * arriving.
+ *
+ * `navigateTo` returns when the URL is /tasks, which is before the page's code
+ * has downloaded: the route is a lazy chunk, and it pulls in more chunks as it
+ * renders. Going offline in that gap fails those downloads, the route's error
+ * boundary replaces the page with "We couldn't load this page", and the row
+ * this test is about to click is gone for good ("element was detached from
+ * the DOM", then a 30-second timeout). That is how this spec went red on
+ * changes that never touched it: it depended on whether the chunks won a race
+ * with `setOffline`.
+ *
+ * The feature under test is completing a task on a page that is already
+ * open, so the page is given time to be open: its row is on screen and the
+ * network has gone quiet.
+ */
+async function goOfflineOnceLoaded(page: Page, context: BrowserContext, care: RegExp) {
+  await expect(taskRow(page, care)).toBeVisible({ timeout: 15000 });
+  await page.waitForLoadState('networkidle');
+  await context.setOffline(true);
+}
+
 async function markDoneOffline(page: Page, care: RegExp) {
   const row = taskRow(page, care);
   await expect(row).toBeVisible();
@@ -86,10 +116,9 @@ test.describe('Offline task completions', () => {
     const { account, fertilizeTaskId } = await provisionWithTwoTasks('offline-queue');
     await uiLogin(page, account.email, account.password);
     await navigateTo(page, /^tasks$/i, /\/tasks$/);
-    await expect(taskRow(page, /water/i)).toBeVisible();
-    await expect(taskRow(page, /fertilize/i)).toBeVisible();
+    await expect(taskRow(page, /fertilize/i)).toBeVisible({ timeout: 15000 });
 
-    await context.setOffline(true);
+    await goOfflineOnceLoaded(page, context, /water/i);
     await markDoneOffline(page, /water/i);
     await markDoneOffline(page, /fertilize/i);
 
@@ -141,7 +170,7 @@ test.describe('Offline task completions', () => {
     await uiLogin(page, account.email, account.password);
     await navigateTo(page, /^tasks$/i, /\/tasks$/);
 
-    await context.setOffline(true);
+    await goOfflineOnceLoaded(page, context, /water/i);
     await markDoneOffline(page, /water/i);
     const item = page.getByTestId('offline-queue-item');
     await expect(item).toContainText('Waiting to sync', { timeout: 15000 });
