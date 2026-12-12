@@ -172,6 +172,19 @@ Far enough out that quarter-level commitments are imaginary. The themes:
 
 ---
 
+## Considered and declined (2026-12-11)
+
+Two ideas were looked at and not built. They are recorded so the reasoning does not have to be redone.
+
+How the looking was done matters for how much weight this carries: one pass of web search results, store listings and product sites on 2026-12-11. No competitor app was installed, no reviews were read in bulk, and nobody was interviewed.
+
+- **A tier for interior plant-care companies** (client sites, visit checklists, photo proof of service, client reports). Declined. Purpose-built field-service software for that trade already exists ([One Big Green](https://www.onebiggreen.com/)), and a second product ([FolioGreen](https://foliogreen.com/)) describes itself as in preparation. [ADR 0020](adr/0020-token-scoped-caretaker-seats.md) had already found that household plant sitting is a favour, not a paid category, and built caretaker seats at the smallest size for that reason. A route business with technicians and client contracts is a different customer from a household, with different software needs, and nothing here serves it today.
+- **Workspaces for offices, classrooms and community gardens** (org billing by invoice, roles beyond admin and member). Parked, not declined. Most of the pieces exist: the wall display, plant tags, caretaker seats, the audit log, and Greenhouse's many homes. What is missing is evidence that an organisation would pay. One app, [Potally](https://play.google.com/store/apps/details?id=com.potally.app), already lists offices, community gardens and teachers among who it is for. Revisit when an organisation asks, which is the same test the nursery idea in Year 3 carries.
+
+One finding from the same pass changes a claim made elsewhere in these docs. [`strategy-review.md`](strategy-review.md) says every plant care app on the market is built for one user. On the listings read that day, that is no longer so: several apps advertise household sharing, some at no charge. [ADR 0050](adr/0050-seedling-has-no-member-cap.md) acts on that for the free plan's member cap. What those listings did not advertise was a printed tag that works with no account, proof-of-visit seats, a wall display, or a public API.
+
+---
+
 ## Roadmap principles
 
 - **Default no.** Most ideas get rejected. Each "yes" closes a future "yes."
