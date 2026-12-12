@@ -8034,12 +8034,25 @@ app.post(
     // `planId` alone was the inconsistent half: an unpaid household could
     // issue a key its own next request would then be refused with.
     // And the FLAG, not the id (#592), mirroring the production handler.
-    if (!featureOf(entitledPlan(user.householdId), 'apiKeys')) {
+    // Read-only keys from Garden, write-scoped keys from Greenhouse (ADR 0052).
+    const { label, scopes: rawScopes } = (req as any).validatedBody;
+    const keyPlan = entitledPlan(user.householdId);
+    if (!featureOf(keyPlan, 'apiKeysRead')) {
       return res.status(402).json({
-        message: 'API access is included with the Greenhouse plan. Upgrade to issue API keys.',
+        message:
+          'API access is included with the Garden and Greenhouse plans. Upgrade to issue API keys.',
       });
     }
-    const { label, scopes: rawScopes } = (req as any).validatedBody;
+    if (
+      Array.isArray(rawScopes) &&
+      rawScopes.some((scope: string) => scope.startsWith('write:')) &&
+      !featureOf(keyPlan, 'apiKeys')
+    ) {
+      return res.status(402).json({
+        message:
+          'API keys that can change tasks are included with the Greenhouse plan. Issue a read-only key, or upgrade.',
+      });
+    }
     // Omitted/empty → full READ access (matches backend default; write is
     // never implicit).
     const scopes =
@@ -8119,6 +8132,16 @@ function requireApiScope(scope: string) {
       return res
         .status(403)
         .json({ message: `This API key is missing the required scope: ${scope}` });
+    }
+    // Write-scoped use needs the Greenhouse flag (ADR 0052), as in production.
+    if (
+      scope.startsWith('write:') &&
+      !featureOf(entitledPlan((req as any).user.householdId), 'apiKeys')
+    ) {
+      return res.status(403).json({
+        message:
+          'Changing tasks through the API requires the Greenhouse plan. This key can still read.',
+      });
     }
     next();
   };

@@ -144,9 +144,8 @@ describe('LockedFeature', () => {
     expect(
       await screen.findByRole('button', { name: 'Ask Maria and Tom to upgrade' })
     ).toBeInTheDocument();
-    expect(await screen.findByTestId('locked-included')).toHaveTextContent(
-      /Included with Greenhouse/
-    );
+    // Read-only API keys start at Garden (ADR 0052), so that is the tier named.
+    expect(await screen.findByTestId('locked-included')).toHaveTextContent(/Included with Garden/);
   });
 
   it('sends the ask for THIS feature and reports who was told', async () => {

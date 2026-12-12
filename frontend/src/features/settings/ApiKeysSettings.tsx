@@ -23,8 +23,8 @@ import { billingService, effectivePlanId } from '@/services/billingService';
 import { LockedFeature } from '@/components/LockedFeature';
 
 /**
- * Manage household API keys. Existing Greenhouse-entitled households retain
- * this capability; plan changes remain unavailable during the commercial hold.
+ * Manage household API keys. Read-only keys come with Garden and up; a key
+ * that can change tasks comes with Greenhouse (ADR 0052).
  *
  * The plaintext key is shown ONCE in a flash banner after creation. We never
  * store it in component state beyond the current render, and once the user
@@ -69,18 +69,22 @@ export function ApiKeysSettings() {
   // publishable when it was actually read. See ADR 0010.
   const keysUnavailable = !keysQuery.isLoading && keysQuery.data === undefined;
 
-  // Issuing keys is Greenhouse-only (the API answers 402 below it). When the
-  // tier is KNOWN to be lower, the create form gives way to a locked card
-  // that says so and lets a member ask the admins (brief §7d). An unknown
-  // tier (read failed / still loading) keeps the form: the server enforces.
+  // Issuing a read-only key needs Garden or above, and a key with a write
+  // scope needs Greenhouse (ADR 0052; the API answers 402 otherwise). When
+  // the tier is KNOWN to be the free one, the create form gives way to a
+  // locked card that says so and lets a member ask the admins (brief §7d).
+  // When it is known to be below Greenhouse, the write scope is shown but
+  // cannot be ticked. An unknown tier (read failed / still loading) keeps the
+  // whole form: the server enforces.
   const subQuery = useQuery({
     queryKey: ['subscription', householdId],
     queryFn: billingService.getCurrentSubscription,
     enabled: !!householdId,
     staleTime: 60_000,
   });
-  const issuingLocked =
-    subQuery.data !== undefined && effectivePlanId(subQuery.data) !== 'greenhouse';
+  const knownPlanId = subQuery.data !== undefined ? effectivePlanId(subQuery.data) : undefined;
+  const issuingLocked = knownPlanId === 'seedling';
+  const writeLocked = knownPlanId !== undefined && knownPlanId !== 'greenhouse';
 
   const createMutation = useMutation({
     mutationFn: (vars: { label: string; scopes: ApiScope[] }) =>
@@ -209,12 +213,18 @@ export function ApiKeysSettings() {
                       type="checkbox"
                       className="rounded-sm border-gray-300 accent-primary-700 text-primary-600 focus:ring-primary-500"
                       checked={scopes.includes(scope)}
+                      disabled={writeLocked && WRITE_API_SCOPES.includes(scope)}
                       onChange={() => toggleScope(scope)}
                     />
                     {t(SCOPE_LABEL_KEYS[scope])}
                   </label>
                 ))}
               </div>
+              {writeLocked && (
+                <p className="mt-2 text-xs text-gray-600" data-testid="write-scope-locked">
+                  {t('settings.apiKeys.writeNeedsGreenhouse')}
+                </p>
+              )}
               {scopes.some((s) => WRITE_API_SCOPES.includes(s)) && (
                 <Alert variant="warning" className="mt-3">
                   {t('settings.apiKeys.writeScopeWarning')}

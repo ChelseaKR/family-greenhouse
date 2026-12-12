@@ -33,7 +33,10 @@ export interface PlanFeatures {
   caretakerSeats: boolean;
   moveDay: boolean;
   chat: boolean;
+  /** Write-scoped API keys (Greenhouse). */
   apiKeys: boolean;
+  /** Read-only API keys (Garden and up, ADR 0052). Absent from an older API. */
+  apiKeysRead?: boolean;
 }
 
 export interface Plan {

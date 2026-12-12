@@ -174,7 +174,7 @@ describe('PaidPlanGrid', () => {
     expect(card('Garden').queryByText(/import|export/i)).not.toBeInTheDocument();
     expect(card('Greenhouse').queryByText(/import|export/i)).not.toBeInTheDocument();
     // The one paid-only bullet that is actually enforced stays.
-    expect(card('Greenhouse').getByText('API access for automation')).toBeInTheDocument();
+    expect(card('Greenhouse').getByText('API keys that can complete tasks')).toBeInTheDocument();
   });
 
   it('lists no identification bullet on any tier: Garden includes none (ADR 0042)', () => {
@@ -294,8 +294,27 @@ describe('feature bullets follow the catalog flags, and only where the tier gain
     render(<PaidPlanGrid plans={[seedling, garden, greenhouse]} />);
     expect(card('Garden').getByText('AI care assistant')).toBeInTheDocument();
     expect(card('Greenhouse').queryByText('AI care assistant')).not.toBeInTheDocument();
-    expect(card('Greenhouse').getByText('API access for automation')).toBeInTheDocument();
+    expect(card('Greenhouse').getByText('API keys that can complete tasks')).toBeInTheDocument();
     expect(card('Seedling').queryByText(/assistant|API access/i)).not.toBeInTheDocument();
+  });
+
+  it('puts read-only API keys on Garden and write keys on Greenhouse (ADR 0052)', () => {
+    const readLabel = 'Read-only API keys for dashboards and Home Assistant';
+    render(
+      <PaidPlanGrid
+        plans={[
+          seedling,
+          { ...garden, features: { ...garden.features!, apiKeysRead: true } },
+          { ...greenhouse, features: { ...greenhouse.features!, apiKeysRead: true } },
+        ]}
+      />
+    );
+    expect(card('Garden').getByText(readLabel)).toBeInTheDocument();
+    // Cumulative lists: Greenhouse names only what it adds.
+    expect(card('Greenhouse').queryByText(readLabel)).not.toBeInTheDocument();
+    expect(card('Greenhouse').getByText('API keys that can complete tasks')).toBeInTheDocument();
+    expect(card('Garden').queryByText('API keys that can complete tasks')).not.toBeInTheDocument();
+    expect(card('Seedling').queryByText(/API keys/)).not.toBeInTheDocument();
   });
 
   it('claims nothing from the flags when the backend sends no features map', () => {
@@ -308,7 +327,9 @@ describe('feature bullets follow the catalog flags, and only where the tier gain
       monthlyPrice: 9.99,
     };
     render(<PaidPlanGrid plans={[legacy]} />);
-    expect(card('Greenhouse').queryByText('API access for automation')).not.toBeInTheDocument();
+    expect(
+      card('Greenhouse').queryByText('API keys that can complete tasks')
+    ).not.toBeInTheDocument();
   });
 
   it('hangs a bullet on the tier that first gains it, whatever order the catalog arrives in', () => {
@@ -319,7 +340,7 @@ describe('feature bullets follow the catalog flags, and only where the tier gain
     const card = (name: string) => within(screen.getByRole('heading', { name }).closest('li')!);
     expect(card('Garden').getByText('AI care assistant')).toBeInTheDocument();
     expect(card('Greenhouse').queryByText('AI care assistant')).not.toBeInTheDocument();
-    expect(card('Greenhouse').getByText('API access for automation')).toBeInTheDocument();
+    expect(card('Greenhouse').getByText('API keys that can complete tasks')).toBeInTheDocument();
   });
 });
 

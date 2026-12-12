@@ -89,7 +89,9 @@ export const FEATURE_CATALOG: Record<UpgradeFeature, FeatureSpec> = {
   leaf_health: { label: 'More leaf-health checks each month', minimumPlan: 'garden' },
   plant_cap: { label: 'Room for more plants', minimumPlan: 'next_plant_cap' },
   member_cap: { label: 'Room for more household members', minimumPlan: 'next_member_cap' },
-  api_keys: { label: 'API keys', minimumPlan: 'greenhouse' },
+  // Read-only keys start at Garden (ADR 0052). A key that can change tasks
+  // is Greenhouse, and the settings page says so beside the write scope.
+  api_keys: { label: 'API keys', minimumPlan: 'garden' },
   // The Away Kit is the one boundary `planIncludesAwayKit` draws, so the ask
   // names the bundle rather than any single piece of it. Asked from the
   // vacation form, which is where a trip is declared (#480).

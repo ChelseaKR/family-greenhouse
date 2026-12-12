@@ -143,20 +143,30 @@ describe('apiKeyMiddleware', () => {
     expect((event as Partial<AuthenticatedEvent>).user).toBeUndefined();
   });
 
-  it.each(['garden', 'seedling'] as const)(
-    "throws 403 when the key's household has downgraded to %s",
-    async (planId) => {
-      vi.mocked(billing.getHouseholdSubscription).mockResolvedValue({ planId });
-      const event = buildEvent({ authorization: 'Bearer fg_secret123' });
-      await expect(runBefore(event)).rejects.toMatchObject({
-        statusCode: 403,
-        message:
-          'API access requires the Greenhouse plan. This household has downgraded — upgrade to keep using this key.',
-      });
-      expect(billing.getHouseholdSubscription).toHaveBeenCalledWith('hh-1');
-      expect((event as Partial<AuthenticatedEvent>).user).toBeUndefined();
-    }
-  );
+  it("throws 403 when the key's household has dropped to the free plan", async () => {
+    vi.mocked(billing.getHouseholdSubscription).mockResolvedValue({ planId: 'seedling' });
+    const event = buildEvent({ authorization: 'Bearer fg_secret123' });
+    await expect(runBefore(event)).rejects.toMatchObject({
+      statusCode: 403,
+      message:
+        'API access requires the Garden or Greenhouse plan. This household has downgraded — upgrade to keep using this key.',
+    });
+    expect(billing.getHouseholdSubscription).toHaveBeenCalledWith('hh-1');
+    expect((event as Partial<AuthenticatedEvent>).user).toBeUndefined();
+  });
+
+  // ADR 0052: the key authenticates on Garden, and carries whether the plan
+  // allows its write scopes for `requireApiScope` to read.
+  it.each([
+    ['garden', false],
+    ['greenhouse', true],
+  ] as const)('lets a %s household in, with write entitlement %s', async (planId, write) => {
+    vi.mocked(billing.getHouseholdSubscription).mockResolvedValue({ planId });
+    const event = buildEvent({ authorization: 'Bearer fg_secret123' });
+    await runBefore(event);
+    expect((event as ApiKeyEvent).user.householdId).toBe('hh-1');
+    expect((event as ApiKeyEvent).apiWriteEntitled).toBe(write);
+  });
 
   // #449: the plan is re-checked on every use; the CREATOR'S MEMBERSHIP was
   // not. An admin who minted a key, moved out, and was removed kept full
@@ -252,6 +262,45 @@ describe('requireApiScope', () => {
 
   it('passes when the key carries the required scope', async () => {
     await expect(runScope('read:plants', ['read:plants'])).resolves.toBeUndefined();
+  });
+
+  // ADR 0052: holding the scope is not enough for a write route. The plan
+  // must include write access too, and anything but an explicit `true` refuses.
+  it.each([
+    ['Garden (false)', false],
+    ['never populated', undefined],
+  ] as const)('refuses a write route when write entitlement is %s', async (_label, entitled) => {
+    const event = buildEvent() as ApiKeyEvent;
+    event.apiScopes = ['write:tasks'];
+    if (entitled !== undefined) event.apiWriteEntitled = entitled;
+    const mw = requireApiScope('write:tasks');
+    await expect(
+      (async () => mw.before!({ event } as middy.Request<APIGatewayProxyEvent>))()
+    ).rejects.toMatchObject({
+      statusCode: 403,
+      message:
+        'Changing tasks through the API requires the Greenhouse plan. This key can still read.',
+    });
+  });
+
+  it('passes a write route for a Greenhouse household holding the scope', async () => {
+    const event = buildEvent() as ApiKeyEvent;
+    event.apiScopes = ['write:tasks'];
+    event.apiWriteEntitled = true;
+    const mw = requireApiScope('write:tasks');
+    await expect(
+      (async () => mw.before!({ event } as middy.Request<APIGatewayProxyEvent>))()
+    ).resolves.toBeUndefined();
+  });
+
+  it('a read route does not ask about write entitlement', async () => {
+    const event = buildEvent() as ApiKeyEvent;
+    event.apiScopes = ['read:plants'];
+    event.apiWriteEntitled = false;
+    const mw = requireApiScope('read:plants');
+    await expect(
+      (async () => mw.before!({ event } as middy.Request<APIGatewayProxyEvent>))()
+    ).resolves.toBeUndefined();
   });
 
   it('throws a 403 naming the missing scope', async () => {
