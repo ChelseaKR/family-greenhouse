@@ -90,6 +90,22 @@ describe('ScanTagPage', () => {
     expect(getView).toHaveBeenCalledWith(TOKEN, undefined, expect.anything());
   });
 
+  it('says what the product is and links to it with a fixed, token-free tag', async () => {
+    getView.mockResolvedValue(view());
+    renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Monstera' });
+    const link = screen.getByRole('link', { name: 'Family Greenhouse' });
+    // The scanner has no account: this sentence is all they are told.
+    expect(link.closest('p')).toHaveTextContent(
+      'This plant is looked after with Family Greenhouse, a shared plant-care list for everyone in a home.'
+    );
+    // Tagged so analytics can tell a tag-driven visit apart, and never built
+    // from the label's token.
+    expect(link).toHaveAttribute('href', '/?utm_source=plant_tag&utm_medium=referral');
+    expect(link.getAttribute('href')).not.toContain(TOKEN);
+  });
+
   it('shows no house-rule section when the household wrote no rule', async () => {
     getView.mockResolvedValue(view({ careNote: null, careNoteSource: null }));
     renderPage();

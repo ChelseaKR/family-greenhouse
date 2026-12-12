@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { provisionAccount, uiLogin, type ProvisionedAccount } from './helpers';
+import { fireNativeEvent, provisionAccount, uiLogin, type ProvisionedAccount } from './helpers';
 
 /**
  * Settings in the iOS app's native frame, from the web's side, on a real
@@ -79,12 +79,7 @@ async function lastConfigure(page: Page) {
 }
 
 async function moreSelect(page: Page, data: { id: string; path?: string }) {
-  await page.evaluate((payload) => {
-    const frame = (
-      window as unknown as { __frame: { listeners: Record<string, Array<(d: unknown) => void>> } }
-    ).__frame;
-    for (const listener of frame.listeners.moreSelect ?? []) listener(payload);
-  }, data);
+  await fireNativeEvent(page, 'moreSelect', data);
 }
 
 let account: ProvisionedAccount;

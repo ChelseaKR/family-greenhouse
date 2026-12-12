@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { provisionAccount, uiLogin, type ProvisionedAccount } from './helpers';
+import { fireNativeEvent, provisionAccount, uiLogin, type ProvisionedAccount } from './helpers';
 
 /**
  * The iOS app's native frame (Apple's tab bar and navigation bar, drawn by
@@ -87,17 +87,7 @@ async function lastUpdate(page: Page): Promise<Record<string, unknown> | undefin
 
 /** What a tap on the native bars does: fire the plugin event. */
 async function nativeEvent(page: Page, eventName: string, data: Record<string, unknown>) {
-  await page.evaluate(
-    ([name, payload]) => {
-      const frame = (
-        window as unknown as {
-          __frame: { listeners: Record<string, Array<(d: unknown) => void>> };
-        }
-      ).__frame;
-      for (const listener of frame.listeners[name] ?? []) listener(payload);
-    },
-    [eventName, data] as const
-  );
+  await fireNativeEvent(page, eventName, data);
 }
 
 async function expectUpdate(page: Page, expected: Record<string, unknown>) {
