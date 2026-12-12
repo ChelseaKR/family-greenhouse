@@ -1230,10 +1230,9 @@ describe('invite + join flow', () => {
     expect(expired.body.message).toBe('Invalid or expired invite');
   });
 
-  it('402s a join that would exceed the plan member cap', async () => {
-    // Seed household stays on seedling (2 members since the ADR 0040 cut; it
-    // is created now, so it is not grandfathered). It starts with the seed
-    // admin; fill it to the cap so the next join trips the limit.
+  it('takes a third person into a free household: Seedling has no member cap (ADR 0050)', async () => {
+    // Seed household stays on seedling. Until ADR 0050 it held two people and
+    // this join was a 402; it now holds any number.
     const adminToken = await loginAsSeed();
     const invite = await request(app)
       .post(`/households/${seedHouseholdId}/invites`)
@@ -1246,8 +1245,7 @@ describe('invite + join flow', () => {
     const join = await request(app)
       .post(`/households/join/${invite.body.code}`)
       .set('Authorization', `Bearer ${joinerToken}`);
-    expect(join.status).toBe(402);
-    expect(join.body.message).toMatch(/limited to 2 members/);
+    expect(join.status).toBe(200);
   });
 
   it('400s a double-join into the same household', async () => {
@@ -2231,7 +2229,8 @@ describe('billing', () => {
       plantCount: expect.any(Number),
       memberCount: expect.any(Number),
       maxPlants: expect.any(Number),
-      maxMembers: expect.any(Number),
+      // `null` is "no cap": Seedling does not limit members (ADR 0050).
+      maxMembers: null,
     });
   });
 

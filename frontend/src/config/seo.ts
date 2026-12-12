@@ -96,7 +96,7 @@ export const TWITTER_IMAGE_ALT = 'Family Greenhouse — every plant, every perso
 export const DEFAULT_META = {
   title: 'Family Greenhouse — Grow together',
   description:
-    'A collaborative plant care app for households. Free accounts include one home, up to 2 people and 8 plants, with shared tasks, reminders, and care history.',
+    'A collaborative plant care app for households. Free accounts include one home, everyone in it and up to 8 plants, with shared tasks, reminders, and care history.',
   ogTitle: 'Family Greenhouse — collaborative plant care for households',
   ogDescription:
     'Collaborative plant care for households — share tasks, get reminders, and keep a care log everyone can see. Free for up to 8 plants.',

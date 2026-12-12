@@ -613,9 +613,16 @@ export const joinHousehold = createHandler(
       }
       // The memberCount increment lost against the plan cap.
       if (err instanceof Error && err.name === 'PlanLimitError') {
+        // No tier caps members today (ADR 0050), so `addMember` is handed
+        // `null` and cannot raise this. The branch stays for the day a cap
+        // returns, and it must not print "limited to null members" if it is
+        // ever reached without one.
+        const memberCap = limitOf(plan, 'members');
         throw createHttpError(
           402,
-          `This household is on the ${plan.name} plan, limited to ${limitOf(plan, 'members')} members. Ask the person who invited you to make room for you.`
+          memberCap === null
+            ? 'This household cannot take another member right now. Ask the person who invited you to try again.'
+            : `This household is on the ${plan.name} plan, limited to ${memberCap} members. Ask the person who invited you to make room for you.`
         );
       }
       throw err;

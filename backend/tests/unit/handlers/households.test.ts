@@ -1608,7 +1608,10 @@ describe('households handler', () => {
     const res = (await joinHousehold(event, fakeContext, () => {})) as APIGatewayProxyResult;
     vi.mocked(billing.getHouseholdSubscription).mockResolvedValue({ planId: 'garden' });
     expect(res.statusCode).toBe(402);
-    expect(res.body).toMatch(/Seedling plan, limited to 2 members/);
+    // Seedling has no member cap since ADR 0050, so there is no number to
+    // name; the refusal must still be a 402 and must never print "null".
+    expect(res.body).toMatch(/cannot take another member right now/);
+    expect(res.body).not.toMatch(/null/);
     expect(cognitoUsers.setHouseholdClaims).not.toHaveBeenCalled();
   });
 
@@ -1751,7 +1754,9 @@ describe('households handler', () => {
         'user-2',
         'Bob',
         'b@b.com',
-        2,
+        // Seedling's member cap: none (ADR 0050). What matters is that it
+        // is the ENTITLED plan's value that is handed down.
+        null,
         'member',
         // The join takes one of this invite's uses in the same transaction.
         expect.objectContaining({ code: 'CODE', maxUses: 5 })

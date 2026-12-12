@@ -73,7 +73,7 @@ describe('no-card trial: runs for 14 days, then falls back on its own', () => {
     expect(plan.id).toBe('seedling');
     // The fixture row carries no createdAt, so the current caps apply (ADR 0040).
     expect(limitOf(plan, 'plants')).toBe(8);
-    expect(limitOf(plan, 'members')).toBe(2);
+    expect(limitOf(plan, 'members')).toBeNull(); // ADR 0050
     expect(featureOf(plan, 'chat')).toBe(false);
     expect(featureOf(plan, 'plantTags')).toBe(false);
   });

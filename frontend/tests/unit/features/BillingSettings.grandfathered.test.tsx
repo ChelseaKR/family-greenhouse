@@ -71,13 +71,14 @@ describe('BillingSettings: grandfathered free caps (ADR 0040)', () => {
     });
   });
 
-  it('says why a September household is held to 20 plants and 3 people', async () => {
+  it('says why a September household is held to 20 plants', async () => {
     await renderBilling({
       planId: 'seedling',
-      usageDetail: { plantCount: 9, maxPlants: 20, memberCount: 2, maxMembers: 3 },
+      // No member cap on Seedling since ADR 0050, grandfathered or not.
+      usageDetail: { plantCount: 9, maxPlants: 20, memberCount: 2, maxMembers: null },
     });
     expect(await screen.findByTestId('free-caps-grandfathered')).toHaveTextContent(
-      'This household was created before the free plan changed, so it keeps the free limits it signed up with: 20 plants and 3 people. Households created since then get 8 plants and 2 people.'
+      'This household was created before the free plan changed, so it keeps the free plant limit it signed up with: 20 plants. Households created since then get 8.'
     );
     // Its meter shows its own cap, and it is not "over" anything.
     expect(await screen.findByText('9 of 20 plants')).toBeInTheDocument();
@@ -86,7 +87,7 @@ describe('BillingSettings: grandfathered free caps (ADR 0040)', () => {
   it('negative control: says nothing for a household on the current caps', async () => {
     await renderBilling({
       planId: 'seedling',
-      usageDetail: { plantCount: 5, maxPlants: 8, memberCount: 1, maxMembers: 2 },
+      usageDetail: { plantCount: 5, maxPlants: 8, memberCount: 1, maxMembers: null },
     });
     expect(await screen.findByText('5 of 8 plants')).toBeInTheDocument();
     expect(screen.queryByTestId('free-caps-grandfathered')).not.toBeInTheDocument();

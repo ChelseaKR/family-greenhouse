@@ -43,6 +43,18 @@ const CATEGORY_STYLES: Record<Category, string> = {
 
 const ENTRIES: Entry[] = [
   {
+    date: '2026-12-11',
+    category: 'Improvement',
+    title: 'The free plan has no limit on people',
+    body: (
+      <>
+        Every household can now have any number of members on the free Seedling plan. It used to
+        stop at 2 people. The free plan is still one home and up to 8 plants, and a household
+        created before October 24, 2026 still keeps 20 plants for as long as it stays on Seedling.
+      </>
+    ),
+  },
+  {
     date: '2026-11-08',
     category: 'Improvement',
     title: 'Garden is $2.99 a month, or $24.99 a year',

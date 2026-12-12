@@ -59,8 +59,9 @@ export interface TrialEmailContext {
   unsubscribeUrl: string | null;
   /**
    * The household row's `createdAt`. A household created before the
-   * 2026-10-23 Seedling cut falls back to 20 plants and 3 members, not 8 and
-   * 2 (ADR 0040), and the email must name the caps it will actually have.
+   * 2026-10-23 Seedling cut falls back to 20 plants, not 8 (ADR 0040), and
+   * the email must name the cap it will actually have. No tier caps members
+   * (ADR 0050), so the email states no member figure.
    */
   householdCreatedAt?: string | null;
 }
