@@ -1,0 +1,12 @@
+{
+  "domain": "family_greenhouse",
+  "name": "Family Greenhouse",
+  "codeowners": ["@ChelseaKR"],
+  "config_flow": true,
+  "documentation": "https://github.com/ChelseaKR/family-greenhouse/blob/main/integrations/home-assistant/README.md",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/ChelseaKR/family-greenhouse/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

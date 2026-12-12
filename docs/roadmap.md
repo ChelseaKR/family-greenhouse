@@ -85,7 +85,8 @@ The quality of advice the app gives goes from "you told us 7 days" to "based on 
 ### Y2Q4 — Open APIs + integrations _(deferred — design + infra)_
 
 - ✅ **Public API** — shipped read-only first: key auth (`fg_` keys, Greenhouse-gated), two-layer rate limiting, and per-key least-privilege **scopes** (`read:plants`/`read:tasks`/`read:activity`), documented in `docs/public-api.md`. **Write scopes shipped 2026-06-11** (complete/snooze tasks under `write:*`, with the consent warning in settings). The OAuth design (authorization-code + PKCE, consent surface) is settled in [`docs/oauth-design.md`](oauth-design.md) — implementation waits for a real third-party integrator, by design.
-- ⏸ **Home Assistant + HealthKit** — integration platforms; out of scope for this repo until there's customer demand. (Unblocked on our side by the read API above — a Home Assistant REST sensor can already poll `/api/v1/*` with a `read:plants`-scoped key.)
+- ✅ **Home Assistant** — a custom integration ships in `integrations/home-assistant/` (2026-12-11): four sensors and a to-do list over `/api/v1/*`, completing tasks with a `write:tasks` key. It was built as a distribution bet, not because a customer asked, which is an exception to "default no" below and should be judged on whether anyone installs it. It needs a Greenhouse household (API keys are Greenhouse-only), cannot be added to HACS from inside this repo, and its Python tests are not in `npm run verify` or CI.
+- ⏸ **HealthKit** — out of scope for this repo until there's customer demand.
 
 ---
 
