@@ -59,6 +59,12 @@ function useInstruction() {
   };
 }
 
+/**
+ * The link off this page to the product, tagged like the sitter page's
+ * (docs/analytics.md). Fixed text, never built from the seat's token.
+ */
+const CARETAKER_FOOTER_HREF = '/?utm_source=caretaker_seat&utm_medium=referral';
+
 export function CaretakerPage() {
   const { token = '' } = useParams<{ token: string }>();
   const { t } = useTranslation();
@@ -456,7 +462,10 @@ export function CaretakerPage() {
           </section>
 
           <p className="mt-10 text-sm text-gray-600">
-            <Link to="/" className="text-primary-700 underline hover:text-primary-800">
+            <Link
+              to={CARETAKER_FOOTER_HREF}
+              className="text-primary-700 underline hover:text-primary-800"
+            >
               Family Greenhouse
             </Link>{' '}
             {t('caretaker.page.footer')}

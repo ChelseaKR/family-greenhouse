@@ -2982,7 +2982,7 @@
       "thanksBody": "El hogar ya puede ver que alguien la ha cuidado.",
       "completeFailedTitle": "No pudimos registrarlo",
       "completeFailedBody": "No se guardó nada. Toca otra vez en un momento.",
-      "footer": "Esta planta se cuida con"
+      "footer": "Esta planta se cuida con <appLink>Family Greenhouse</appLink>, una lista compartida del cuidado de las plantas para todas las personas de un hogar."
     }
   },
   "identifyTopUp": {

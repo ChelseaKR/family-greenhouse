@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { PublicShell } from '@/components/PublicShell';
 import { Alert } from '@/components/Alert';
 import { Button } from '@/components/Button';
@@ -55,6 +55,16 @@ function rememberName(name: string): void {
     // Nothing to do — remembering the name is a convenience, not the feature.
   }
 }
+
+/**
+ * The one way off this page to the product. The person scanning a tag has no
+ * account and is the household's best chance of a second household, so the
+ * link is tagged the way the sitter page's is (docs/analytics.md) to show
+ * whether anyone follows it. Fixed text: nothing here may be built from the
+ * token. `gaPageLocation` keeps `utm_*`, and scrubs the token from this
+ * page's own address and from the referrer the click reports.
+ */
+const TAG_FOOTER_HREF = '/?utm_source=plant_tag&utm_medium=referral';
 
 export function ScanTagPage() {
   const { token = '' } = useParams<{ token: string }>();
@@ -389,10 +399,17 @@ export function ScanTagPage() {
           </div>
 
           <p className="mt-10 text-sm text-gray-600">
-            {t('plantTags.scan.footer')}{' '}
-            <Link to="/" className="text-primary-700 underline hover:text-primary-800">
-              Family Greenhouse
-            </Link>
+            <Trans
+              i18nKey="plantTags.scan.footer"
+              components={{
+                appLink: (
+                  <Link
+                    to={TAG_FOOTER_HREF}
+                    className="text-primary-700 underline hover:text-primary-800"
+                  />
+                ),
+              }}
+            />
           </p>
         </>
       )}
