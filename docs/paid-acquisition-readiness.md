@@ -2,8 +2,6 @@
 
 **Status: planning + code-readiness only. No ad account exists, no money has been spent, nothing has been submitted to any ad platform.** This document is what needs to be true code- and content-side for Chelsea to go from "I created a Google Ads / Meta account" to "the campaign is live" with nothing left to build. Every claim below is checked against the actual code (file/line references given); nothing is invented.
 
-> **Stale since 2026-12-11.** The free plan no longer caps members ([ADR 0050](adr/0050-seedling-has-no-member-cap.md)): it is one home, everyone in it and up to 8 plants. Every draft line below that says "2 people" (the supporting line, D2, H2 and the second D2) has to be rewritten before it is used, and the character counts beside them recounted. Garden's price in these drafts predates ADR 0042 as well.
-
 Context: organic search sends Family Greenhouse almost no traffic (381 impressions over 3 months per Search Console). Paid registration is open and card payments are live (`commercial-status.json`, effective 2026-09-01), so paid acquisition is now a real lever. This is a consumer, visual, household product — a different shape than gtfs-scorecard's B2B lane — so it fits Meta (feed/story creative, family/home targeting) as well as Google Search (intent-driven, caring-adjacent terms).
 
 ---
@@ -85,7 +83,7 @@ Four concrete briefs. Each names the real screenshot to take, the hook, and the 
 
 - **What's shown:** The three-step "How It Works" sequence already on the landing page (add plants → invite household → split the work), or a simple screen-recording GIF of the Add Plant flow.
 - **Hook line:** _"Add a plant. Get a schedule. Never wonder again."_
-- **Supporting line:** "Free for one home, up to 2 people and 8 plants. About five minutes to set up."
+- **Supporting line:** "Free for one home, everyone in it and up to 8 plants. About five minutes to set up."
 - **CTA:** "Sign up free"
 - **Format:** Best as a short (6–10s) screen-capture video ad; static carousel as a fallback.
 
@@ -95,7 +93,7 @@ Four concrete briefs. Each names the real screenshot to take, the hook, and the 
 
 Four variants, one per keyword theme from §1. Character-counted against Google's limits (headlines ≤ 30 chars, descriptions ≤ 90 chars) — every string below was verified with a length check before being written here, not eyeballed.
 
-All prices are read from `backend/src/models/plans.ts` at the time of writing: Seedling is free (1 home / 2 members / 8 plants; households created before 2026-10-24 keep 3 / 20, ADR 0040), Garden is **$4.99/mo** (annual and lifetime cadences are currently withdrawn from sale per `withdrawnIntervals` — **do not advertise an annual or lifetime price**, only the monthly figure is actually being sold today).
+All prices are read from `backend/src/models/plans.ts` as of 2026-12-11: Seedling is free (1 home / no member cap / 8 plants; households created before 2026-10-24 keep 20 plants, ADR 0040 and ADR 0050), Garden is **$2.99/mo or $24.99/yr** (ADR 0042), Greenhouse is **$9.99/mo**. Garden's lifetime price and Greenhouse's annual price are withdrawn from sale per `withdrawnIntervals`, so **do not advertise either**. The drafts below name only Garden's monthly figure.
 
 ### Variant A — Household / shared reminders
 
@@ -103,7 +101,7 @@ All prices are read from `backend/src/models/plans.ts` at the time of writing: S
 - H2: `Free, No Card Needed` (20)
 - H3: `Reminders Everyone Sees` (23)
 - D1: `Reminders, tasks, and a shared log for your whole household. Free to start.` (75)
-- D2: `Up to 8 plants, 2 people, no card needed. Garden plan adds more for $4.99/mo.` (77)
+- D2: `Up to 8 plants, your whole home, no card needed. Garden adds more for $2.99/mo.` (79)
 
 ### Variant B — Vacation / sitter coordination
 
@@ -111,7 +109,7 @@ All prices are read from `backend/src/models/plans.ts` at the time of writing: S
 - H2: `Vacation Plant Care` (19)
 - H3: `No-App Sitter Links` (19)
 - D1: `Send a sitter a link, no app or account needed. They see tasks, you see it's done.` (82)
-- D2: `Plan windows up to 90 days on the Garden plan ($4.99/mo). Free plan covers a week.` (82)
+- D2: `Plan windows up to 90 days on the Garden plan ($2.99/mo). Free plan covers a week.` (82)
 
 ### Variant C — Pet safety checker
 
@@ -124,10 +122,10 @@ All prices are read from `backend/src/models/plans.ts` at the time of writing: S
 ### Variant D — Free tier / beginner onboarding
 
 - H1: `Plant Care, Made Easy` (21)
-- H2: `Free for 2 People` (17)
+- H2: `Free for Your Whole Home` (24)
 - H3: `Start in 5 Minutes` (18)
 - D1: `Add a plant, invite your household, done in about five minutes. Free to start.` (78)
-- D2: `Free for 1 home, 2 people, 8 plants. Garden plan unlocks more for $4.99/mo.` (75)
+- D2: `Free for 1 home, everyone in it, 8 plants. Garden unlocks more for $2.99/mo.` (76)
 
 **Ad-to-landing-page match** (Quality Score, and honesty): Variant C should route to `/pet-safe`, not the homepage — that page already exists, is free, no-signup, and answers the ad's promise in one screen. Variants A, B, D route to `/` (the homepage carries the signup CTA and full pricing). See §4.
 
@@ -142,7 +140,7 @@ Reviewed `frontend/src/features/landing/LandingPage.tsx` as a first-time visitor
 - Price and free-tier limits are accurate and match `plans.ts` exactly (checked the "product facts" band, the `SoftwareApplication` JSON-LD `offers`, and the meta description against the catalog — no drift).
 - No fabricated numbers — the file's own comment notes a prior "50,000+ Happy Plants" claim was removed as fabricated; nothing similar has crept back in.
 - Full pricing is visible on the same page (`#pricing` anchor renders `PricingGrid`, which fails closed to a status notice rather than ever showing a stale/wrong price) — a cold visitor doesn't have to hunt for cost.
-- Free vs. paid is represented honestly: the product facts band, the JSON-LD offer, and the plan grid all agree on "free for 1 home, 2 people, 8 plants," and nothing implies the paid tiers unlock something they don't.
+- Free vs. paid is represented honestly: the product facts band, the JSON-LD offer, and the plan grid all agree on "free for one home, everyone in it and up to 8 plants," and nothing implies the paid tiers unlock something they don't.
 
 ### Fixed in this pass
 
@@ -214,14 +212,17 @@ Long-tail Tier 1 terms (§1) should sit toward the cheaper end of typical plant/
 Two-step funnel, since almost every signup lands on the free Seedling tier first:
 
 1. **Click → free signup.** A clean, accurate landing page (§4) for a warm-intent long-tail click reasonably converts somewhere in a wide 2–8% range for a consumer freemium app; treat 3–5% as a planning midpoint until real data replaces it.
-2. **Free signup → Garden ($4.99/mo).** Freemium consumer apps commonly convert free→paid somewhere in a 2–5% range over the first couple of months, highly dependent on how compelling the paid features are (Away Kit, plant tags, chat) — again, no FG-specific number exists yet.
+2. **Free signup → Garden ($2.99/mo).** Freemium consumer apps commonly convert free→paid somewhere in a 2–5% range over the first couple of months, highly dependent on how compelling the paid features are (Away Kit, plant tags, chat) — again, no FG-specific number exists yet.
 
 Chained, a $0.75 average CPC with a 4% signup rate and a 3% paid rate implies a rough **CAC per paid subscriber around $0.75 ÷ 0.04 ÷ 0.03 ≈ $625** — which is not a typo, it's the arithmetic of small percentages compounding, and it is why the breakeven question has to be answered with a payback-period framing rather than a single-month-margin one:
 
-- Garden nets roughly **$4.54/mo** after Stripe's ~2.9% + $0.30 (≈$0.45 on a $4.99 charge).
-- A CAC of $625 would need over **11 years** of retention to pay back at $4.54/mo net — clearly not viable at these placeholder conversion rates.
-- For a CAC to pay back within a defensible **3–6 month** horizon (typical target for small consumer SaaS), CAC needs to land in the **~$14–$27** range.
-- Working backward: at a $0.75 CPC, that means click→signup×signup→paid needs to multiply out to roughly **2.8–5.4%** combined (e.g., 15% signup rate × ~25% eventual paid rate is one combination that clears it; so is 5% × 70%, which is unrealistic — the realistic lever is mostly the SIGNUP rate, since landing-page and offer quality move that number far more than ad copy alone).
+- Garden nets roughly **$2.60/mo** after Stripe's ~2.9% + $0.30 (≈$0.39 on a $2.99 charge). The fixed 30 cents is a tenth of the price, which is why the cut from $4.99 (ADR 0042) took the net from $4.54 to $2.60, a larger fall than the price's.
+- A CAC of $625 would need about **20 years** of retention to pay back at $2.60/mo net. It is not viable at these placeholder conversion rates.
+- For a CAC to pay back within a defensible **3–6 month** horizon (typical target for small consumer SaaS), CAC needs to land in the **~$8–$16** range.
+- Working backward: at a $0.75 CPC, that means click→signup×signup→paid needs to multiply out to roughly **4.8–9.6%** combined. A 20% signup rate with a 25% eventual paid rate is 5%, which clears only the low end. The realistic lever is still mostly the SIGNUP rate, since landing-page and offer quality move that number far more than ad copy alone.
+- Since ADR 0050 the free plan has no member cap, so one fewer thing pushes a free household to Garden. Nothing has measured what that does to the paid rate.
+
+_(Recomputed 2026-12-11 for the $2.99 price. The conversion ranges above are still placeholders, not measurements.)_
 
 **The actionable takeaway, not just the math:** the free tier's job in this funnel is to make the SIGNUP step cheap and high-converting (it already asks for no card and states its limits honestly, per §4) — the paid conversion then has to be earned inside the product (Away Kit, reminders that actually work) rather than bought at the ad level. A campaign that only optimizes for cheap clicks without a credible plan for free→paid conversion will not break even at these placeholder rates. **Start with a small test budget ($50–$100/wk on the Tier 1 long-tail terms), measure the real click→signup and signup→paid rates for 2–4 weeks, then redo this section's math with real numbers before scaling spend.**
 
