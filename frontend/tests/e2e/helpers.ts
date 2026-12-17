@@ -263,3 +263,41 @@ export async function pickPlantPagePhoto(
   }
   await page.locator('input[type="file"]').first().setInputFiles(file);
 }
+
+/**
+ * Fire a native-shell event at the page, the way a tap on the native bars
+ * does, through the pretend shell a spec installs as `window.__frame`.
+ *
+ * It waits for a listener first. The web registers its listeners from code
+ * that is its own chunk (`NativeFrameBridge`, loaded lazily by `NativeFrame`),
+ * so right after a sign-in or a `page.reload()` there is a moment when the
+ * page is drawn and nothing is listening yet. Dispatching into that moment
+ * calls no one and reports no error: the test carries on and fails later, on
+ * a URL that never changed. That is how `native-settings.spec.ts` went red on
+ * unrelated changes; holding the bridge chunk back for four seconds after the
+ * reload reproduces it every time.
+ *
+ * So a missing listener is an error here, after a wait, never a silent no-op.
+ */
+export async function fireNativeEvent(page: Page, eventName: string, data: unknown): Promise<void> {
+  await page.waitForFunction(
+    (name) => {
+      const frame = (window as unknown as { __frame?: { listeners?: Record<string, unknown[]> } })
+        .__frame;
+      return (frame?.listeners?.[name]?.length ?? 0) > 0;
+    },
+    eventName,
+    { timeout: 15000 }
+  );
+  await page.evaluate(
+    ([name, payload]) => {
+      const frame = (
+        window as unknown as {
+          __frame: { listeners: Record<string, Array<(d: unknown) => void>> };
+        }
+      ).__frame;
+      for (const listener of frame.listeners[name]) listener(payload);
+    },
+    [eventName, data] as const
+  );
+}

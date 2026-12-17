@@ -23,6 +23,12 @@
  * They moved again on 2026-10-23: ADR 0040 cut Seedling to 8 plants and
  * 2 members, and this gate is what found every sentence that had to follow.
  *
+ * And again on 2026-12-11: ADR 0050 took the member cap off Seedling. The
+ * sentences below now say "everyone in it" instead of a number, so there is
+ * no `{members}` to substitute. The catalog is still read: if Seedling ever
+ * gets a member cap back, every one of these sentences is a promise the app
+ * no longer keeps, and the check near the end of this file fails.
+ *
  * Every check fails in BOTH directions, exactly as check-doc-figures does: a
  * cap that moves in `plans.ts` fails here, and so does a sentence that is
  * reworded until it no longer states the cap. A check you can satisfy by
@@ -84,49 +90,46 @@ const homes = planLimit('seedling', 'homes');
 // free plan's (`landing.who.growing.body`, approved 2026-11-18).
 const gardenPlants = planLimit('garden', 'plants');
 
-/** A template with the catalog's figures in place of `{plants}`, `{members}`, `{gardenPlants}`. */
+/** A template with the catalog's figures in place of `{plants}` and `{gardenPlants}`. */
 const fill = (template) =>
-  template
-    .replace('{plants}', plants)
-    .replace('{members}', members)
-    .replace('{gardenPlants}', gardenPlants);
+  template.replace('{plants}', plants).replace('{gardenPlants}', gardenPlants);
 
 /**
  * The public statements of those caps.
  *
- * `{plants}` / `{members}` are substituted from the catalog above, so the
+ * `{plants}` is substituted from the catalog above, so the
  * expected text is derived and only the SENTENCE is written down here.
  * Whitespace is normalized on both sides before comparing, because Prettier
  * line-wraps the JSX and the same sentence therefore carries different
  * whitespace in different files.
  */
 const SURFACES = [
-  ['frontend/index.html', 'one home, up to {members} people and {plants} plants', 1],
+  ['frontend/index.html', 'one home, everyone in it and up to {plants} plants', 1],
   ['frontend/index.html', 'Free for up to {plants} plants', 2],
-  ['frontend/src/config/seo.ts', 'one home, up to {members} people and {plants} plants', 1],
+  ['frontend/src/config/seo.ts', 'one home, everyone in it and up to {plants} plants', 1],
   ['frontend/src/config/seo.ts', 'Free for up to {plants} plants', 2],
   ['frontend/vite.config.ts', 'free accounts for up to {plants} plants', 1],
   // The JSON-LD Offer stays in the page source: it is crawler metadata, not
   // copy a visitor reads, so it was not moved into the catalogs.
   [
     'frontend/src/features/landing/LandingPage.tsx',
-    'Free for one home, up to {members} household members and {plants} plants',
+    'Free for one home, everyone in it and up to {plants} plants',
     1,
   ],
   ['frontend/src/features/care/CareIndex.tsx', 'Free for up to {plants} plants', 1],
   [
     'frontend/src/features/blog/BlogPost.tsx',
-    'Free for one home, up to {members} household members and {plants} plants',
+    'Free for one home, everyone in it and up to {plants} plants',
     1,
   ],
   [
     'frontend/src/features/blog/posts/remembering-to-water.tsx',
-    'free for one home with up to {members} people and {plants} plants',
+    'free for one home with everyone in it and up to {plants} plants',
     1,
   ],
   [
     'frontend/src/features/blog/posts/sharing-plant-care.tsx',
-    'free for one home with up to {members} people and {plants} plants',
+    'free for one home with everyone in it and up to {plants} plants',
     1,
   ],
 ];
@@ -144,21 +147,21 @@ const SURFACES = [
  */
 const CATALOG_SURFACES = [
   ['landing.facts.free.label', 'Up to {plants} plants', 'Hasta {plants} plantas'],
-  ['landing.facts.people.value', '{members} people', '{members} personas'],
+  ['landing.facts.people.value', 'Everyone', 'Todos'],
   [
     'landing.meta.descriptionOpen',
-    'one home, up to {members} people and {plants} plants',
-    'un hogar, hasta {members} personas y {plants} plantas',
+    'one home, everyone in it and up to {plants} plants',
+    'un hogar, todas las personas que vivan en él y hasta {plants} plantas',
   ],
   [
     'landing.plans.open.description',
-    'one home, up to {members} people and {plants} plants',
-    'un hogar, hasta {members} personas y {plants} plantas',
+    'one home, everyone in it and up to {plants} plants',
+    'un hogar, todas las personas que vivan en él y hasta {plants} plantas',
   ],
   [
     'landing.plans.held.description',
-    'one home, up to {members} household members and {plants} plants',
-    'un hogar, hasta {members} miembros del hogar y {plants} plantas',
+    'one home, everyone in it and up to {plants} plants',
+    'un hogar, todas las personas que vivan en él y hasta {plants} plantas',
   ],
   [
     'landing.who.growing.body',
@@ -216,6 +219,17 @@ if (plants !== null && members !== null && gardenPlants !== null) {
       }
     }
   }
+}
+
+// The free tier is "everyone in it" in prose everywhere above (ADR 0050). If
+// Seedling gets a member cap again, those sentences promise something the app
+// refuses at the next join, and no number in them would show it.
+if (members !== null && members !== 'UNLIMITED') {
+  problems.push(
+    `backend/src/models/plans.ts: the free tier now caps members at ${members}, but the public ` +
+      `copy says "everyone in it" ("todas las personas que vivan en él") in two languages. ` +
+      `Rewrite those sentences in this change.`
+  );
 }
 
 // The free tier is "one home" in prose everywhere above. If that ever stops

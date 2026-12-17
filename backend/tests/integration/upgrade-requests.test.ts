@@ -97,7 +97,8 @@ describe('POST /households/:id/upgrade-requests', () => {
       .set('Authorization', `Bearer ${memberToken}`)
       .send({ feature: 'api_keys' });
     expect(other.status).toBe(201);
-    expect(other.body.targetPlanId).toBe('greenhouse');
+    // Read-only keys start at Garden (ADR 0052).
+    expect(other.body.targetPlanId).toBe('garden');
   });
 
   it('409s an admin — they hold the real controls', async () => {

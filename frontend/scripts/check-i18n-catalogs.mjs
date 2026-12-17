@@ -34,9 +34,11 @@ const SOURCE_LOCALE = 'en';
 // `translation` is the startup catalog; `legal` is the deferred fragment that
 // src/i18n/legalCatalog.ts merges into the `translation` namespace on demand
 // from the legal routes (its keys are already `legal.*`-rooted, so call sites
-// are the same either way). Both must satisfy every gate below — a key that
-// moves between files must not lose its Spanish twin on the way.
-const NAMESPACES = ['translation', 'legal'];
+// are the same either way). `offline` is the offline completion queue's own
+// i18next namespace (src/offline/i18n.ts, #666). All must satisfy every gate
+// below — a key that moves between files must not lose its Spanish twin on
+// the way.
+const NAMESPACES = ['translation', 'legal', 'offline'];
 const PLURAL_SUFFIXES = ['zero', 'one', 'two', 'few', 'many', 'other'];
 
 const errors = [];

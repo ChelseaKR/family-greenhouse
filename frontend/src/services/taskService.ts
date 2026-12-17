@@ -34,6 +34,12 @@ export interface CompleteTaskData {
   expectedNextDue?: string;
   /** Double-care: log even though another member completed it inside the window. */
   confirmDuplicate?: boolean;
+  /**
+   * One key per completion, resent on every attempt (#666): the server applies
+   * it at most once, and answers a moved occurrence with 409 TASK_CONFLICT
+   * instead of a silent no-op. Requires `expectedNextDue`.
+   */
+  idempotencyKey?: string;
 }
 
 /** Mirrored from backend `doubleCareRules.ScheduleDrift`. */
@@ -205,8 +211,17 @@ export const taskService = {
     await api.delete(`/tasks/${id}`);
   },
 
-  async completeTask(id: string, data?: CompleteTaskData): Promise<Task> {
-    const response = await api.post<Task>(`/tasks/${id}/complete`, data || {});
+  async completeTask(
+    id: string,
+    data?: CompleteTaskData,
+    /** Pin the request to this household (a completion queued in another home). */
+    householdId?: string
+  ): Promise<Task> {
+    const response = await api.post<Task>(
+      `/tasks/${id}/complete`,
+      data || {},
+      householdId ? { headers: { 'X-Household-Id': householdId } } : undefined
+    );
     track('task_completed', {
       taskType: response.data.type as 'water' | 'fertilize' | 'prune' | 'repot' | 'custom',
     });

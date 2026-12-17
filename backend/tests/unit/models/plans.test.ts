@@ -46,6 +46,7 @@ const FEATURE_KEYS: Array<keyof PlanFeatures> = [
   'moveDay',
   'chat',
   'apiKeys',
+  'apiKeysRead',
 ];
 
 describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
@@ -54,10 +55,11 @@ describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
   });
 
   it('pins the re-cut limits the handlers enforce', () => {
-    // 8 plants and 2 members since the 2026-10-23 cut (ADR 0040).
+    // 8 plants since the 2026-10-23 cut (ADR 0040); no member cap since
+    // 2026-12-11 (ADR 0050).
     expect(PLANS.seedling.limits).toEqual({
       homes: 1,
-      members: 2,
+      members: null,
       plants: 8,
       tags: 0,
       analyticsHistoryDays: 30,
@@ -107,6 +109,7 @@ describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
       moveDay: false,
       chat: false,
       apiKeys: false,
+      apiKeysRead: false,
     });
     expect(PLANS.garden.features).toEqual({
       awayKit: true,
@@ -118,6 +121,7 @@ describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
       moveDay: true,
       chat: true,
       apiKeys: false,
+      apiKeysRead: true,
     });
     expect(PLANS.greenhouse.features).toEqual({
       awayKit: true,
@@ -129,6 +133,7 @@ describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
       moveDay: true,
       chat: true,
       apiKeys: true,
+      apiKeysRead: true,
     });
   });
 
@@ -137,6 +142,18 @@ describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
       expect(Object.keys(plan.limits).sort()).toEqual([...LIMIT_KEYS].sort());
       expect(Object.keys(plan.features).sort()).toEqual([...FEATURE_KEYS].sort());
     }
+  });
+
+  it('a tier that allows write-scoped API keys also allows read-only ones (ADR 0052)', () => {
+    // A write key reads too, and the middleware checks `apiKeysRead` first.
+    // A tier with `apiKeys` and without `apiKeysRead` would issue keys that
+    // can never authenticate.
+    for (const plan of Object.values(PLANS)) {
+      if (plan.features.apiKeys) expect(plan.features.apiKeysRead, plan.id).toBe(true);
+    }
+    expect(PLANS.seedling.features.apiKeysRead).toBe(false);
+    expect(PLANS.garden.features.apiKeysRead).toBe(true);
+    expect(PLANS.garden.features.apiKeys).toBe(false);
   });
 
   it('never represents unlimited as Infinity — only as null', () => {
@@ -233,7 +250,7 @@ describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
   });
 
   it('names each tier by its story, not its collection size', () => {
-    expect(PLANS.seedling.description).toBe('A couple and their plants');
+    expect(PLANS.seedling.description).toBe('One home, everyone in it, and their first plants');
     expect(PLANS.garden.description).toBe('A household that has to coordinate');
     expect(PLANS.greenhouse.description).toBe('Many homes, many hands');
   });
@@ -241,7 +258,9 @@ describe('plan catalog (ADR 0014: the line is homes and hands)', () => {
 
 describe('the accessors every gate uses', () => {
   it('limitOf reads the named cap', () => {
-    expect(limitOf(PLANS.seedling, 'members')).toBe(2);
+    expect(limitOf(PLANS.seedling, 'plants')).toBe(8);
+    // Members are unlimited on every tier (ADR 0050).
+    expect(limitOf(PLANS.seedling, 'members')).toBeNull();
     expect(limitOf(PLANS.garden, 'members')).toBeNull();
     expect(limitOf(PLANS.greenhouse, 'homes')).toBeNull();
   });
@@ -357,7 +376,7 @@ describe('planSummary (what the client receives)', () => {
   });
 
   it('keeps the legacy maxPlants / maxMembers fields, with null for unlimited', () => {
-    expect(planSummary(PLANS.seedling)).toMatchObject({ maxPlants: 8, maxMembers: 2 });
+    expect(planSummary(PLANS.seedling)).toMatchObject({ maxPlants: 8, maxMembers: null });
     expect(planSummary(PLANS.garden)).toMatchObject({ maxPlants: 200, maxMembers: null });
     expect(planSummary(PLANS.greenhouse)).toMatchObject({ maxPlants: 5000, maxMembers: null });
   });
@@ -559,13 +578,14 @@ describe('getEntitledPlan — caps follow payment status, not just planId', () =
       // entitled to. Every number is read from the catalog rather than
       // restated — the caps themselves are pinned once, above, and
       // Greenhouse's member cap is UNLIMITED (null), which is why this goes
-      // through atCap instead of comparing.
+      // through atCap instead of comparing. Members are not part of the
+      // consequence any more: no tier caps them (ADR 0050), so a lapsed
+      // household is held on plants and features, never on people.
       const freePlants = limitOf(PLANS.seedling, 'plants') as number;
-      const freeMembers = limitOf(PLANS.seedling, 'members') as number;
       expect(atCap(freePlants, limitOf(PLANS.greenhouse, 'plants'))).toBe(false);
-      expect(atCap(freeMembers, limitOf(PLANS.greenhouse, 'members'))).toBe(false);
       expect(atCap(freePlants, limitOf(plan, 'plants'))).toBe(true);
-      expect(atCap(freeMembers, limitOf(plan, 'members'))).toBe(true);
+      expect(limitOf(plan, 'members')).toBeNull();
+      expect(atCap(1000, limitOf(plan, 'members'))).toBe(false);
     }
   );
 

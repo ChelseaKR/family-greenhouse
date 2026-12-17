@@ -23,7 +23,7 @@ Source of truth: `backend/src/models/plans.ts`.
 
 | Plan       | Monthly           | Plants cap | Members cap | Notes                                                                             |
 | ---------- | ----------------- | ---------- | ----------- | --------------------------------------------------------------------------------- |
-| Seedling   | Free              | 8          | 2           | Default for every new household                                                   |
+| Seedling   | Free              | 8          | Unlimited   | Default for every new household                                                   |
 | Garden     | $2.99 ($24.99/yr) | 200        | Unlimited   | Free trial once per household, no stacking; was $4.99 until 2026-11-07 (ADR 0042) |
 | Greenhouse | $9.99             | 5000       | Unlimited   | Free trial once per household, no stacking                                        |
 
@@ -41,8 +41,16 @@ after the real households turned out to hold 5 to 9 plants with one or two
 people, so the old caps were limits nobody met. A household created before
 `SEEDLING_LIMITS_CUT_AT` keeps 20 plants and 3 members while it is on Seedling
 (`withSeedlingGrandfather`, read off the row's own `createdAt`, so nothing was
-backfilled). Members are uncapped on both paid tiers, so the members column is a
-free-tier boundary rather than a paid-tier ceiling.
+backfilled).
+
+On 2026-12-11 the member cap came off Seedling
+([ADR 0050](adr/0050-seedling-has-no-member-cap.md)): by then the apps this one
+is compared with shared a household at no charge, so a paywall at the third
+person priced the one thing the product is for. Members are now uncapped on
+every tier, the grandfathering rule restores the plant cap only, and the
+members column records that rather than a boundary. The cap machinery
+(`addMember`'s transacted `maxMembers`, the 402 on a lost join) is still in
+the code and is handed `null`.
 
 > **Superseded note, kept because it was load-bearing advice.** This paragraph
 > used to say Seedling's member cap was "deliberately the same as Garden's, not
@@ -909,7 +917,7 @@ The downgrade contract in the next section applies unchanged. Nothing is deleted
 | Made during the trial         | After day 14                                                                                                                                                                                |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Plants past Seedling's 20     | Kept, readable and editable. Adding a plant, or reactivating one, is refused with a 402 until fewer than 20 are active.                                                                     |
-| Members past 3                | Everyone stays. Nobody new can join until the household has fewer than 3.                                                                                                                   |
+| Members                       | Everyone stays, and more can join: Seedling has no member cap (ADR 0050).                                                                                                                   |
 | Plant tags                    | Printed tags still work when scanned: the scan routes check no plan. The tags page shows the locked state instead of the list, and issuing a tag is refused. Revoking is not plan-gated.    |
 | Sitter links                  | Live until their own expiry, with their task list. The handoff brief and photo-back stop, as at a cancelled subscription's period end. A new link follows Seedling's 1 live link of 7 days. |
 | Away Kit recap, coverage view | Refused with a 402. The care history they read is kept.                                                                                                                                     |

@@ -9,7 +9,7 @@ buildscript {
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:8.13.0'
-        classpath 'com.google.gms:google-services:4.5.0'
+        classpath 'com.google.gms:google-services:4.6.0'
         // Kotlin and the Compose compiler, for the app-target plugins that draw
         // the native frame and its sheets (docs/mobile.md, "The
         // native frame (Android)"). The two versions move together.

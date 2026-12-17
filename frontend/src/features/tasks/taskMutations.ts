@@ -8,7 +8,12 @@
  * invalidate the same prefix on settle, per the household-scoped query-key
  * convention.
  */
-import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import {
+  onlineManager,
+  useMutation,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   taskService,
@@ -24,6 +29,10 @@ import { useDoubleCareStore } from '@/store/doubleCareStore';
 import { readDuplicateCare } from './doubleCare';
 import { playHaptic } from '@/services/nativeHaptics';
 import { noteCareDoneInBackground } from '@/services/nativeReview';
+import { isNoAnswer } from '@/services/connectionStatus';
+import { newIdempotencyKey, offlineQueue, readCompletionConflict } from '@/offline/queue';
+import { describeWhen } from '@/offline/describe';
+import { OFFLINE_NS } from '@/offline/i18n';
 
 export interface CompleteTaskVariables {
   taskId: string;
@@ -266,17 +275,102 @@ export async function refreshCareHistory(
   ]);
 }
 
+/**
+ * Put the server's copy of a completed task into every cached list and plant
+ * page, and bring the history on screen up to date. Used for an ordinary
+ * completion and for one replayed from the offline queue.
+ */
+export function applyCompletedTask(
+  queryClient: QueryClient,
+  householdId: string | null,
+  updatedTask: Task
+): void {
+  // The mutation response is strongly authoritative. Do not immediately
+  // replace it with an eventually consistent list/GSI read, which can
+  // briefly return the old nextDue and make the completion look inert.
+  queryClient
+    .getQueriesData({ queryKey: ['tasks', householdId] })
+    .forEach(([key, value]) =>
+      queryClient.setQueryData(key, replaceCompletedTaskInTaskQuery(key, value, updatedTask))
+    );
+  queryClient.setQueriesData({ queryKey: ['plants', householdId] }, (value: unknown) =>
+    replaceCompletedTaskInCache(value, updatedTask)
+  );
+  // The history on screen ("Last watered", Care History, the activity
+  // feed) comes from the server too, a moment later.
+  void refreshCareHistory(queryClient, householdId, updatedTask);
+}
+
+/** What a completion came to: applied now, or saved on this device (#666). */
+export type CompleteTaskResult =
+  { kind: 'applied'; task: Task } | { kind: 'queued'; created: boolean };
+
+/**
+ * The task as it was BEFORE the optimistic patch, per mutation. `onMutate`
+ * runs first and patches the caches, so `mutationFn` reads it from here: the
+ * queue records its `lastCompleted`, which is how a later conflict tells
+ * "someone else did it" from "it was rescheduled".
+ */
+const taskBeforeOptimism = new WeakMap<CompleteTaskVariables, Task | undefined>();
+
 export function useCompleteTaskMutation(householdId: string | null) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
+  /** Save the completion on this device, keyed so its replay applies once. */
+  const queue = async (
+    variables: CompleteTaskVariables,
+    key: string
+  ): Promise<CompleteTaskResult | null> => {
+    const userId = useAuthStore.getState().user?.id;
+    if (!userId || !householdId) return null;
+    const seen = taskBeforeOptimism.get(variables);
+    const { created } = await offlineQueue().enqueue({
+      id: key,
+      userId,
+      householdId,
+      taskId: variables.taskId,
+      plantId: seen?.plantId ?? null,
+      expectedNextDue: variables.expectedNextDue,
+      confirmDuplicate: variables.confirmDuplicate,
+      taskType: seen?.type ?? null,
+      customType: seen?.customType ?? null,
+      plantName: seen?.plantName ?? null,
+      observedLastCompleted: seen?.lastCompleted ?? null,
+    });
+    return { kind: 'queued', created };
+  };
+
   return useMutation({
-    mutationFn: ({ taskId, expectedNextDue, confirmDuplicate }: CompleteTaskVariables) =>
-      taskService.completeTask(
-        taskId,
-        confirmDuplicate ? { expectedNextDue, confirmDuplicate } : { expectedNextDue }
-      ),
-    onMutate: async ({ taskId }: CompleteTaskVariables) => {
+    // Offline, a completion is saved on this device instead of waiting
+    // paused in memory (where closing the app lost it), so this mutation
+    // never pauses.
+    networkMode: 'always',
+    mutationFn: async (variables: CompleteTaskVariables): Promise<CompleteTaskResult> => {
+      const key = newIdempotencyKey();
+      if (!onlineManager.isOnline()) {
+        const queued = await queue(variables, key);
+        if (queued) return queued;
+      }
+      try {
+        const task = await taskService.completeTask(variables.taskId, {
+          expectedNextDue: variables.expectedNextDue,
+          ...(variables.confirmDuplicate ? { confirmDuplicate: true } : {}),
+          idempotencyKey: key,
+        });
+        return { kind: 'applied', task };
+      } catch (error) {
+        // No answer: it may or may not have landed. Queue it under the SAME
+        // key, so a replay of one that did land is answered, not repeated.
+        if (isNoAnswer(error)) {
+          const queued = await queue(variables, key);
+          if (queued) return queued;
+        }
+        throw error;
+      }
+    },
+    onMutate: async (variables: CompleteTaskVariables) => {
+      const { taskId } = variables;
       await Promise.all([
         queryClient.cancelQueries({ queryKey: ['tasks', householdId] }),
         queryClient.cancelQueries({ queryKey: ['plants', householdId] }),
@@ -289,6 +383,7 @@ export function useCompleteTaskMutation(householdId: string | null) {
         queryKey: ['plants', householdId],
       }) as CachedQuerySnapshot;
       const cachedTask = findTaskInSnapshots([...previousTasks, ...previousPlants], taskId);
+      taskBeforeOptimism.set(variables, cachedTask);
 
       if (cachedTask) {
         const optimisticTask = optimisticCompletion(cachedTask);
@@ -302,21 +397,19 @@ export function useCompleteTaskMutation(householdId: string | null) {
 
       return { previousTasks, previousPlants };
     },
-    onSuccess: (updatedTask, variables) => {
-      // The mutation response is strongly authoritative. Do not immediately
-      // replace it with an eventually consistent list/GSI read, which can
-      // briefly return the old nextDue and make the completion look inert.
-      queryClient
-        .getQueriesData({ queryKey: ['tasks', householdId] })
-        .forEach(([key, value]) =>
-          queryClient.setQueryData(key, replaceCompletedTaskInTaskQuery(key, value, updatedTask))
+    onSuccess: (result, variables) => {
+      if (result.kind === 'queued') {
+        // The optimistic row stays (the task moves to its next date, as it
+        // will once synced); the toast and the "Saved on this device" list
+        // say it has not reached the household yet.
+        toast.info(
+          result.created
+            ? t('offlineQueue.savedToast', { ns: OFFLINE_NS })
+            : t('offlineQueue.alreadySavedToast', { ns: OFFLINE_NS })
         );
-      queryClient.setQueriesData({ queryKey: ['plants', householdId] }, (value: unknown) =>
-        replaceCompletedTaskInCache(value, updatedTask)
-      );
-      // The history on screen ("Last watered", Care History, the activity
-      // feed) comes from the server too, a moment later.
-      void refreshCareHistory(queryClient, householdId, updatedTask);
+        return;
+      }
+      applyCompletedTask(queryClient, householdId, result.task);
       playHaptic('completed');
       noteCareDoneInBackground();
       toast.success(
@@ -337,6 +430,22 @@ export function useCompleteTaskMutation(householdId: string | null) {
           expectedNextDue: variables.expectedNextDue,
           details: duplicate,
         });
+        return;
+      }
+      // The occurrence moved before this completion arrived (#666): say who
+      // did it, rather than thanking the member for a completion not logged.
+      const conflict = readCompletionConflict(err);
+      if (conflict && !conflict.duplicateCare) {
+        queryClient.invalidateQueries({ queryKey: ['tasks', householdId] });
+        toast.info(
+          conflict.completedByName
+            ? t('offlineQueue.conflictToastBy', {
+                ns: OFFLINE_NS,
+                name: conflict.completedByName,
+                when: describeWhen(conflict.completedAt, t),
+              }).replace(/\s+([.,])/g, '$1')
+            : t('offlineQueue.conflictToastChanged', { ns: OFFLINE_NS })
+        );
         return;
       }
       toast.error(getErrorMessage(err));

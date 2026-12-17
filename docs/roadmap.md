@@ -85,7 +85,8 @@ The quality of advice the app gives goes from "you told us 7 days" to "based on 
 ### Y2Q4 — Open APIs + integrations _(deferred — design + infra)_
 
 - ✅ **Public API** — shipped read-only first: key auth (`fg_` keys, Greenhouse-gated), two-layer rate limiting, and per-key least-privilege **scopes** (`read:plants`/`read:tasks`/`read:activity`), documented in `docs/public-api.md`. **Write scopes shipped 2026-06-11** (complete/snooze tasks under `write:*`, with the consent warning in settings). The OAuth design (authorization-code + PKCE, consent surface) is settled in [`docs/oauth-design.md`](oauth-design.md) — implementation waits for a real third-party integrator, by design.
-- ⏸ **Home Assistant + HealthKit** — integration platforms; out of scope for this repo until there's customer demand. (Unblocked on our side by the read API above — a Home Assistant REST sensor can already poll `/api/v1/*` with a `read:plants`-scoped key.)
+- ✅ **Home Assistant** — a custom integration ships in `integrations/home-assistant/` (2026-12-11): four sensors and a to-do list over `/api/v1/*`, completing tasks with a `write:tasks` key. It was built as a distribution bet, not because a customer asked, which is an exception to "default no" below and should be judged on whether anyone installs it. It needs a Greenhouse household (API keys are Greenhouse-only), cannot be added to HACS from inside this repo, and its Python tests are not in `npm run verify` or CI.
+- ⏸ **HealthKit** — out of scope for this repo until there's customer demand.
 
 ---
 
@@ -169,6 +170,19 @@ Far enough out that quarter-level commitments are imaginary. The themes:
 - **Marketplace + community**: not Reddit-replacement, but lightweight sharing of "what's growing in your house?" and trading cuttings within trusted networks. _The cutting-share link shipped as the smallest proof of the trading half._
 - **B2B**: greenhouses + nurseries selling plants ship them with a pre-filled care plan that imports into the buyer's Family Greenhouse household. _Gated: no code until a real nursery signs on._
 - **Sustainability angle**: rough water/energy footprint per plant; trade tips on low-water care.
+
+---
+
+## Considered and declined (2026-12-11)
+
+Two ideas were looked at and not built. They are recorded so the reasoning does not have to be redone.
+
+How the looking was done matters for how much weight this carries: one pass of web search results, store listings and product sites on 2026-12-11. No competitor app was installed, no reviews were read in bulk, and nobody was interviewed.
+
+- **A tier for interior plant-care companies** (client sites, visit checklists, photo proof of service, client reports). Declined. Purpose-built field-service software for that trade already exists ([One Big Green](https://www.onebiggreen.com/)), and a second product ([FolioGreen](https://foliogreen.com/)) describes itself as in preparation. [ADR 0020](adr/0020-token-scoped-caretaker-seats.md) had already found that household plant sitting is a favour, not a paid category, and built caretaker seats at the smallest size for that reason. A route business with technicians and client contracts is a different customer from a household, with different software needs, and nothing here serves it today.
+- **Workspaces for offices, classrooms and community gardens** (org billing by invoice, roles beyond admin and member). Parked, not declined. Most of the pieces exist: the wall display, plant tags, caretaker seats, the audit log, and Greenhouse's many homes. What is missing is evidence that an organisation would pay. One app, [Potally](https://play.google.com/store/apps/details?id=com.potally.app), already lists offices, community gardens and teachers among who it is for. Revisit when an organisation asks, which is the same test the nursery idea in Year 3 carries.
+
+One finding from the same pass changes a claim made elsewhere in these docs. [`strategy-review.md`](strategy-review.md) says every plant care app on the market is built for one user. On the listings read that day, that is no longer so: several apps advertise household sharing, some at no charge. [ADR 0050](adr/0050-seedling-has-no-member-cap.md) acts on that for the free plan's member cap. What those listings did not advertise was a printed tag that works with no account, proof-of-visit seats, a wall display, or a public API.
 
 ---
 

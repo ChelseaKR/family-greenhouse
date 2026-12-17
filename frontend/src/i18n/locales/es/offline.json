@@ -1,0 +1,41 @@
+{
+  "$comment": "Spanish fragment of the offline completion queue (#666). Every value is the English source pending human translation; each is listed under `todo` in offline.todo.json.",
+  "offlineQueue": {
+    "title": "Saved on this device",
+    "intro": "Care you marked done without a connection. It is sent to your household when you're back online.",
+    "itemLabel": "{{task}}, {{plant}}",
+    "aPlant": "a plant",
+    "aTask": "Care",
+    "state": {
+      "queued": "Waiting to sync",
+      "syncing": "Syncing",
+      "needsConfirmation": "Saved {{date}}, more than a week ago. Apply it now?",
+      "conflictBy": "Not applied: {{name}} already did it {{when}}.",
+      "conflictSelf": "Not applied: you already logged it {{when}}.",
+      "conflictDuplicate": "Not applied: {{name}} logged the same care {{when}}.",
+      "conflictChanged": "Not applied: this task changed while you were offline. It is now due {{date}}.",
+      "conflictChangedNoDate": "Not applied: this task changed while you were offline.",
+      "gone": "Not applied: this task was deleted.",
+      "failed": "Not applied: {{message}}"
+    },
+    "syncNow": "Sync now",
+    "apply": "Apply it",
+    "logAnyway": "Log it anyway",
+    "discard": "Discard",
+    "dismiss": "Dismiss",
+    "itemActions": "{{action}}: {{item}}",
+    "savedToast": "Saved on this device. It will sync when you're back online.",
+    "alreadySavedToast": "Already saved on this device and waiting to sync.",
+    "syncedAnnouncement_one": "{{count}} saved completion synced.",
+    "syncedAnnouncement_other": "{{count}} saved completions synced.",
+    "notAppliedAnnouncement_one": "{{count}} saved completion was not applied. See Saved on this device.",
+    "notAppliedAnnouncement_other": "{{count}} saved completions were not applied. See Saved on this device.",
+    "confirmAnnouncement_one": "{{count}} saved completion is more than a week old and needs your OK.",
+    "confirmAnnouncement_other": "{{count}} saved completions are more than a week old and need your OK.",
+    "conflictToastBy": "{{name}} already did this {{when}}. Yours was not logged.",
+    "conflictToastChanged": "This task changed before your completion arrived. It was not logged.",
+    "syncedAnnouncement_many": "{{count}} saved completions synced.",
+    "notAppliedAnnouncement_many": "{{count}} saved completions were not applied. See Saved on this device.",
+    "confirmAnnouncement_many": "{{count}} saved completions are more than a week old and need your OK."
+  }
+}
