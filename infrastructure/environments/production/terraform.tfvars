@@ -360,4 +360,5 @@ app_store_billing_enabled = "1"
 # approval. Each change takes effect at the next production tag. A Sandbox
 # subscription recorded while it was open keeps its plan until the expiry
 # already recorded; later renewals are not applied.
-app_store_environments = "Production"
+# sandbox-window: opened 2026-12-21 for TestFlight and App Review
+app_store_environments = "Production,Sandbox"
