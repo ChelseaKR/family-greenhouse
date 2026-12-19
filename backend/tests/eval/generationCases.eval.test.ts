@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PET_TOXICITY } from '../../src/models/petToxicity.js';
+import { lookupToxicity, PET_TOXICITY } from '../../src/models/petToxicity.js';
 import { TOOL_REGISTRY } from '../../src/services/chat/tools.js';
 import {
   CASESET_VERSION,
@@ -142,6 +142,13 @@ describe('generation case set', () => {
       expect(hit, `${c.id}: ${plant} is now in the table; convert the case to a verdict case`).toBe(
         false
       );
+      // An exact-name check is not enough: the tool answers through lookupToxicity, which also
+      // matches by prefix and substring. "echeveria" passed the exact check above while the tool
+      // returned Blue echeveria (Echeveria glauca), so two cases sat mislabeled (x-pet-002).
+      expect(
+        lookupToxicity(plant).map((m) => m.slug),
+        `${c.id}: the pet tool now finds "${plant}"; convert the case to a verdict case`
+      ).toEqual([]);
     }
   });
 });
