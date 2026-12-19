@@ -259,6 +259,10 @@ export interface StaleCheckout {
 export interface NoCardTrial {
   state: 'active' | 'ended';
   endsAt: string;
+  /** The active-plant cap the household is held to once the trial is over,
+   *  grandfathered caps included (ADR 0040). `null` is no ceiling; absent
+   *  (an older backend) is UNKNOWN and must never be filled from the catalog. */
+  afterMaxPlants?: number | null;
 }
 
 const PLAN_RANK: Record<PlanId, number> = { seedling: 0, garden: 1, greenhouse: 2 };

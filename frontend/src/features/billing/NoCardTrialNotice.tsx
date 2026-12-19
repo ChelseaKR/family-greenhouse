@@ -10,6 +10,7 @@ import { isNativeApp } from '@/lib/platform';
 import { appStorePurchasesAvailable } from '@/services/appStoreAvailability';
 import {
   billingService,
+  resolvePlanUsage,
   type Plan,
   type PlanLimits,
   type SubscriptionState,
@@ -149,7 +150,13 @@ export function NoCardTrialNoticeView({
 
   const changes = seedling
     ? [
-        isCount(seedling.plants) ? t(key('changePlants'), { plants: seedling.plants }) : null,
+        // The server's after-trial cap when it sent one: a grandfathered
+        // household keeps more than the catalog's figure (ADR 0040).
+        isCount(trial.afterMaxPlants)
+          ? t(key('changePlants'), { plants: trial.afterMaxPlants })
+          : isCount(seedling.plants)
+            ? t(key('changePlants'), { plants: seedling.plants })
+            : null,
         isCount(seedling.members) ? t(key('changeMembers'), { members: seedling.members }) : null,
         t(key('changeTags')),
         isCount(seedling.sitterLinkMaxDays)
@@ -161,6 +168,23 @@ export function NoCardTrialNoticeView({
           : null,
       ].filter((line): line is string => line !== null)
     : [];
+
+  // The household's own count, at the moment it decides whether to keep
+  // Garden: "you have 11 active plants, more than Seedling's 8" instead of
+  // only the general rule below. The cap is the one the server says the
+  // household is held to after the trial (`afterMaxPlants`, grandfathered caps
+  // included), never the catalog's, and an unread count or an older backend
+  // shows no line rather than a guessed one. Only a household strictly over
+  // the cap is told it is over; the sentence is the trial emails' own.
+  const plantsNow = resolvePlanUsage(subscription)?.plantCount;
+  const afterMaxPlants = trial.afterMaxPlants;
+  const overPlants =
+    kind !== 'started' &&
+    isCount(plantsNow) &&
+    isCount(afterMaxPlants) &&
+    plantsNow > afterMaxPlants
+      ? t(key('overPlants'), { n: plantsNow, limit: afterMaxPlants })
+      : null;
 
   return (
     <Alert
@@ -177,6 +201,11 @@ export function NoCardTrialNoticeView({
             {kind === 'started' && <p>{t(key('metered'))}</p>}
             <p>{t(key('after'), { date })}</p>
           </>
+        )}
+        {overPlants && (
+          <p className="font-medium" data-testid="no-card-trial-over-plants">
+            {overPlants}
+          </p>
         )}
         {kind !== 'started' && changes.length > 0 && (
           <>

@@ -2116,6 +2116,7 @@
         "changeSitter": "Sitter links already shared keep their task list until they expire, without the handoff brief or photo-back. A new link can cover up to {{sitterDays}} days, one at a time.",
         "changeToolkit": "The household toolkit, the Away Kit recap, Move day and the care assistant need Garden. An auto-handoff setting is kept but not acted on.",
         "changeAnalytics": "Analytics show the last {{days}} days. Older history is kept, not deleted.",
+        "overPlants": "You have {{n}} active plants, more than Seedling’s {{limit}}. They all stay. Adding another is paused until you have fewer than {{limit}}.",
         "subscribeReplaces": "Choosing a paid plan replaces this trial with a subscription, which goes through checkout and needs a card.",
         "billingLink": "Plans and billing",
         "currentPlan": "Your household is trying Garden free until {{date}}. After that it moves to the free {{plan}} plan unless an admin chooses a paid plan.",

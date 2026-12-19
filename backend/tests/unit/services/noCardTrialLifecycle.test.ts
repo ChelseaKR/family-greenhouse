@@ -239,7 +239,12 @@ describe('no-card trial lifecycle (ADR 0027)', () => {
 
     vi.setSystemTime(CREATED + 13 * DAY);
     const running = await billingMe('user-a', household.id);
-    expect(running.noCardTrial).toEqual({ state: 'active', endsAt: ENDS_ISO });
+    expect(running.noCardTrial).toEqual({
+      state: 'active',
+      endsAt: ENDS_ISO,
+      // Created before the 2026-10-23 cut, so it keeps 20 free plants (ADR 0040).
+      afterMaxPlants: 20,
+    });
     // The plan on file never changes; the entitlement does.
     expect(running.planId).toBe('seedling');
     expect(running.usageDetail).toEqual({
@@ -252,7 +257,12 @@ describe('no-card trial lifecycle (ADR 0027)', () => {
 
     vi.setSystemTime(Date.parse(ENDS_ISO));
     const ended = await billingMe('user-a', household.id);
-    expect(ended.noCardTrial).toEqual({ state: 'ended', endsAt: ENDS_ISO });
+    expect(ended.noCardTrial).toEqual({
+      state: 'ended',
+      endsAt: ENDS_ISO,
+      // Created before the 2026-10-23 cut, so it keeps 20 free plants (ADR 0040).
+      afterMaxPlants: 20,
+    });
     expect(ended.planId).toBe('seedling');
     expect(ended.usageDetail).toEqual({
       plantCount: 25,
