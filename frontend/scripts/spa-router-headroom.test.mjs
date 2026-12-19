@@ -292,10 +292,11 @@ test('the corpus actually covers main, #1102, #1103 and feat/blog-answer-first',
  * Public routes taken out of `STATIC_ROUTES` after the fixture was cut, on
  * purpose. Each is still an App.tsx route, so it moves from its prerendered
  * object to the app shell (200, `noindex`): the page keeps working, it just
- * stops being an indexable prerendered URL. `/gift` left while gifts are not
- * offered (see the note in public-routes.mjs); delete it here when it returns.
+ * stops being an indexable prerendered URL. `/gift` was here from 2026-11-15
+ * while gifts were not offered and came back on 2026-12-12 with the gift
+ * prices; the list is empty until another route is withdrawn.
  */
-const WITHDRAWN_ROUTES = ['/gift'];
+const WITHDRAWN_ROUTES = [];
 
 test('every URL reaches the same page or the same 404 as before', () => {
   const changed = differences(before, after).filter(

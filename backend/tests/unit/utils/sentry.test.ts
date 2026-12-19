@@ -59,6 +59,9 @@ describe('backend Sentry', () => {
     });
     expect(options.sendDefaultPii).not.toBe(true);
     expect(options.beforeSend).toBe(scrubSentryEvent);
+    // Issue #730: the module loader hooks cost ~140 ms of CPU on each cold
+    // start and hook nothing in a single-file bundle.
+    expect(options.enableRuntimeChannelInjection).toBe(false);
   });
 
   it('wraps the handler lazily and forwards the invocation', async () => {
