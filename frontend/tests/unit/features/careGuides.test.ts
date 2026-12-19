@@ -195,6 +195,16 @@ describe('CARE_GUIDES registry', () => {
 });
 
 /**
+ * The batch tests below pin each guide's `updated` to the day its batch
+ * shipped. On 2026-12-19, 42 guides gained a cited feeding answer
+ * (careFeeding.test), a content change, so those move to that day.
+ */
+const FEEDING_ADDED = '2026-12-19';
+function afterFeeding(g: CareGuide, before: string): string {
+  return g.feeding ? FEEDING_ADDED : before;
+}
+
+/**
  * Every care guide's water, light and humidity advice must trace to a page
  * someone can open. Until 2026-11-03, 28 of 33 guides had no recorded source
  * (written from "general knowledge" or Perenual, whose free plan does not
@@ -354,29 +364,60 @@ describe('CARE_GUIDES content dates', () => {
     // The parlor palm got a new search title and description on 2026-11-21,
     // restating its own water line and cited ASPCA verdict (cyclamen, already
     // here, got a new description the same day).
+    // On 2026-12-19, 42 guides gained a cited feeding answer (careFeeding.test),
+    // read against their own sources on 2026-12-18. Only that answer was
+    // checked, not the rest of each guide, so `reviewed` stays and they drift.
     expect(drifted.map((g) => g.slug).sort()).toEqual([
+      'african-violet',
+      'air-plant',
+      'alocasia',
       'amaryllis',
+      'anthurium',
+      'arrowhead-plant',
       'begonia',
       'bird-of-paradise',
+      'birds-nest-fern',
       'blue-echeveria',
       'boston-fern',
       'burros-tail',
+      'calathea',
+      'chinese-evergreen',
+      'chinese-money-plant',
       'christmas-cactus',
+      'corn-plant',
+      'croton',
       'cyclamen',
+      'dieffenbachia',
+      'dragon-tree',
       'english-ivy',
       'haworthia',
       'heartleaf-philodendron',
       'hoya',
       'jade-plant',
+      'jasmine',
+      'kalanchoe',
+      'kentia-palm',
       'lily',
       'money-tree',
       'monstera',
       'nerve-plant',
+      'norfolk-island-pine',
+      'orchid',
       'parlor-palm',
+      'peace-lily',
+      'peperomia',
       'poinsettia',
+      'polka-dot-plant',
       'ponytail-palm',
+      'pothos',
+      'rosemary',
       'rubber-plant',
+      'schefflera',
       'snake-plant',
+      'spider-plant',
+      'string-of-pearls',
+      'weeping-fig',
+      'zz-plant',
     ]);
   });
 });
@@ -607,7 +648,9 @@ describe('third-batch pet-safety guides', () => {
       expect(g.reviewed, g.slug).toBe('2026-10-22');
       // The sources block (careSources) was added to each on 2026-11-03.
       // Haworthia also gained a winter-watering question on 2026-11-17.
-      expect(g.updated, g.slug).toBe(g.slug === 'haworthia' ? '2026-11-17' : '2026-11-03');
+      expect(g.updated, g.slug).toBe(
+        afterFeeding(g, g.slug === 'haworthia' ? '2026-11-17' : '2026-11-03')
+      );
     }
     const titles = CARE_GUIDES.map((g) => g.metaTitle);
     const descriptions = CARE_GUIDES.map((g) => g.metaDescription);
@@ -799,7 +842,7 @@ describe('watering guides batch 1', () => {
       const g = guides[i];
       expect(g, slug).toBeDefined();
       expect(g!.reviewed, slug).toBe('2026-11-03');
-      expect(g!.updated, slug).toBe('2026-11-03');
+      expect(g!.updated, slug).toBe(afterFeeding(g!, '2026-11-03'));
       expect(g!.careSources.length, slug).toBeGreaterThanOrEqual(2);
       for (const s of g!.careSources) expect(s.accessed, `${slug}: ${s.url}`).toBe('2026-11-03');
       expect(g!.heading, slug).toBeUndefined();
@@ -958,7 +1001,7 @@ describe('holiday guides', () => {
       const g = guides[i];
       expect(g, slug).toBeDefined();
       expect(g!.reviewed, slug).toBe('2026-11-04');
-      expect(g!.updated, slug).toBe(UPDATED[slug]);
+      expect(g!.updated, slug).toBe(afterFeeding(g!, UPDATED[slug]));
       expect(g!.careSources.length, slug).toBeGreaterThanOrEqual(2);
       for (const s of g!.careSources) expect(s.accessed, `${slug}: ${s.url}`).toBe('2026-11-04');
       expect(g!.heading, slug).toBe(HEADED[slug]);
@@ -1164,7 +1207,9 @@ describe('guides batch 4 (2026-11-05)', () => {
       expect(g!.reviewed, slug).toBe('2026-11-05');
       // The ponytail palm gained a winter-watering question on 2026-11-17, a
       // copy edit from its own cited text with no new source reading.
-      expect(g!.updated, slug).toBe(slug === 'ponytail-palm' ? '2026-11-17' : '2026-11-05');
+      expect(g!.updated, slug).toBe(
+        afterFeeding(g!, slug === 'ponytail-palm' ? '2026-11-17' : '2026-11-05')
+      );
       expect(g!.careSources.length, slug).toBeGreaterThanOrEqual(1);
       for (const s of g!.careSources) expect(s.accessed, `${slug}: ${s.url}`).toBe('2026-11-05');
       expect(g!.heading, slug).toBeUndefined();
@@ -1353,7 +1398,7 @@ describe('guides batch 5 (2026-11-05)', () => {
       const g = guides[i];
       expect(g, slug).toBeDefined();
       expect(g!.reviewed, slug).toBe('2026-11-05');
-      expect(g!.updated, slug).toBe('2026-11-05');
+      expect(g!.updated, slug).toBe(afterFeeding(g!, '2026-11-05'));
       expect(g!.careSources.length, slug).toBeGreaterThanOrEqual(1);
       for (const s of g!.careSources) expect(s.accessed, `${slug}: ${s.url}`).toBe('2026-11-05');
       expect(g!.heading, slug).toBeUndefined();
@@ -1569,7 +1614,7 @@ describe('watering guides batch 2 (2026-11-07)', () => {
       const g = guides[i];
       expect(g, slug).toBeDefined();
       expect(g!.reviewed, slug).toBe('2026-11-07');
-      expect(g!.updated, slug).toBe('2026-11-07');
+      expect(g!.updated, slug).toBe(afterFeeding(g!, '2026-11-07'));
       for (const s of g!.careSources) expect(s.accessed, `${slug}: ${s.url}`).toBe('2026-11-07');
       expect(g!.heading, slug).toBeUndefined();
     }

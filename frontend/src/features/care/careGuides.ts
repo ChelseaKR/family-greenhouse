@@ -130,6 +130,32 @@ export interface CareGuide {
    * the ASPCA table (`careToxicity.ts`), and is not listed here.
    */
   careSources: CareSource[];
+  /**
+   * The answer to "how often should I fertilize <plant>?", when one of the
+   * guide's own cited pages gives feeding advice. Rendered as its own section
+   * under the watering and light sections.
+   *
+   * Every line is the exact wording Chelsea approved on 2026-12-18 for the
+   * houseplant pocket guide (growth/houseplant-handbook-2026-12-18,
+   * data/feeding-lines-approved.json): a paraphrase of the cited page, with
+   * no doses, strengths or NPK numbers. `sources` are the URLs it rests on,
+   * and every one must already be in `careSources` (careFeeding.test), so
+   * the page can name the publisher. `read` is the day those pages were read
+   * for the line, which is later than the guide's other sources.
+   *
+   * Absent, not empty, when no cited page covers feeding (22 guides): the
+   * page then shows no feeding section rather than a borrowed answer.
+   */
+  feeding?: CareFeeding;
+}
+
+/** A guide's cited answer to how often to fertilize the plant. */
+export interface CareFeeding {
+  answer: string;
+  /** URLs from the guide's own `careSources`, in the order the answer uses them. */
+  sources: string[];
+  /** ISO date the sources were read for this answer. */
+  read: string;
 }
 
 /** One page a guide's care advice was checked against. */
@@ -155,7 +181,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a pothos when the soil has dried out, not on a fixed day count. It wants bright, indirect light and no direct sun. Plus why the leaves go yellow.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'Pothos is the plant people mean when they say “I can’t keep anything alive, except this one.” It’s forgiving, fast-growing, and tells you clearly when something’s wrong — if you know what to look for.',
     quickFacts: {
@@ -211,6 +237,15 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Cut a piece of vine just below a node, put the node in water, and pot it once the roots are an inch or two long, usually after two to four weeks. The node is essential: a cutting without one will not root.',
       },
     ],
+    feeding: {
+      answer:
+        'NC State feeds every other month while it grows and not in winter. Penn State feeds more often for faster growth.',
+      sources: [
+        'https://plants.ces.ncsu.edu/plants/epipremnum-aureum/',
+        'https://extension.psu.edu/pothos-as-a-houseplant',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',
@@ -328,7 +363,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a monstera thoroughly once the top 1–2 inches of soil are dry, and less in winter. Plus the light it needs to grow leaf holes, and why leaves turn yellow.',
     reviewed: '2026-11-03',
-    updated: '2026-11-06',
+    updated: '2026-12-19',
     summary:
       'The monstera is the plant everyone wants for those dramatic split leaves — and the one people are surprised they have to earn. The holes aren’t automatic; they’re a reward for getting the light right.',
     quickFacts: {
@@ -379,6 +414,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'The sources do not tie yellow leaves to one cause, so check the basics: soil that stays wet and a pot that does not drain lead to root rot. Brown edges are different: University of Wisconsin–Madison Extension links them to humidity that is too low.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed with a balanced houseplant fertilizer every two weeks in the growing season and once a month in winter.',
+      sources: ['https://extension.psu.edu/monstera-as-a-houseplant'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Penn State Extension',
@@ -405,7 +446,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a spider plant when the soil has dried slightly, and less in winter. It wants medium to bright light. Why the leaf tips go brown, and the babies.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'Water a spider plant thoroughly once the soil has dried slightly. It forgives missed waterings, shrugs off ordinary light, and hands you free copies of itself. Its one famous complaint, brown leaf tips, is usually about what’s in your tap water, not about your skill.',
     quickFacts: {
@@ -452,6 +493,15 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Several causes, according to the extension sources: fluoride or chlorine in tap water, salts or too much fertilizer, low humidity, and soil that got too dry. University of Wisconsin–Madison Extension suggests distilled water or rainwater. Existing brown tips do not recover, so snip them off.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed every three to four months while it grows, and wait four to six months after repotting. Heavy feeding means fewer plantlets.',
+      sources: [
+        'https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/',
+        'https://hgic.clemson.edu/factsheet/spider-plant/',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'University of Wisconsin–Madison Extension',
@@ -484,7 +534,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a peace lily when the soil has dried slightly; it wilts to warn you. Toxic to cats and dogs if chewed. Why the leaves brown, and why it won’t flower.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'The peace lily is the rare plant that tells you out loud when it’s thirsty — it wilts dramatically, then springs back within hours of a drink. That theatrical droop makes it one of the easiest plants to read, and one of the most over-watered when people panic at the first sad leaf.',
     quickFacts: {
@@ -535,6 +585,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Usually too little light, or a plant under a year old, according to Clemson Cooperative Extension. Move it to bright, indirect light, out of direct sun, and give it time.',
       },
     ],
+    feeding: {
+      answer:
+        'It needs very little: a balanced liquid houseplant fertilizer every six to eight weeks in spring and summer. Too much browns the leaf tips.',
+      sources: ['https://hgic.clemson.edu/factsheet/peace-lily/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Clemson Cooperative Extension',
@@ -561,7 +617,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Keep a heartleaf philodendron’s soil lightly and evenly moist, never soggy, and water less in winter. It copes with low light; toxic to cats and dogs if chewed.',
     reviewed: '2026-11-03',
-    updated: '2026-11-06',
+    updated: '2026-12-19',
     summary:
       'The heartleaf philodendron is the plant people confuse with pothos, and for good reason — same trailing habit, same near-indestructible temperament, same forgiving nature. It’s one of the genuinely easy ones, and a great vine for a beginner who wants something prettier than they had to work for.',
     quickFacts: {
@@ -612,6 +668,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Long, bare vines with big gaps between leaves are a common sign of too little light. Move it somewhere brighter, still out of direct sun, and pinch the growing tips to encourage it to branch and fill out.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed regularly but lightly with a water-soluble houseplant fertilizer, or use a slow-release one. Too much makes the leaf tips curl and brown.',
+      sources: ['https://hgic.clemson.edu/factsheet/philodendron-pothos-monstera/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',
@@ -638,7 +700,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a ZZ plant about every 2 weeks in summer, once the soil is dry, and about once a month in winter. Plus the light it takes and why stems go mushy.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'The ZZ plant is the one you buy when you’ve decided you’re bad with plants. Thick underground rhizomes store water for weeks, the glossy leaves shrug off dim light, and the only real way to kill it is to care too much. It’s as close to a houseplant you can ignore as exists.',
     quickFacts: {
@@ -689,6 +751,15 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Yes. It grows in very low light, even under fluorescent lights alone, though both extension sources say it does best in bright, indirect light.',
       },
     ],
+    feeding: {
+      answer:
+        'The sources differ. NC State feeds a balanced liquid houseplant fertilizer only once or twice a year; Iowa State feeds once or twice a month in spring and summer.',
+      sources: [
+        'https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/',
+        'https://yardandgarden.extension.iastate.edu/article/2009/2-4/Zamioculcas.html',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',
@@ -805,7 +876,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'How often to water a dieffenbachia, the light it likes, why the leaves yellow or brown, and why it’s one to keep away from pets and kids.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'Dieffenbachia gives you big, splashy, tropical leaves for not much effort — a lot of visual payoff for an easy plant. The catch is in the old name, dumb cane: its sap is among the harsher of the common houseplants, so it’s a striking plant that comes with a real keep-out-of-reach asterisk.',
     quickFacts: {
@@ -856,6 +927,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'It is reaching for light. Move it to a brighter spot, out of strong summer sun, and turn the pot now and then so it grows evenly.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed from March through September with a fertilizer for foliage houseplants. Too much burns the leaf edges.',
+      sources: ['https://hgic.clemson.edu/factsheet/dieffenbachia/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'UF/IFAS Gardening Solutions',
@@ -887,7 +964,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'How often to water a calathea, the humidity and water quality it demands, why the leaves curl or crisp, and why it’s a pet-safe choice.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'Calatheas have the most beautiful foliage of any common houseplant and the shortest temper. The trade-off is honest: stunning patterned leaves that fold up at night like praying hands, in exchange for fussiness about water, humidity, and what comes out of your tap. The pay-off, if you want it, is real.',
     quickFacts: {
@@ -938,6 +1015,11 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Curling comes from low humidity or too little water, so check the soil and raise the humidity. Leaves that fold and move with the light through the day are normal.',
       },
     ],
+    feeding: {
+      answer: 'Feed once a month from spring through summer.',
+      sources: ['https://plants.ces.ncsu.edu/plants/goeppertia-roseopicta/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',
@@ -1041,7 +1123,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a rubber plant (Ficus elastica) thoroughly, then let the soil dry slightly, and water less in fall and winter. It wants bright light. Why leaves drop.',
     reviewed: '2026-11-03',
-    updated: '2026-11-06',
+    updated: '2026-12-19',
     summary:
       'A rubber plant is what you buy when you want the drama of a fiddle leaf fig without the temperament. Same big glossy leaves, same architectural shape, a fraction of the sulking — it’s the easiest large statement plant you can own.',
     quickFacts: {
@@ -1092,6 +1174,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'No. Bright light is best, with morning sun from an east window ideal, and it should be protected from hot afternoon sun.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed regularly in spring and summer with a water-soluble houseplant fertilizer, and less often if it sits in lower light.',
+      sources: ['https://hgic.clemson.edu/factsheet/rubber-plant/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Clemson Cooperative Extension',
@@ -1118,7 +1206,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a bird of paradise plant thoroughly in spring and summer, less in winter. Give it your brightest spot. It flowers only when mature, at 5 to 10 years old.',
     reviewed: '2026-11-03',
-    updated: '2026-11-06',
+    updated: '2026-12-19',
     summary:
       'A bird of paradise is the closest thing to a small tree that will live in a flat. It’s genuinely easy to keep alive and genuinely hard to make flower indoors — worth knowing which of those you’re buying it for.',
     quickFacts: {
@@ -1183,6 +1271,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Strelitzia reginae, the houseplant with the orange-and-blue flower. The name is also used for a different shrub, Caesalpinia gilliesii, which the ASPCA lists separately and warns against confusing with Strelitzia. The white bird of paradise, Strelitzia nicolai, is a close relative with its own listing status that we have not recorded, so we make no claim about it here.',
       },
     ],
+    feeding: {
+      answer:
+        'A hungry plant: feed every two weeks in spring and every week in summer, then stop in fall and winter. Too much feed gives leaves instead of flowers.',
+      sources: ['https://hgic.clemson.edu/factsheet/bird-of-paradise/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'University of Wisconsin–Madison Extension',
@@ -1221,7 +1315,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'An anthurium with healthy leaves and no flowers usually needs brighter, indirect light. Why old blooms turn green, and when to water it.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'The anthurium is the houseplant that actually keeps flowering — those waxy red or pink blooms hold for weeks and come back for months on end. The catch is that it stops the moment the light isn’t good enough, and most people blame the water.',
     quickFacts: {
@@ -1285,6 +1379,11 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Usually too much water or a pot that does not drain; North Carolina State Extension also names a lack of nutrients. Tip out any water in the outer pot after watering and let the top inch dry before the next drink.',
       },
     ],
+    feeding: {
+      answer: 'NC State recommends a liquid fertilizer every week while the plant is growing.',
+      sources: ['https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',
@@ -1311,7 +1410,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a Chinese evergreen (aglaonema) when the top inch or two of soil is dry. It takes low to medium light. Toxic to pets if chewed.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'If you have a room with bad light and you’ve already killed something in it, this is the plant. Aglaonema is the best-looking thing that genuinely tolerates a dim corner, and it comes in pink and red varieties that look like they ought to be much harder.',
     quickFacts: {
@@ -1362,6 +1461,15 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'The sources do not name one cause. Check for soggy soil and a pot that does not drain, which lead to root rot, and keep it away from cold: Clemson says it is sensitive to temperatures below 50°F.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed with a balanced liquid fertilizer once a month in the growing season. Too much fertilizer burns the leaf edges.',
+      sources: [
+        'https://www.rhs.org.uk/plants/707/aglaonema-modestum/details',
+        'https://hgic.clemson.edu/factsheet/chinese-evergreen-aglaonema-care-cultivation-growing-guide/',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Clemson Cooperative Extension',
@@ -1388,7 +1496,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a jade plant deeply, then let the soil dry, and keep it on the dry side in winter. It wants four or more hours of direct sun. Why leaves drop.',
     reviewed: '2026-11-03',
-    updated: '2026-11-17',
+    updated: '2026-12-19',
     summary:
       'A jade plant is a slow-growing succulent tree that will happily outlive you if you leave it alone. Almost every jade plant that dies was loved to death with a weekly watering it never asked for.',
     quickFacts: {
@@ -1447,6 +1555,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Jade plants are famously long-lived. With bright light and sparse watering they are commonly kept for decades, slowly turning into small trees, and are often passed down from one generation to the next.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed two or three times in spring and summer with a balanced liquid houseplant fertilizer, and wait four months after repotting. Too much makes it leggy.',
+      sources: ['https://extension.psu.edu/jade-plant-a-no-fuss-houseplant'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'University of Wisconsin–Madison Extension',
@@ -1473,7 +1587,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water English ivy thoroughly when the top half-inch of soil is dry, never soggy. It wants a cool, bright room, and it is toxic to cats and dogs if eaten.',
     reviewed: '2026-11-03',
-    updated: '2026-11-06',
+    updated: '2026-12-19',
     summary:
       'English ivy is a beautiful trailing plant that is far fussier indoors than its reputation as an unstoppable outdoor weed suggests. It wants a cool, bright room, and in a warm dry living room it is more prone to pests and sulks.',
     quickFacts: {
@@ -1528,6 +1642,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Yes. English ivy is a common indoor plant as long as it gets bright light and a cool room. Warm, dry air makes pests more likely; a cooler spot and regular checks under the leaves help keep it healthy.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed monthly with a foliage houseplant fertilizer while it is growing, and stop when growth stops in summer heat or cool weather.',
+      sources: ['https://hgic.clemson.edu/factsheet/growing-english-ivy-indoors/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Clemson Cooperative Extension',
@@ -1548,7 +1668,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Boston ferns are non-toxic to cats and dogs (per the ASPCA). Keep the soil evenly moist, never saturated, and give it high humidity. Why fronds go brown.',
     reviewed: '2026-11-03',
-    updated: '2026-11-17',
+    updated: '2026-12-19',
     summary:
       'A Boston fern is one of the few genuinely pet-safe plants that also looks like something. It’s also the plant most likely to shed brown fronds across your floor in January, and those two facts are worth weighing against each other honestly.',
     quickFacts: {
@@ -1603,6 +1723,14 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'The sources recommend steadier ways to raise humidity: a tray of wet pebbles or a naturally humid room such as a kitchen or bathroom. Those work without anyone having to remember a daily job.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed every four to six weeks while it is growing, and much less in winter. Too much feed browns the frond tips.',
+      sources: [
+        'https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'University of Wisconsin–Madison Extension',
@@ -1706,7 +1834,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a Christmas cactus when the top inch of soil is dry, in bright, filtered light. Why it drops buds and how to make it bloom again.',
     reviewed: '2026-11-03',
-    updated: '2026-11-17',
+    updated: '2026-12-19',
     summary:
       'A Christmas cactus is a jungle plant wearing a desert plant’s costume. It isn’t a succulent that wants neglect — it wants regular water and shade — and once you know that, it’s easy, long-lived and safe around pets.',
     quickFacts: {
@@ -1762,6 +1890,14 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'For decades, with basic care. Christmas cactus is one of the classic heirloom houseplants, and a plant grown from a cutting of a relative’s cactus is the same plant, still going.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed every month or two, monthly if it is growing fast. Too much fertilizer can damage the roots.',
+      sources: [
+        'https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/christmas-cactus/christmas-cactus-preparation/',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'UF/IFAS Gardening Solutions',
@@ -1787,7 +1923,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a parlor palm when the surface of the soil has dried, less in winter. It tolerates low light. The ASPCA lists it as non-toxic to cats and dogs.',
     reviewed: '2026-11-03',
-    updated: '2026-11-21',
+    updated: '2026-12-19',
     summary:
       'The parlor palm has been the standard indoor palm since the Victorians, and for good reason: it handles low light, it’s genuinely pet-safe, and it looks tropical while asking for almost nothing.',
     quickFacts: {
@@ -1838,6 +1974,15 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'It tolerates low light, but both sources say bright, indirect light is best for growth, and the RHS says too little light can yellow the leaves. Keep it out of direct sun, which scorches the fronds.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed now and then in the growing season, about once a month with a balanced liquid feed, and not at all in winter.',
+      sources: [
+        'https://plants.ces.ncsu.edu/plants/chamaedorea-elegans/',
+        'https://www.rhs.org.uk/plants/chamaedorea/growing-guide',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',
@@ -1864,7 +2009,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a moth orchid (phalaenopsis) about once a week: soak the bark, then drain it completely. What the roots tell you, and how to get it to flower again.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'The supermarket orchid is not a delicate specialist plant — it’s an easy plant that almost everybody waters wrong. Get the watering right and a phalaenopsis will flower for months, rest, and then do it again for years.',
     quickFacts: {
@@ -1915,6 +2060,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'University of Maryland Extension names low humidity and too little water as causes of wrinkled leaves. Check the roots too: if they are brown and mushy, they have rotted from watering too often, and the plant cannot take up water. Trim the dead roots and repot into fresh bark.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed lightly with an orchid fertilizer every third or fourth watering while it grows and flowers, and skip winter. Overfeeding gives leaves at the expense of flowers.',
+      sources: ['https://extension.umd.edu/resource/care-phalaenopsis-orchids-moth-orchids'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Iowa State University Extension and Outreach',
@@ -1947,7 +2098,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a hoya (wax plant, porcelain flower) thoroughly, then let the mix dry almost completely. Bright, indirect light helps it flower. Pet-safe per the ASPCA.',
     reviewed: '2026-11-03',
-    updated: '2026-11-17',
+    updated: '2026-12-19',
     summary:
       'A hoya is a trailing plant with thick, almost plastic-feeling leaves that stores its own water and asks very little of you. It’s slow, it’s nearly indestructible, and Hoya carnosa is on the ASPCA non-toxic list — which makes it the pet-safe answer to a hanging pothos.',
     quickFacts: {
@@ -2002,6 +2153,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Often thirst, so check the soil and give it a thorough soak if it is dry. If the soil is wet, check the roots instead: overwatering in a poorly drained mix damages them, and damaged roots cannot take up water.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed lightly and regularly in spring and summer, and not at all in winter. The winter rest helps it flower.',
+      sources: ['https://yardandgarden.extension.iastate.edu/how-to/all-about-hoyas'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Iowa State University Extension and Outreach',
@@ -2104,7 +2261,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'How to water an African violet without spotting the leaves, the light it blooms in, and why the ASPCA lists it as non-toxic to cats and dogs.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'African violets bloom almost all year on a bright windowsill, and they have one rule that matters more than the rest: keep cold water off the leaves. The ASPCA lists the African violet as non-toxic to cats and dogs, so it can sit where a curious pet can reach it.',
     quickFacts: {
@@ -2155,6 +2312,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Usually light. African violets need moderate to bright, indirect light, and enough darkness at night, to bloom. Move yours somewhere brighter, such as a north or northeast window, and give it a few weeks.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed every other week in spring and summer with a balanced fertilizer that dissolves in water, and water the plant first so the soil is already moist.',
+      sources: ['https://extension.sdstate.edu/african-violet-houseplant-how'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'University of Minnesota Extension',
@@ -2484,7 +2647,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'How to water burro’s tail, the light it needs, why the leaves fall off, and why the ASPCA lists it as non-toxic to cats and dogs.',
     reviewed: '2026-10-22',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'Burro’s tail is a succulent with long, trailing stems of plump, blue-green leaves, grown in a hanging pot. It wants sun and a long dry spell, and its leaves fall off at a touch. The ASPCA lists it as non-toxic to cats and dogs.',
     quickFacts: {
@@ -2535,6 +2698,11 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Yes. North Carolina State Extension says cuttings and dropped leaves root easily, so keep them on a well-drained succulent mix.',
       },
     ],
+    feeding: {
+      answer: 'Feed lightly, once or twice during the growing season.',
+      sources: ['https://plants.ces.ncsu.edu/plants/sedum-morganianum/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',
@@ -2636,7 +2804,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'How to water a houseplant begonia, the light and humidity it wants, why leaves go bad, and why the ASPCA lists it as toxic to cats and dogs.',
     reviewed: '2026-10-22',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'Begonia is a large genus, and the ones sold as houseplants range from striped rex leaves to cane-stemmed angel wings and wax begonias in bloom. They agree on a bright spot without hot sun, evenly moist soil and humid air. The ASPCA lists it as toxic to cats and dogs.',
     quickFacts: {
@@ -2688,6 +2856,14 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'The common houseplant types: rex and other foliage begonias, cane-stemmed begonias and wax begonias. Tuberous begonias are grown from tubers that are dug up and stored in the fall, so their care is different.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed monthly once it is planted. The University of Minnesota suggests a balanced fertilizer for begonias grown for their leaves and a flower-promoting one for those grown for their blooms.',
+      sources: [
+        'https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/begonia',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Clemson Cooperative Extension',
@@ -2789,7 +2965,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water string of pearls sparingly, once the mix has dried, not on a set day count. Overwatering is what usually kills it. Bright, indirect light.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'String of pearls is a trailing succulent with stems of small, round, bead-like leaves, usually grown in a hanging pot. The beads hold water, so the way most people lose one is too much water, not too little.',
     quickFacts: {
@@ -2840,6 +3016,11 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'From stem tips 3 to 4 inches long, with the bottom leaves removed and the lower nodes lightly covered in moist mix. Mist the surface instead of soaking it until roots form.',
       },
     ],
+    feeding: {
+      answer: 'Feed lightly in spring.',
+      sources: ['https://hort.extension.wisc.edu/articles/string-of-pearls-senecio-rowleyanus/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',
@@ -2941,7 +3122,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a croton when the top half-inch to inch of soil is dry, and less in winter. Too wet or too dry for long and it drops leaves. Bright light keeps the color.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'Croton is grown for leaves splashed with yellow, orange, red and green, and it keeps those colors only in bright light. It drops leaves when its conditions change too far or too fast, so the trick is keeping things steady.',
     quickFacts: {
@@ -2992,6 +3173,11 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Too little light. Wisconsin Horticulture says the leaves can revert to green in low light, so move it somewhere brighter.',
       },
     ],
+    feeding: {
+      answer: 'Feed once or twice in the growing season, or more often if you want faster growth.',
+      sources: ['https://hort.extension.wisc.edu/articles/croton-codiaeum-variegatum/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Wisconsin Horticulture, University of Wisconsin–Madison Division of Extension',
@@ -3017,7 +3203,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a Chinese money plant when the top of the mix starts to dry, and less in winter. Root rot from overwatering is the main risk. Bright, indirect light.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'The Chinese money plant, Pilea peperomioides, is the one with round, coin-like leaves on long stalks. It is a fast-growing, low-maintenance houseplant that makes small offsets around its base, and those are easy to pot up as new plants.',
     quickFacts: {
@@ -3068,6 +3254,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Separate the offsets that grow around its base once they are big enough, and pot each one on its own. Spring or early summer is the time to do it.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed now and then, every month or two from April to September, with a balanced liquid fertilizer.',
+      sources: ['https://www.rhs.org.uk/plants/pilea/how-to-grow-pilea'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'RHS',
@@ -3093,7 +3285,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Let a peperomia dry out between waterings, because overwatering yellows the leaves and rots the roots. It wants bright, indirect light and tolerates low light.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'This guide covers Peperomia obtusifolia, the baby rubber plant: a compact, bushy plant with thick, glossy, rounded leaves. Other peperomias have their own care and their own listings. The ASPCA lists the baby rubber plant as non-toxic to cats and dogs.',
     quickFacts: {
@@ -3144,6 +3336,14 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Peperomia obtusifolia, the baby rubber plant, the species that both the main care source and the ASPCA listing cover. Other peperomias, such as the watermelon peperomia, have their own care and their own listings.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed only in spring and summer, and only now and then, or use a slow-release fertilizer once a year.',
+      sources: [
+        'https://hgic.clemson.edu/factsheet/peperomia-peperomia-spp-indoor-plant-care-and-growing-guide/',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',
@@ -3169,7 +3369,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water an alocasia once the top 2 inches of mix are dry from spring to fall, and keep it nearly dry in winter, when it rests. Bright, indirect light, humid air.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'Alocasia is grown for its big, dramatic leaves. It wants warmth, humid air and bright, indirect light, and it rests in winter, when it needs very little water. The ASPCA lists it as toxic to cats and dogs.',
     quickFacts: {
@@ -3220,6 +3420,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Dry air is the usual cause, according to the RHS. Raise the humidity with a pebble tray, by grouping plants or with a humidifier, and check for spider mites.',
       },
     ],
+    feeding: {
+      answer:
+        'To keep the big leaves coming, feed with a general liquid houseplant fertilizer through the growing season, April to October, as the pack directs.',
+      sources: ['https://www.rhs.org.uk/plants/alocasia/growing-guide'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'RHS',
@@ -3321,7 +3527,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a corn plant thoroughly once the soil surface is dry, and less in winter. Bright to moderate filtered light. Brown tips usually mean dry air.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'The corn plant, Dracaena fragrans, has long, arching leaves like a corn stalk’s, often with a wide yellow stripe down the middle in the common Massangeana form. It grows slowly, wants filtered light, and takes a thorough drink once the surface dries. The ASPCA lists it as toxic to cats and dogs.',
     quickFacts: {
@@ -3372,6 +3578,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Bright to moderate, filtered light, out of direct sun, which can burn the leaves. Too little light makes the new leaves narrow.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed once a month in spring and summer with a liquid fertilizer for foliage plants. Feeding too heavily burns the leaf tips.',
+      sources: ['https://hgic.clemson.edu/factsheet/dracaena/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Clemson Cooperative Extension',
@@ -3481,7 +3693,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a Norfolk Island pine thoroughly when the soil surface is dry, then drain it. It needs bright light and help with dry winter air.',
     reviewed: '2026-11-04',
-    updated: '2026-11-04',
+    updated: '2026-12-19',
     summary:
       'A Norfolk Island pine is not a true pine but a slow-growing tropical conifer, often sold at the holidays as a small living Christmas tree. It needs a bright window, a thorough drink once the surface dries, and help with dry winter air. The ASPCA lists it as non-toxic to cats and dogs.',
     quickFacts: {
@@ -3532,6 +3744,13 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Bright light, near an east, west or south window, turned weekly so it grows straight. North Carolina State Extension says full sun gives the most compact growth.',
       },
     ],
+    feeding: {
+      answer: 'Feed lightly every two to four weeks from spring to early fall.',
+      sources: [
+        'https://yardandgarden.extension.iastate.edu/faq/how-do-i-care-norfolk-island-pine',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Iowa State University Extension and Outreach',
@@ -3564,7 +3783,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Check a cyclamen’s soil daily and water when the surface is dry, at the edge of the pot or from below, never on the tuber. Keep it cool and bright.',
     reviewed: '2026-11-04',
-    updated: '2026-11-21',
+    updated: '2026-12-19',
     summary:
       'Florist’s cyclamen, Cyclamen persicum, flowers through the winter with swept-back petals over silver-marked, heart-shaped leaves. It wants a cool, bright room and soil that stays moist but never wet, and it goes dormant after flowering. The ASPCA lists it as toxic to cats and dogs.',
     quickFacts: {
@@ -3616,6 +3835,15 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Keep it cool and bright, keep the soil moist but not wet, and pull off spent flowers at the crown. Iowa State University Extension and Outreach says cool temperatures and moist soil are the keys to a longer bloom.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed about once a month with a liquid houseplant fertilizer while it grows. Iowa State feeds lightly every two weeks while it is in bloom.',
+      sources: [
+        'https://hgic.clemson.edu/factsheet/cyclamen/',
+        'https://yardandgarden.extension.iastate.edu/how-to/all-about-cyclamen',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Iowa State University Extension and Outreach',
@@ -3647,7 +3875,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a kalanchoe once the soil has dried, before it wilts, and never leave it standing in water. Bright light, and long fall nights to rebloom.',
     reviewed: '2026-11-04',
-    updated: '2026-11-04',
+    updated: '2026-12-19',
     summary:
       'Kalanchoe, Kalanchoe blossfeldiana, is a flowering succulent with thick, scalloped leaves and clusters of small flowers in red, pink, orange, yellow or white. It takes very little care and rots if it is kept wet. The ASPCA lists it as toxic to cats and dogs.',
     quickFacts: {
@@ -3699,6 +3927,11 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Bright light. It gets spindly in low light, Clemson Cooperative Extension says, but North Carolina State Extension says long direct sun can scorch the leaves, so shade it from hot afternoon sun.',
       },
     ],
+    feeding: {
+      answer: 'Feed once a month with any houseplant fertilizer while it is growing.',
+      sources: ['https://hgic.clemson.edu/factsheet/kalanchoe/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Clemson Cooperative Extension',
@@ -3730,7 +3963,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water an air plant about once a week by soaking or misting the whole plant, then shake it out and let it dry. In cool, dim months, less is enough.',
     reviewed: '2026-11-05',
-    updated: '2026-11-05',
+    updated: '2026-12-19',
     summary:
       'An air plant is a Tillandsia, a small bromeliad that grows without soil, clinging to bark, rocks or anything else that holds it up. It takes in water through scales on its leaves, so you water the whole plant, about once a week, and then let it dry.',
     quickFacts: {
@@ -3781,6 +4014,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'That is normal. Clemson Cooperative Extension says the mother plant dies after flowering, and new pups grow from its base to replace it. Keep watering it until the pups are big enough to separate.',
       },
     ],
+    feeding: {
+      answer:
+        'Feeding is optional. A light monthly feed with a liquid fertilizer made for bromeliads gives a more vigorous plant.',
+      sources: ['https://hgic.clemson.edu/factsheet/air-plants/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Clemson Cooperative Extension',
@@ -3818,7 +4057,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a rosemary tree when the soil is dry to the touch, about once a week, and never let it sit in a foil wrap full of water. Give it full sun indoors.',
     reviewed: '2026-11-05',
-    updated: '2026-11-05',
+    updated: '2026-12-19',
     summary:
       'A rosemary tree is the herb rosemary, Salvia rosmarinus, pruned into a small cone and sold as a living Christmas tree in late fall and December. It is a Mediterranean shrub from dry, rocky places, so it wants your sunniest window and soil kept on the dry side, with water about once a week, when the surface is dry. The ASPCA lists rosemary as non-toxic to cats and dogs.',
     quickFacts: {
@@ -3870,6 +4109,11 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Yes, where winters are mild: UF/IFAS Gardening Solutions says full sun and good drainage. Illinois Extension says rosemary is not reliably hardy in zone 6 or colder, so in colder places keep it in a pot and bring it in before frost.',
       },
     ],
+    feeding: {
+      answer: 'Feed lightly. Too much fertilizer means fewer flowers and less scent.',
+      sources: ['https://hort.extension.wisc.edu/articles/rosemary-rosemarinus-officinalis/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'UF/IFAS Gardening Solutions',
@@ -3907,7 +4151,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a ponytail palm deeply, then let the soil dry out before the next drink, and cut back sharply in winter. It is a succulent that stores water.',
     reviewed: '2026-11-05',
-    updated: '2026-11-17',
+    updated: '2026-12-19',
     summary:
       'A ponytail palm is not a palm at all but a succulent tree from Mexico, with a swollen base that stores water and a fountain of long, thin leaves on top. It wants as much light as you can give it, a fast-draining cactus mix, and much less water than most houseplants. The ASPCA lists it as non-toxic to cats and dogs.',
     quickFacts: {
@@ -3962,6 +4206,11 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Wisconsin Horticulture names too much or too little water, too much fertilizer, and salts built up in the pot. Check the watering first, and trim the brown ends off if you like.',
       },
     ],
+    feeding: {
+      answer: 'Feed once or twice during the growing season. Too much can brown the leaf tips.',
+      sources: ['https://hort.extension.wisc.edu/articles/ponytail-palm-beaucarnea-recurvata/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',
@@ -4062,7 +4311,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a schefflera thoroughly, then wait until the top ½ inch of soil is dry, and never leave it standing in the saucer. Give it medium to bright light.',
     reviewed: '2026-11-05',
-    updated: '2026-11-05',
+    updated: '2026-12-19',
     summary:
       'Schefflera, the umbrella tree, is a tropical shrub whose leaflets spread from each stalk like the spokes of an umbrella. The dwarf kind, Schefflera arboricola, and the larger umbrella tree, S. actinophylla, are both common houseplants with the same basic care: a thorough drink once the top of the soil dries, medium to bright light, and steady warmth. The ASPCA lists schefflera as toxic to cats and dogs.',
     quickFacts: {
@@ -4112,6 +4361,14 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Both names cover the two common houseplant species. Clemson Cooperative Extension calls Schefflera actinophylla the umbrella tree and S. arboricola the dwarf schefflera, and gives one set of care for both.',
       },
     ],
+    feeding: {
+      answer: 'Feed once or twice a month in spring and summer, and less often in lower light.',
+      sources: [
+        'https://yardandgarden.extension.iastate.edu/faq/how-do-i-care-umbrella-tree',
+        'https://hgic.clemson.edu/factsheet/schefflera-2/',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Clemson Cooperative Extension',
@@ -4223,7 +4480,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a dragon tree thoroughly once the soil surface is dry, then let it dry again, using distilled or fluoride-free water. Bright, indirect light suits it.',
     reviewed: '2026-11-05',
-    updated: '2026-11-05',
+    updated: '2026-12-19',
     summary:
       'The dragon tree, Dracaena marginata, is a slow-growing, drought-tolerant shrub from Madagascar, with thin, often bending stems topped by tufts of narrow leaves edged in red or purple. It is an easygoing indoor tree: water it thoroughly once the surface of the soil is dry, give it bright, indirect light, and use water low in fluoride. The ASPCA lists it as toxic to cats and dogs.',
     quickFacts: {
@@ -4274,6 +4531,15 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Yes, within limits. Clemson Cooperative Extension says many dracaenas tolerate lower light, and UF/IFAS Gardening Solutions calls dracaena one of the best indoor trees for low-light areas, though North Carolina State Extension calls bright, indirect light ideal.',
       },
     ],
+    feeding: {
+      answer:
+        'It needs little feeding: a slow-release fertilizer in spring, summer and fall, or a liquid foliage-plant feed once a month in spring and summer.',
+      sources: [
+        'https://plants.ces.ncsu.edu/plants/dracaena-reflexa-var-angustifolia/',
+        'https://hgic.clemson.edu/factsheet/dracaena/',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Clemson Cooperative Extension',
@@ -4311,7 +4577,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water an arrowhead plant once the potting mix has dried out slightly, and give it medium to bright indirect light. Too little light fades the variegation.',
     reviewed: '2026-11-05',
-    updated: '2026-11-05',
+    updated: '2026-12-19',
     summary:
       'The arrowhead plant, Syngonium podophyllum, is a tropical vine from Mexico, the Caribbean and Central and South America, sold young for its arrow-shaped leaves, plain green or splashed with pink or white. It is an adaptable houseplant: let the mix dry slightly between waterings, give it medium to bright indirect light, and trim it to keep it bushy. The ASPCA lists it as toxic to cats and dogs.',
     quickFacts: {
@@ -4361,6 +4627,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Yes. Illinois Extension lists it as nephthytis, or white-veined arrowhead vine, and North Carolina State Extension lists arrowhead plant and arrowhead vine among the common names of Syngonium podophyllum.',
       },
     ],
+    feeding: {
+      answer:
+        'It is not a heavy feeder. Feed lightly with a balanced fertilizer once a month in spring and summer, and less often in low light.',
+      sources: ['https://hgic.clemson.edu/factsheet/arrowhead-vine/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Clemson Cooperative Extension',
@@ -4392,7 +4664,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a weeping fig often enough that the soil never dries out completely, and a little less in winter. Steady light and no drafts help stop leaf drop.',
     reviewed: '2026-11-05',
-    updated: '2026-11-05',
+    updated: '2026-12-19',
     summary:
       'The weeping fig, Ficus benjamina, is a small indoor tree with arching branches and glossy, pointed leaves, often sold with braided trunks. It is easy to grow once it settles, but known for dropping leaves whenever something changes. Keep the soil from drying out completely, give it bright, indirect light, and move it as little as you can. The ASPCA lists the Ficus genus as toxic to cats and dogs.',
     quickFacts: {
@@ -4442,6 +4714,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Yes, while the stems are young and flexible. Clemson Cooperative Extension says they can be braided, spiraled or twisted into shapes, and weeping figs are often sold trained that way.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed a healthy plant every month or two in the growing season with a liquid fertilizer.',
+      sources: ['https://hgic.clemson.edu/factsheet/weeping-ficus/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',
@@ -4473,7 +4751,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a polka dot plant well while it is growing, then let the soil dry slightly. Bright, filtered light keeps the spots bright and the stems short.',
     reviewed: '2026-11-05',
-    updated: '2026-11-05',
+    updated: '2026-12-19',
     summary:
       'The polka dot plant, Hypoestes phyllostachya, is a small, bushy plant from Madagascar grown for its leaves, which are splashed with pink, red or white. It roots quickly but is short-lived as a houseplant: water it well, let the soil dry slightly, keep it in bright, filtered light, and pinch it back so it does not get leggy. The ASPCA lists it as non-toxic to cats and dogs.',
     quickFacts: {
@@ -4523,6 +4801,13 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Too little light, North Carolina State Extension says; bright, filtered light gives the best color. Too much direct sun can crinkle and curl the leaves instead.',
       },
     ],
+    feeding: {
+      answer: 'Once it is established, give it a light liquid feed now and then.',
+      sources: [
+        'https://hort.extension.wisc.edu/articles/polka-dot-plant-hypoestes-phyllostachya/',
+      ],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Wisconsin Horticulture, University of Wisconsin–Madison Division of Extension',
@@ -4623,7 +4908,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Keep an indoor jasmine’s potting mix moist, never waterlogged, while it grows, and water very lightly in winter. Bright, indirect light and cool nights.',
     reviewed: '2026-11-07',
-    updated: '2026-11-07',
+    updated: '2026-12-19',
     summary:
       'Jasminum polyanthum, sold as Chinese or many-flowered jasmine, is the jasmine most often grown as a houseplant, for its very fragrant white flowers that open from pink buds in late winter and spring. Keep its mix moist while it grows, water very lightly in winter, give it bright, indirect light and cool nights, and prune it after it blooms. The ASPCA lists true jasmines (the genus Jasminum) as non-toxic to cats and dogs.',
     quickFacts: {
@@ -4673,6 +4958,11 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Yes, to a warm, sheltered spot, the RHS says, but bring it back in before nights fall below about 55 to 59°F. Tender jasmines need to stay above 55°F.',
       },
     ],
+    feeding: {
+      answer: 'In a pot, a high-potassium liquid feed, used as the pack directs, helps it flower.',
+      sources: ['https://www.rhs.org.uk/plants/jasmine/growing-guide'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'RHS',
@@ -4917,7 +5207,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Water a kentia palm abundantly in summer and only once its mix is dry in winter, and never leave it standing in water. It tolerates low light and neglect.',
     reviewed: '2026-11-07',
-    updated: '2026-11-07',
+    updated: '2026-12-19',
     summary:
       'The kentia palm, Howea forsteriana, comes from Lord Howe Island off Australia and has been a parlor favorite since Victorian times. It is one of the most tolerant indoor palms: water it freely in summer and less in winter, give it moderate to bright light, and it copes with low light, dust and central heating. The ASPCA lists it as non-toxic to cats and dogs.',
     quickFacts: {
@@ -4967,6 +5257,12 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Yes. North Carolina State Extension says it requires little light, and Clemson Extension says it tolerates relatively low light, though it grows best in bright light.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed sparingly: a slow-release palm fertilizer two or three times a year, in spring and summer only.',
+      sources: ['https://hgic.clemson.edu/factsheet/indoor-palms/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'Clemson Cooperative Extension, Home & Garden Information Center',
@@ -5067,7 +5363,7 @@ export const CARE_GUIDES: CareGuide[] = [
     metaDescription:
       'Keep a bird’s nest fern’s mix moist and never let it dry out. It wants bright light or light shade, not direct sun, and humid air from a pebble tray.',
     reviewed: '2026-11-07',
-    updated: '2026-11-07',
+    updated: '2026-12-19',
     summary:
       'The bird’s nest fern, Asplenium nidus, is a tropical fern that grows on tree trunks in the wild, with wide, glossy fronds that unfurl from a nest-like center. Unlike many ferns it makes a fairly reliable houseplant: keep its mix moist, give it bright, indirect light or light shade, and keep the air humid. The ASPCA has no listing for it, so we give no pet verdict.',
     quickFacts: {
@@ -5117,6 +5413,11 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Be careful: UF/IFAS Extension says insecticides typically damage ferns, this one included, and North Carolina State Extension lists chemical insecticides among its problems. Pick pests off by hand first.',
       },
     ],
+    feeding: {
+      answer: 'While it is actively growing, a light liquid feed once a month may help.',
+      sources: ['https://plants.ces.ncsu.edu/plants/asplenium-nidus/'],
+      read: '2026-12-18',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',

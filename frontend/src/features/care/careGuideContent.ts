@@ -1,4 +1,4 @@
-import type { CareGuide, CareSource } from './careGuides';
+import type { CareFeeding, CareGuide, CareSource } from './careGuides';
 import type { CareGuideIndexEntry } from './careGuideIndex';
 import { CARE_GUIDE_INDEX, bundledCareGuide } from './careGuideSource';
 
@@ -88,7 +88,8 @@ export function toCareGuide(value: unknown, slug: string): CareGuide | undefined
     Array.isArray(g.faqs) &&
     g.faqs.every((f) => isRecord(f) && isString(f.q) && isString(f.a)) &&
     Array.isArray(g.careSources) &&
-    g.careSources.every(isCareSource);
+    g.careSources.every(isCareSource) &&
+    (g.feeding === undefined || isCareFeeding(g.feeding));
   return valid ? (value as unknown as CareGuide) : undefined;
 }
 
@@ -121,6 +122,16 @@ function isCareSource(value: unknown): value is CareSource {
     isString(value.title) &&
     isString(value.accessed) &&
     isHttpsUrl(value.url)
+  );
+}
+
+function isCareFeeding(value: unknown): value is CareFeeding {
+  return (
+    isRecord(value) &&
+    isString(value.answer) &&
+    isString(value.read) &&
+    Array.isArray(value.sources) &&
+    value.sources.every(isHttpsUrl)
   );
 }
 
