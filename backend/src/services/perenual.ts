@@ -20,7 +20,10 @@
  * (3): `configurationStatus()` reports it as `unavailable`, and the request
  * that hit it degrades as an upstream error, never as "not configured".
  */
-import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm';
+// Type-only at module scope: the SSM SDK is loaded on the first key lookup
+// (issue #730), not evaluated at every cold start of the six bundles that
+// import this module.
+import type { SSMClient } from '@aws-sdk/client-ssm';
 import AWSXRay from 'aws-xray-sdk-core';
 import { optionalEnv } from '../utils/env.js';
 import { logger } from '../utils/logger.js';
@@ -85,9 +88,17 @@ export interface PerenualPestSummary {
 let resolvedKey: string | undefined;
 let resolvedAt: 'env' | 'parameter' | 'unset' | undefined;
 
-const ssmClient = AWSXRay.captureAWSv3Client(
-  new SSMClient({ region: process.env.AWS_REGION || 'us-east-1' })
-);
+type SsmSdk = typeof import('@aws-sdk/client-ssm');
+let ssmClient: SSMClient | undefined;
+
+function ssm({ SSMClient }: SsmSdk): SSMClient {
+  if (!ssmClient) {
+    ssmClient = AWSXRay.captureAWSv3Client(
+      new SSMClient({ region: process.env.AWS_REGION || 'us-east-1' })
+    );
+  }
+  return ssmClient;
+}
 
 /**
  * How the API key resolved. `unset` is a settled answer (nobody configured
@@ -106,8 +117,9 @@ async function resolveApiKey(): Promise<ApiKeyResolution> {
   const parameterName = optionalEnv('PERENUAL_API_KEY_PARAMETER_NAME');
   if (parameterName) {
     try {
-      const out = await ssmClient.send(
-        new GetParameterCommand({ Name: parameterName, WithDecryption: true })
+      const ssmSdk = await import('@aws-sdk/client-ssm');
+      const out = await ssm(ssmSdk).send(
+        new ssmSdk.GetParameterCommand({ Name: parameterName, WithDecryption: true })
       );
       const value = out.Parameter?.Value?.trim();
       if (value) {

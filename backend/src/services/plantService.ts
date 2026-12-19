@@ -16,7 +16,6 @@ import {
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import type { BatchWriteCommandOutput, QueryCommandInput } from '@aws-sdk/lib-dynamodb';
-import { S3Client, ListObjectVersionsCommand, DeleteObjectsCommand } from '@aws-sdk/client-s3';
 import { v4 as uuid } from 'uuid';
 import { dynamodb, TABLE_NAME } from '../utils/dynamodb.js';
 import { hashCapabilityToken, readTokenRow } from '../utils/tokenHash.js';
@@ -899,6 +898,10 @@ export async function deleteAllImageVersions(prefix: string): Promise<number> {
   const bucket = optionalEnv('IMAGES_BUCKET');
   if (!bucket) return 0;
 
+  // Loaded on use (issue #730): most bundles that import this service never
+  // delete a photo, and evaluating the S3 SDK is a cold-start cost.
+  const { S3Client, ListObjectVersionsCommand, DeleteObjectsCommand } =
+    await import('@aws-sdk/client-s3');
   const s3 = new S3Client({ region: process.env.AWS_REGION || 'us-east-1' });
   let keyMarker: string | undefined;
   let versionIdMarker: string | undefined;

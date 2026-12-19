@@ -292,12 +292,19 @@ describe('production IaC commercial-hold invariants', () => {
     // answers 400 TOP_UP_NOT_CONFIGURED. Blank is a complete, safe state for
     // it, which is exactly what the five above cannot be. Its own invariant
     // is below.
+    //
+    // The two `stripe_price_id_gift_*_month` ids (ADR 0028) are excluded for
+    // the same reason: a blank one advertises nothing, because
+    // `giftSubscriptions.plans[].available` is derived from that env var and
+    // POST /billing/gift/checkout answers 400 GIFT_NOT_CONFIGURED. Their
+    // shape is checked in the next test.
     const priceLines = productionVars
       .split('\n')
       .filter(
         (line) =>
           /^stripe_price_id_[a-z0-9_]+\s*=/.test(line.trim()) &&
-          !/^stripe_price_id_identify_top_up\s*=/.test(line.trim())
+          !/^stripe_price_id_identify_top_up\s*=/.test(line.trim()) &&
+          !/^stripe_price_id_gift_[a-z]+_month\s*=/.test(line.trim())
       );
 
     // Seven declared: the five that were live before ADR 0042, plus Garden's
@@ -314,6 +321,20 @@ describe('production IaC commercial-hold invariants', () => {
     expect(blank[0], 'Garden $2.99 and $24.99 ids must be set together').toBe(blank[1]);
   });
 
+  it('sets each production gift-month price id to a price id or leaves it blank', () => {
+    const giftLines = productionVars
+      .split('\n')
+      .filter((line) => /^stripe_price_id_gift_[a-z]+_month\s*=/.test(line.trim()));
+    for (const line of giftLines) {
+      expect(line.trim()).toMatch(
+        /^stripe_price_id_gift_(garden|greenhouse)_month\s*=\s*"(price_[A-Za-z0-9]+)?"$/
+      );
+    }
+    // One line per giftable tier at most, never the same id twice.
+    const ids = giftLines.map((l) => /"([^"]*)"/.exec(l)?.[1]).filter(Boolean);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(giftLines.length).toBeLessThanOrEqual(2);
+  });
   it('leaves the identification top-up price blank or a real price id — never a placeholder', () => {
     // The pack (ADR 0019) is unsold until the owner creates the Stripe price
     // and pastes it here. Both states are legitimate; a half-typed or

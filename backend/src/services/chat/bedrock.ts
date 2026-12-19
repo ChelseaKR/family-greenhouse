@@ -192,7 +192,8 @@ export class ChatTurnDeadlineError extends Error {
  * repo's actual prompt: the system prompt was 2,540 bytes and the six tool
  * schemas serialize to 5,061, together roughly 2,050 tokens — barely half the
  * minimum. (The date rule added for #889 takes the system prompt to 2,916
- * bytes, about 100 tokens more; the conclusion is unchanged.) A breakpoint
+ * bytes, about 100 tokens more, and the treatment-strength rule for #892 to
+ * about 3,175; the conclusion is unchanged.) A breakpoint
  * there would have looked like a fix, changed nothing, and reported nothing.
  *
  * So the breakpoint goes on the LAST content block of the LAST message. The
