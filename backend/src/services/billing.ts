@@ -215,7 +215,7 @@ export interface HouseholdSubscription {
    * The household row's `createdAt`, or `HOUSEHOLD_CREATED_AT_UNKNOWN` for a
    * row that exists without a readable one. Read only by entitlement
    * (`withSeedlingGrandfather` in models/plans.ts): a household created before
-   * the 2026-10-23 Seedling cut keeps 20 plants and 3 members (ADR 0040).
+   * the 2026-10-23 Seedling cut keeps 20 plants (ADR 0040; the member half of that rule ended with ADR 0050).
    * Never written through here (`SubscriptionWriteField` excludes it) and
    * never published by GET /billing/me, which publishes the resulting caps.
    */

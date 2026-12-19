@@ -21,8 +21,8 @@
     "handlers/tasks/handler.ts::resolveCompleterName::catch-swallows-then-shared-return": {
       "reason": "Attribution for a completion record. The email local-part is the documented rendering for an account with no name attribute, and a failed member read renders the same guess. It is persisted as completedByName, so the guess outlives the outage — a cosmetic consequence, not a care-state one; nothing downstream decides anything on it. Logged as completer_name_lookup_failed. A fix would render an explicit unknown on failure; delete this line when it lands.",
       "callers": [
-        "handlers/tasks/handler.ts::completeTask",
         "handlers/tasks/handler.ts::matchTaskSchedule",
+        "handlers/tasks/handler.ts::performCompletion",
         "handlers/tasks/handler.ts::snoozeTask"
       ]
     },
@@ -70,11 +70,12 @@
       "callers": ["handlers/plants/handler.ts::listPhotos"]
     },
     "services/taskService.ts::getTaskCompletions::unpaginated-limit": {
-      "reason": "Recent-history page for one plant, newest first, `limit` defaulting to 20. Every caller wants the top of the list, not all of it: digestReport.gatherLastCare asks for exactly 1 ('when was this last cared for'), and the plant and tag history views render a bounded 'recent care' list. Year in Review, which DOES need every row, deliberately uses the uncapped path (taskService.getHouseholdActivity) after this cap produced a wrong total. The plant passport (createPassportShare) reads 100 and counts the last 90 days from them, and it does not publish the ceiling as a count: when the read comes back full and its oldest entry is still inside the window it freezes `atLeast: true`, and the note it writes says 'at least N'. A read that throws is never frozen at all.",
+      "reason": "Recent-history page for one plant, newest first, `limit` defaulting to 20. Every caller wants the top of the list, not all of it: digestReport.gatherLastCare asks for exactly 1 ('when was this last cared for'), and the plant and tag history views render a bounded 'recent care' list. Year in Review, which DOES need every row, deliberately uses the uncapped path (taskService.getHouseholdActivity) after this cap produced a wrong total. The plant passport (createPassportShare) reads 100 and counts the last 90 days from them, and it does not publish the ceiling as a count: when the read comes back full and its oldest entry is still inside the window it freezes `atLeast: true`, and the note it writes says 'at least N'. A read that throws is never frozen at all. A keyed completion whose occurrence moved (handlers/tasks performCompletion, #666) reads the default 20 to find the newest completion of its own task, the one that moved it; that completion is the newest or close to it. If 20 newer completions of the plant's other tasks pushed it off the page, the 409 says the task changed without naming who, which is true, and asserts nothing false.",
       "callers": [
         "handlers/plantTags/handler.ts::readHistory",
         "handlers/plants/handler.ts::getPlant",
         "handlers/plants/handler.ts::getPlantHistory",
+        "handlers/tasks/handler.ts::performCompletion",
         "services/digestReport.ts::gatherLastCare",
         "services/plantPassport.ts::createPassportShare"
       ]

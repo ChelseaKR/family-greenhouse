@@ -258,7 +258,7 @@ describe('no-card trial lifecycle (ADR 0027)', () => {
       plantCount: 25,
       maxPlants: 20,
       memberCount: 2,
-      maxMembers: 3,
+      maxMembers: null,
     });
 
     const afterCreation = h.sent.slice(sentAtCreation).map((s) => s.name);
@@ -292,7 +292,7 @@ describe('no-card trial lifecycle (ADR 0027)', () => {
 
     const me = await billingMe('user-legacy', 'hh-legacy');
     expect(me.noCardTrial).toBeNull();
-    expect(me.usageDetail).toMatchObject({ maxPlants: 20, maxMembers: 3 });
+    expect(me.usageDetail).toMatchObject({ maxPlants: 20, maxMembers: null });
     expect(h.stripeTouches).toEqual([]);
   });
 

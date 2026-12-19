@@ -327,23 +327,24 @@ describe('free registration with paid activity on hold', () => {
     // (#467), in both locales; the component files hold none of it.
     for (const path of ['landing', 'pricingPage']) {
       const english = catalogCopy('en', path);
-      // 8 plants and 2 people since the 2026-10-23 cut (ADR 0040).
+      // 8 plants since the 2026-10-23 cut (ADR 0040); no member cap since
+      // ADR 0050, so a member figure anywhere here is a retired promise.
       expect(english, `en ${path}.* must state the 8-plant cap`).toMatch(/\b8 plants/i);
-      expect(english, `en ${path}.* must state the 2-member cap`).toMatch(
-        /\b2 (?:household )?members|\b2 people/i
+      expect(english, `en ${path}.* must say everyone in the home is included`).toMatch(
+        /everyone in it/i
       );
       expect(english, `en ${path}.* must not state the retired caps`).not.toMatch(
-        /\b20 plants|\b3 (?:household )?members|\b3 people/i
+        /\b20 plants|\b[23] (?:household )?members|\b[23] people/i
       );
       expect(english, `en ${path}.* must state the one-home cap`).toMatch(/one home/i);
 
       const spanish = catalogCopy('es', path);
       expect(spanish, `es ${path}.* must state the 8-plant cap`).toMatch(/\b8 plantas/i);
-      expect(spanish, `es ${path}.* must state the 2-member cap`).toMatch(
-        /\b2 (?:miembros|personas)/i
+      expect(spanish, `es ${path}.* must say everyone in the home is included`).toMatch(
+        /todas las personas que vivan en él/i
       );
       expect(spanish, `es ${path}.* must not state the retired caps`).not.toMatch(
-        /\b20 plantas|\b3 (?:miembros|personas)/i
+        /\b20 plantas|\b[23] (?:miembros|personas)/i
       );
       expect(spanish, `es ${path}.* must state the one-home cap`).toMatch(/un hogar/i);
     }
@@ -355,12 +356,12 @@ describe('free registration with paid activity on hold', () => {
       'frontend/src/i18n/locales/en/translation.json',
     ]) {
       const source = readFileSync(resolve(repositoryRoot, relativePath), 'utf8');
-      // The free tier is "a couple and their plants" (ADR 0014): one home,
-      // two hands, eight plants since the ADR 0040 cut. Every acquisition
-      // surface says so.
+      // The free tier is one home, everyone in it and eight plants (ADR 0040
+      // for the plants, ADR 0050 for the people). Every acquisition surface
+      // says so.
       expect(source, `${relativePath} must state the 8-plant cap`).toMatch(/\b8 plants/i);
-      expect(source, `${relativePath} must state the 2-member cap`).toMatch(
-        /\b2 (?:household )?members|\b2 people/i
+      expect(source, `${relativePath} must say everyone in the home is included`).toMatch(
+        /everyone in it/i
       );
       expect(source, `${relativePath} must state the one-home cap`).toMatch(/one home/i);
     }
@@ -419,8 +420,12 @@ describe('free registration with paid activity on hold', () => {
 
     // The API keys description moved to the catalogs as well, so it is read
     // there; the component must not have grown a second copy of the claim.
-    expect(pricingCopy[0]).toMatch(/existing API-key entitlement/i);
-    expect(pricingCopy[1]).toMatch(/derecho a claves de API que ya tenga el hogar/i);
+    // It names the plans that include keys (ADR 0052) and so promises none to
+    // a free account. It used to say availability depended on "the
+    // household's existing API-key entitlement; paid plan changes are paused",
+    // which was written for the commercial hold and outlived it.
+    expect(pricingCopy[0]).toMatch(/Read-only keys come with Garden and Greenhouse/);
+    expect(pricingCopy[1]).toMatch(/Las claves de solo lectura vienen con Garden y Greenhouse/);
     expect(apiKeys).not.toMatch(/entitlement/i);
     for (const copy of pricingCopy) expect(copy).not.toMatch(/free-account entitlement/i);
     expect(pricingCopy[0]).toMatch(/current plan limits/i);

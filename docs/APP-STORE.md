@@ -157,7 +157,7 @@ push paragraph is true of build 4001 onward only (made with
 > • Report an answer that looks wrong and we review it.
 >
 > ACCOUNTS AND PRICING
-> Family Greenhouse is free to download, and the free Seedling plan covers one home with up to 2 people and 8 plants. Garden and Greenhouse are optional auto-renewing subscriptions, available in the app through In-App Purchase, and one plan covers the whole household. Garden is billed yearly or monthly, and adds up to 200 plants, any number of people, the plant care assistant, and sitter links of up to 90 days. Greenhouse is billed monthly, and adds any number of homes. Payment is charged to your Apple ID when you confirm. A subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. Manage or cancel it in your Apple ID's subscription settings.
+> Family Greenhouse is free to download, and the free Seedling plan covers one home with everyone in it and up to 8 plants. Garden and Greenhouse are optional auto-renewing subscriptions, available in the app through In-App Purchase, and one plan covers the whole household. Garden is billed yearly or monthly, and adds up to 200 plants, the plant care assistant, and sitter links of up to 90 days. Greenhouse is billed monthly, and adds any number of homes. Payment is charged to your Apple ID when you confirm. A subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. Manage or cancel it in your Apple ID's subscription settings.
 >
 > Terms of Use: https://familygreenhouse.net/legal/terms
 >

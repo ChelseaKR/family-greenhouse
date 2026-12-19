@@ -91,7 +91,7 @@ describe('landing hero', () => {
     const text = heroColumn().textContent ?? '';
     expect(text).toMatch(/no credit card/i);
     expect(text).toMatch(/14 days of Garden/);
-    expect(text).toMatch(/2 people and 8 plants/);
+    expect(text).toMatch(/everyone in your home and up to 8 plants/);
     // The emailed code is still named, so nobody is surprised by it mid-flow.
     expect(text).toMatch(/code we send/i);
     expect(text).not.toMatch(/five minutes/i);
@@ -120,5 +120,22 @@ describe('landing hero', () => {
     column.appendChild(extra);
     // The sabotage applied: the counter now sees two controls.
     expect(heroControls(column)).toHaveLength(2);
+  });
+});
+
+describe('landing: beyond the basics', () => {
+  it('leads with plant tags, and names the plan they come with', () => {
+    renderLanding();
+    const label = screen.getByText('A tag in the pot');
+    const item = label.closest('li, div') as HTMLElement;
+    const body = item.parentElement?.textContent ?? '';
+    // No account is the point of a tag (ADR 0016); Garden is where it is sold
+    // (`plantTags` in the plan catalog). A band that dropped either would be
+    // promising the free plan something the app refuses.
+    expect(body).toMatch(/no account and no app/);
+    expect(body).toMatch(/Plant tags come with Garden/);
+    // It is the first differentiator, ahead of the weather nudges.
+    const weather = screen.getByText('Weather-aware nudges');
+    expect(label.compareDocumentPosition(weather) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

@@ -699,6 +699,8 @@ export async function completeTaskWithOutcome(
   opts?: {
     /** Double-care: the other member's completion this one knowingly duplicates. */
     duplicateOfCompletionId?: string;
+    /** Offline-queue idempotency key, recorded on the completion row (#666). */
+    clientRequestId?: string;
   }
 ): Promise<CompleteTaskOutcome | null> {
   const task = await getTask(householdId, taskId);
@@ -782,6 +784,7 @@ export async function completeTaskWithOutcome(
     completedAt: now.toISOString(),
     notes: notes || null,
     duplicateOfCompletionId: opts?.duplicateOfCompletionId ?? null,
+    ...(opts?.clientRequestId ? { clientRequestId: opts.clientRequestId } : {}),
   };
 
   const completionItem: DynamoDBItem = {
@@ -990,6 +993,7 @@ export async function getTaskCompletions(
     completedAt: item.completedAt as string,
     notes: item.notes as string | null,
     duplicateOfCompletionId: (item.duplicateOfCompletionId as string | null) ?? null,
+    ...(typeof item.clientRequestId === 'string' ? { clientRequestId: item.clientRequestId } : {}),
   }));
 }
 

@@ -275,16 +275,31 @@ export const importPlantsSchema = z.object({
   plants: z.array(importPlantSchema).min(1).max(100),
 });
 
-export const completeTaskSchema = z.object({
-  notes: z.string().max(500).optional(),
-  // Occurrence token used by the app and integrations to make a retry after
-  // a lost response a no-op instead of completing the next recurrence too.
-  expectedNextDue: z.string().datetime().optional(),
-  // Double-care: when another member completed the same care inside the
-  // detection window the endpoint answers 409 DUPLICATE_CARE and logs
-  // nothing; the client re-submits with this flag to log it anyway.
-  confirmDuplicate: z.boolean().optional(),
-});
+export const completeTaskSchema = z
+  .object({
+    notes: z.string().max(500).optional(),
+    // Occurrence token used by the app and integrations to make a retry after
+    // a lost response a no-op instead of completing the next recurrence too.
+    expectedNextDue: z.string().datetime().optional(),
+    // Double-care: when another member completed the same care inside the
+    // detection window the endpoint answers 409 DUPLICATE_CARE and logs
+    // nothing; the client re-submits with this flag to log it anyway.
+    confirmDuplicate: z.boolean().optional(),
+    // Offline queue (#666): one key per completion, resent on every attempt.
+    // A repeat with the same key and request returns the first answer and
+    // writes nothing; a stale occurrence is answered 409 TASK_CONFLICT rather
+    // than the unkeyed 200 no-op. Carried in the body, not a header, so the
+    // browser needs no new CORS preflight allowance.
+    idempotencyKey: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{16,64}$/)
+      .optional(),
+  })
+  // Conflict detection needs the occurrence the client saw.
+  .refine((body) => body.idempotencyKey === undefined || body.expectedNextDue !== undefined, {
+    message: 'expectedNextDue is required with idempotencyKey',
+    path: ['expectedNextDue'],
+  });
 
 // Why the task was snoozed — feeds the activity feed ("snoozed (rain
 // expected)") and lets climate-aware skip suggestions tag their snoozes.

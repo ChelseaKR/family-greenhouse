@@ -76,9 +76,10 @@ describe('day 10', () => {
 
   it('is honest about caps, not deletions, with figures from the plan catalog', () => {
     const plants = PLANS.seedling.limits.plants as number;
-    const members = PLANS.seedling.limits.members as number;
     expect(email.text).toContain(`Seedling holds up to ${plants} active plants`);
-    expect(email.text).toContain(`up to ${members} in a household`);
+    // Seedling has no member cap (ADR 0050), so the email states none.
+    expect(PLANS.seedling.limits.members).toBeNull();
+    expect(email.text).not.toMatch(/up to \d+ in a household/);
     expect(email.text).toContain('Everything you have made stays');
     expect(email.text).toContain('nothing will be charged');
     expect(email.text).not.toMatch(/delet(e|ed|ion)s? (your|all|them)/i);
@@ -100,7 +101,8 @@ describe('day 14', () => {
     expect(email.text).toContain('No card was on file, and nothing was charged');
   });
   it('states an over-cap household keeps everything, with its own counts', () => {
-    // Created after the 2026-10-23 cut: Seedling's caps are 8 and 2 (ADR 0040).
+    // Created after the 2026-10-23 cut: Seedling's plant cap is 8 (ADR 0040).
+    // People are never over anything (ADR 0050).
     const over = composeTrialLifecycleEmail(
       ctx({
         kind: 'trial_day14',
@@ -110,9 +112,7 @@ describe('day 14', () => {
     );
     expect(over.text).toContain('Seedling holds up to 8 active plants');
     expect(over.text).toContain('You have 9 active plants, more than Seedling’s 8. They all stay.');
-    expect(over.text).toContain(
-      'Your household has 3 people, more than Seedling’s 2. They all stay.'
-    );
+    expect(over.text).not.toContain('Your household has 3 people, more than');
     expect(email.text).not.toContain('more than Seedling');
   });
   it('names the grandfathered caps to a household created before the cut (ADR 0040)', () => {
@@ -120,7 +120,7 @@ describe('day 14', () => {
     const before = composeTrialLifecycleEmail(
       ctx({ kind: 'trial_day14', householdCreatedAt: '2026-10-01T10:00:00.000Z', facts })
     );
-    // 9 plants and 3 people are inside 20 and 3: nothing is over.
+    // 9 plants are inside 20, and people are uncapped: nothing is over.
     expect(before.text).toContain('Seedling holds up to 20 active plants');
     expect(before.text).not.toContain('more than Seedling');
     const over = composeTrialLifecycleEmail(
@@ -133,9 +133,7 @@ describe('day 14', () => {
     expect(over.text).toContain(
       'You have 31 active plants, more than Seedling’s 20. They all stay.'
     );
-    expect(over.text).toContain(
-      'Your household has 5 people, more than Seedling’s 3. They all stay.'
-    );
+    expect(over.text).not.toContain('Your household has 5 people, more than');
   });
   it('does not claim an over-cap state it could not read', () => {
     const unknown = composeTrialLifecycleEmail(

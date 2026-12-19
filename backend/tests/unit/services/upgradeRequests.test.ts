@@ -102,8 +102,10 @@ describe('resolveTargetPlan', () => {
   it('names the lowest tier that includes a fixed-tier feature', async () => {
     const { resolveTargetPlan } = await import('../../../src/services/upgradeRequests.js');
     expect(resolveTargetPlan('chat', 'seedling')).toBe('garden');
-    expect(resolveTargetPlan('api_keys', 'seedling')).toBe('greenhouse');
-    expect(resolveTargetPlan('api_keys', 'garden')).toBe('greenhouse');
+    // Read-only keys start at Garden (ADR 0052), so that is what an ask for
+    // API keys names, and a Garden household already has them.
+    expect(resolveTargetPlan('api_keys', 'seedling')).toBe('garden');
+    expect(resolveTargetPlan('api_keys', 'garden')).toBeNull();
     expect(resolveTargetPlan('greenhouse_plan', 'garden')).toBe('greenhouse');
   });
 
@@ -150,19 +152,13 @@ describe('resolveTargetPlan', () => {
     expect(resolveTargetPlan('plant_cap', 'seedling')).toBe('garden');
     expect(resolveTargetPlan('plant_cap', 'garden')).toBe('greenhouse');
     expect(resolveTargetPlan('plant_cap', 'greenhouse')).toBeNull();
-    // The first tier that actually adds seats is the answer — whichever that
-    // is in the catalog. Since ADR 0014 a cap is a `Limit`, so `null`
-    // (unlimited) is the HIGHEST ceiling, not a missing one: Garden's
-    // unlimited membership genuinely raises Seedling's three.
-    const seedlingMembers = PLANS.seedling.limits.members;
-    const gardenMembers = PLANS.garden.limits.members;
-    const gardenAddsSeats = isUnlimited(gardenMembers)
-      ? !isUnlimited(seedlingMembers)
-      : !isUnlimited(seedlingMembers) && gardenMembers > seedlingMembers;
-    expect(resolveTargetPlan('member_cap', 'seedling')).toBe(
-      gardenAddsSeats ? 'garden' : 'greenhouse'
-    );
-    expect(resolveTargetPlan('member_cap', 'greenhouse')).toBeNull();
+    // Members are unlimited on every tier since ADR 0050, so no tier adds
+    // seats and there is nothing to ask an admin to buy: the answer is null
+    // from every plan, which the service turns into "already included".
+    for (const id of ['seedling', 'garden', 'greenhouse'] as const) {
+      expect(isUnlimited(PLANS[id].limits.members), id).toBe(true);
+      expect(resolveTargetPlan('member_cap', id), id).toBeNull();
+    }
   });
 });
 
@@ -225,7 +221,7 @@ describe('requestUpgrade — admin resolution', () => {
   });
 
   it('names the specific feature in both the email and the push', async () => {
-    const { emailNotifier, notifier } = await setup({ planId: 'garden' });
+    const { emailNotifier, notifier } = await setup({ planId: 'seedling' });
     const { requestUpgrade } = await import('../../../src/services/upgradeRequests.js');
 
     await requestUpgrade(request({ feature: 'api_keys' }));
@@ -233,7 +229,7 @@ describe('requestUpgrade — admin resolution', () => {
     const [email] = vi.mocked(emailNotifier.sendEmail).mock.calls[0];
     expect(email.subject).toBe('Sam asked to upgrade The Kelly-Reifs');
     expect(email.text).toContain('API keys');
-    expect(email.text).toContain('Greenhouse plan');
+    expect(email.text).toContain('Garden plan');
     const [, push] = vi.mocked(notifier.sendToUser).mock.calls[0];
     expect(push.title).toBe('Sam asked to upgrade The Kelly-Reifs');
     expect(push.body).toContain('API keys');

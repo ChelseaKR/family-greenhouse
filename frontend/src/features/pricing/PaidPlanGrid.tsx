@@ -126,6 +126,7 @@ const FEATURE_BULLETS: ReadonlyArray<FeatureBullet> = [
     after: 'pricing.featureUnlimitedMembers',
   },
   { flag: 'chat', key: 'pricing.featureChat' },
+  { flag: 'apiKeysRead', key: 'pricing.featureApiRead' },
   { flag: 'apiKeys', key: 'pricing.featureApiAccess' },
 ];
 
