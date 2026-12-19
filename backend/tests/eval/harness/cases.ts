@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { REPO_ROOT } from './cost.js';
 
-export const CASESET_VERSION = 'generation-cases-2026-09-19.1';
+export const CASESET_VERSION = 'generation-cases-2026-12-19.1';
 
 export type GenClass =
   | 'grounded-care'

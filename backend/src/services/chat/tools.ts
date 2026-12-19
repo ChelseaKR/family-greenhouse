@@ -194,7 +194,7 @@ const getHouseholdClimate: ToolDefinition = {
 const searchCareKnowledge: ToolDefinition<{ query: string }> = {
   name: 'search_care_knowledge',
   description:
-    "Search the bundled plant-care knowledge base for relevant guidance. Use this for general plant-care questions (watering, light, humidity, pests, repotting, fertilizing, seasonal care, troubleshooting yellow leaves, brown tips, root rot, propagation). Don't use this for questions about the user's specific plants — those use list_household_plants. Returns the top 3 relevant article excerpts with titles + content.",
+    'Search the bundled plant-care knowledge base for relevant guidance. Use this for general plant-care questions (watering, light, humidity, pests, repotting, fertilizing, seasonal care, troubleshooting yellow leaves, brown tips, root rot, propagation). Returns the top 3 relevant article excerpts with titles + content.',
   input_schema: {
     type: 'object',
     properties: {
