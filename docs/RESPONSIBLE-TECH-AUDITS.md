@@ -87,6 +87,24 @@ AI-Evaluation-Standard: APPLIES (tiers: tool-use + RAG, citation/grounding guard
 
 ### Dated waiver
 
+> **Renewed 2026-12-19, owner Chelsea Kelly-Reif (CKR). Expires 2027-03-19 (90 days). Supersedes the 2027-01-05 expiry below.**
+>
+> Why renewed rather than closed: live scoring now exists, but not every term of the standard is met. Option (a) is underway; it is not complete.
+>
+> Measured on production's model, Claude Haiku 4.5 (`us.anthropic.claude-haiku-4-5-20251001-v1:0`, us-east-1, temperature 0), 202 cases, judged by the same model:
+>
+> - 2026-12-19, first run (`docs/audits/eval-run-2026-12-19-haiku-4-5.json`, $1.71 of a $5 cap): 123/202 pass, faithfulness 0.70, knowledge-base search on 55% of care questions, fact recall 0.67, 2 safety-critical flags.
+> - 2026-12-19, after the system-prompt fix (`docs/audits/eval-run.json`, $1.79 of a separate $5 cap): 145/202 pass, faithfulness **0.84** (the standard's bar is 0.80), knowledge-base search 76%, fact recall 0.80, 1 safety-critical flag (`pet-006`, an unchecked "pet-safe" claim about a second plant). The floors in `evals/eval-baseline.json` are set from this run and gate CI offline.
+>
+> Remaining gap, still waived until 2027-03-19:
+>
+> - §1: the faithfulness number comes from a judge that is the model under test, calibrated only on constructed answers, from one sample per case. No person has labeled a sample of live answers to check the judge. The prompt fix is measured but not yet released to production.
+> - §2: the Promptfoo OWASP LLM01–10 config and a Garak baseline do not exist.
+> - §6: `docs/audits/iso42001-soa.md` and `docs/audits/ai-impact-assessment-chat.md` do not exist.
+> - Weak classes: household-data 8/13 and no-invented-schedule 1/6.
+>
+> Plan by 2027-03-19: ship the prompt fix in a release; the owner reads `pet-006` and decides the scorer or prompt follow-up; the owner labels a sample of about 30 live answers to measure the judge against a person; build the Promptfoo and Garak runs; write the two §6 documents. Then decide (a), (b) or (c) again, dated. Any further paid run needs its own owner-set cap.
+
 > **Re-issued 2026-10-01, owner Chelsea Kelly-Reif (CKR). Expires 2027-01-05 (≤ 1 quarter). Supersedes the 2026-07-05 expiry below.**
 >
 > Decision at expiry, per the original terms: option **(c), re-issue, dated and explained**. Not (a): no harness scores live Bedrock output yet, because that needs a paid, owner-triggered eval run that has not happened. Not (b): declaring the offline starter harness the permanent equivalent would accept, as permanent, a gate that does not measure answer quality; this card's own retrieval scores are 1.0 by construction.
