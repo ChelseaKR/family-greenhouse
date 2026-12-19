@@ -71,9 +71,12 @@ const EMBED_MODEL_ID = 'amazon.titan-embed-text-v2:0';
  * The spend engagement this invocation belongs to. Each one is an owner decision with its own cap:
  * #687 ($25 total, closed at $6.11; its ledger lines carry no `engagement` field) and #891, the
  * Haiku 4.5 re-run, decided 2026-12-19: a single run under a hard $5 cap, refusing to start when
- * the estimate is $4 or more. Only this engagement's own ledger lines count against its cap.
+ * the estimate is $4 or more (spent $1.71). Then '891-haiku-4-5-prompt', decided 2026-12-19 after
+ * that run missed the 0.80 faithfulness bar: "fix the prompt, rerun", ONE more run under its own
+ * hard $5 cap, again refusing at an estimate of $4 or more. Only this engagement's own ledger lines
+ * count against its cap.
  */
-const ENGAGEMENT = { id: '891-haiku-4-5', capUsd: 5, refuseEstimateAboveUsd: 3.99 };
+const ENGAGEMENT = { id: '891-haiku-4-5-prompt', capUsd: 5, refuseEstimateAboveUsd: 3.99 };
 
 const path = (p: string) => resolve(REPO_ROOT, p);
 const CASSETTE = path('evals/generation/cassettes/live-run.json');
