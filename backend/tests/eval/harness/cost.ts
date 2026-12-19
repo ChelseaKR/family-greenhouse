@@ -23,9 +23,13 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(HERE, '../../../..');
 
-/** The owner's total cap for everything run against Bedrock. */
+/**
+ * The ceiling no cap can be configured above: the owner's $25 total for the
+ * first engagement (#687). A later engagement passes its own, lower cap and
+ * refusal threshold (see `LiveRunOptions.capUsd` / `refuseEstimateAboveUsd`).
+ */
 export const HARD_CAP_USD = 25;
-/** The run refuses to start when its own estimate exceeds this. */
+/** The run refuses to start when its own estimate exceeds this, unless a lower threshold is passed. */
 export const REFUSE_ESTIMATE_ABOVE_USD = 20;
 
 /**
@@ -332,20 +336,28 @@ export class EstimateTooHighError extends Error {
 export function assertEstimateWithinBudget(
   estimate: Estimate,
   limitUsd = REFUSE_ESTIMATE_ABOVE_USD,
-  priorSpentUsd = 0
+  priorSpentUsd = 0,
+  capUsd = HARD_CAP_USD
 ): void {
   if (!Number.isFinite(estimate.totalUsd)) {
     throw new EstimateTooHighError(Number.POSITIVE_INFINITY, limitUsd);
   }
   if (estimate.totalUsd > limitUsd) throw new EstimateTooHighError(estimate.totalUsd, limitUsd);
-  if (priorSpentUsd + estimate.totalUsd > HARD_CAP_USD) {
-    throw new EstimateTooHighError(priorSpentUsd + estimate.totalUsd, HARD_CAP_USD);
+  if (priorSpentUsd + estimate.totalUsd > capUsd) {
+    throw new EstimateTooHighError(priorSpentUsd + estimate.totalUsd, capUsd);
   }
 }
 
-export function formatEstimate(e: Estimate, modelId: string): string {
+export function formatEstimate(
+  e: Estimate,
+  modelId: string,
+  limits: { refuseAboveUsd: number; capUsd: number } = {
+    refuseAboveUsd: REFUSE_ESTIMATE_ABOVE_USD,
+    capUsd: HARD_CAP_USD,
+  }
+): string {
   return [
-    `Estimated cost of the live eval on ${modelId}: $${e.totalUsd.toFixed(2)}  (refuses above $${REFUSE_ESTIMATE_ABOVE_USD}; hard stop at $${HARD_CAP_USD})`,
+    `Estimated cost of the live eval on ${modelId}: $${e.totalUsd.toFixed(2)}  (refuses above $${limits.refuseAboveUsd}; hard stop at $${limits.capUsd})`,
     `  generation  $${e.generationUsd.toFixed(2)}   judge  $${e.judgeUsd.toFixed(2)}   calibration  $${e.calibrationUsd.toFixed(2)}   embeddings  $${e.embedUsd.toFixed(4)}`,
     `  ~${e.inputTokens.toLocaleString()} input tokens, ~${e.outputTokens.toLocaleString()} output tokens (${e.basis})`,
     ...e.assumptions.map((a) => `  - ${a}`),

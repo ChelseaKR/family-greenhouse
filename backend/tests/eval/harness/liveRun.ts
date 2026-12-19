@@ -56,7 +56,9 @@ import {
 } from './transport.js';
 import type { RetrievedChunk } from '../../../src/services/chat/corpus.js';
 
-export const CONFIRM_PHRASE = 'I-ACCEPT-SPEND-UP-TO-25-USD';
+/** The confirmation a run needs. It names the cap the run is held to, so a phrase typed for a smaller cap cannot approve a bigger one. */
+export const confirmPhraseFor = (capUsd: number): string => `I-ACCEPT-SPEND-UP-TO-${capUsd}-USD`;
+export const CONFIRM_PHRASE = confirmPhraseFor(HARD_CAP_USD);
 
 export interface RunSystem {
   system: string;
@@ -92,6 +94,8 @@ export interface LiveRunOptions {
   mode: 'estimate' | 'run';
   confirm: string | undefined;
   capUsd?: number;
+  /** The estimate above which the run refuses to start; defaults to REFUSE_ESTIMATE_ABOVE_USD and is never above the cap. */
+  refuseEstimateAboveUsd?: number;
   concurrency?: number;
   io: LiveRunIO;
   systemPromptSha256: string;
@@ -225,14 +229,19 @@ export async function buildEstimate(o: LiveRunOptions): Promise<Estimate> {
 
 export async function runLive(o: LiveRunOptions): Promise<LiveRunOutcome> {
   const cap = o.capUsd ?? HARD_CAP_USD;
+  if (!(cap > 0) || cap > HARD_CAP_USD) {
+    throw new RangeError(`cap must be in (0, ${HARD_CAP_USD}] USD, got ${cap}`);
+  }
+  const refuseAbove = Math.min(o.refuseEstimateAboveUsd ?? REFUSE_ESTIMATE_ABOVE_USD, cap);
   const { io } = o;
   const estimate = await buildEstimate(o);
-  io.log(formatEstimate(estimate, o.modelId));
-  assertEstimateWithinBudget(estimate, REFUSE_ESTIMATE_ABOVE_USD, io.priorSpentUsd);
+  io.log(formatEstimate(estimate, o.modelId, { refuseAboveUsd: refuseAbove, capUsd: cap }));
+  assertEstimateWithinBudget(estimate, refuseAbove, io.priorSpentUsd, cap);
   if (o.mode === 'estimate') return { status: 'estimated', estimate };
 
-  if (o.confirm !== CONFIRM_PHRASE) {
-    throw new Error(`Refusing to spend: set EVAL_LIVE_CONFIRM=${CONFIRM_PHRASE} to run.`);
+  const phrase = confirmPhraseFor(cap);
+  if (o.confirm !== phrase) {
+    throw new Error(`Refusing to spend: set EVAL_LIVE_CONFIRM=${phrase} to run.`);
   }
   if (io.priorLiveRunOnRecord && process.env.EVAL_LIVE_ALLOW_RERUN !== '1') {
     throw new Error(

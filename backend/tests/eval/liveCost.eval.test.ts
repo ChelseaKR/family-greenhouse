@@ -67,7 +67,13 @@ import {
   worstCaseCallUsd,
   type LedgerEntry,
 } from './harness/cost.js';
-import { CONFIRM_PHRASE, replayAll, runLive, type LiveRunOptions } from './harness/liveRun.js';
+import {
+  CONFIRM_PHRASE,
+  confirmPhraseFor,
+  replayAll,
+  runLive,
+  type LiveRunOptions,
+} from './harness/liveRun.js';
 import { ANCHOR_IDENTITY_THRESHOLD, assertNotAnAnchorVector } from './harness/rig.js';
 import { JUDGE_VERSION } from './harness/judge.js';
 import { LiveMeter, ThrottledError, type BedrockLike, type Cassette } from './harness/transport.js';
@@ -184,6 +190,16 @@ describe('prices come from a dated source, never a guess', () => {
       outputPerMTok: 16.5,
     });
     expect(costUsd(MODEL, { inputTokens: 1_000_000, outputTokens: 1_000_000 })).toBeCloseTo(18, 10);
+  });
+  it("Haiku 4.5 global is $1 in / $5 out; production's us. profile carries the 1.10x", () => {
+    expect(priceFor('global.anthropic.claude-haiku-4-5-20251001-v1:0')).toMatchObject({
+      inputPerMTok: 1,
+      outputPerMTok: 5,
+    });
+    expect(priceFor('us.anthropic.claude-haiku-4-5-20251001-v1:0')).toMatchObject({
+      inputPerMTok: 1.1,
+      outputPerMTok: 5.5,
+    });
   });
   it('an unknown model id has no price and the run refuses to start on it', () => {
     expect(() => priceFor('anthropic.claude-sonnet-5')).toThrow(UnknownPriceError);
@@ -313,6 +329,62 @@ describe('the $25 cap is a hard stop', () => {
     expect(h.cassette()?.spend.calls).toBe(callsAtAbort);
     const booked = h.ledger.reduce((s, e) => s + e.costUsd, 0);
     expect(booked).toBeCloseTo(results.spend.totalUsd, 6);
+  });
+  it('a lower engagement cap ($5, #891) holds: the run aborts at it, and the results record it', async () => {
+    // $3 per call: the probe is $3, the first case takes the total to $6, past $5, and nothing runs after it.
+    const bedrock = fakeBedrock({ inputTokens: 1_000_000, outputTokens: 100 });
+    const h = harness({ capUsd: 5, confirm: confirmPhraseFor(5) }, bedrock);
+    const out = await runLive(h.opts);
+    expect(out.status).toBe('aborted');
+    const callsAtAbort = bedrock.invokeCalls;
+    expect(callsAtAbort).toBe(2);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(bedrock.invokeCalls).toBe(callsAtAbort);
+    const results = h.results() as {
+      reason: string;
+      spend: { capUsd: number; cumulativeUsd: number };
+    };
+    expect(results.reason).toMatch(/spend cap/);
+    expect(results.spend.capUsd).toBe(5);
+    const booked = h.ledger.reduce((s, e) => s + e.costUsd, 0);
+    expect(booked).toBeCloseTo(results.spend.cumulativeUsd, 6);
+  });
+  it('the confirmation names the cap: the $25 phrase does not approve a $5 run, nor the reverse', async () => {
+    expect(CONFIRM_PHRASE).toBe('I-ACCEPT-SPEND-UP-TO-25-USD');
+    expect(confirmPhraseFor(5)).toBe('I-ACCEPT-SPEND-UP-TO-5-USD');
+    const bedrock = fakeBedrock();
+    await expect(
+      runLive(harness({ capUsd: 5, confirm: CONFIRM_PHRASE }, bedrock).opts)
+    ).rejects.toThrow(/EVAL_LIVE_CONFIRM=I-ACCEPT-SPEND-UP-TO-5-USD/);
+    await expect(runLive(harness({ confirm: confirmPhraseFor(5) }, bedrock).opts)).rejects.toThrow(
+      /EVAL_LIVE_CONFIRM=I-ACCEPT-SPEND-UP-TO-25-USD/
+    );
+    expect(bedrock.invokeCalls).toBe(0);
+  });
+  it('a run cap can never be configured above $25, and the refusal threshold never above the cap', async () => {
+    const bedrock = fakeBedrock();
+    await expect(runLive(harness({ capUsd: 25.01 }, bedrock).opts)).rejects.toThrow(RangeError);
+    // An estimate of a few cents passes the default $20 threshold but not a $0.05 cap, even when
+    // a higher refusal threshold is asked for.
+    const h = harness(
+      { capUsd: 0.05, refuseEstimateAboveUsd: 20, confirm: confirmPhraseFor(0.05) },
+      bedrock
+    );
+    const est = await runLive({ ...h.opts, mode: 'estimate', capUsd: 25 });
+    expect(est.status).toBe('estimated');
+    const total = (est as { estimate: { totalUsd: number } }).estimate.totalUsd;
+    expect(total).toBeGreaterThan(0.05);
+    await expect(runLive(h.opts)).rejects.toThrow(EstimateTooHighError);
+    expect(h.logs.join('\n')).toMatch(/refuses above \$0\.05; hard stop at \$0\.05\)/);
+    expect(bedrock.invokeCalls).toBe(0);
+  });
+  it('the estimate refuses at a lower threshold passed for the engagement ($3.99 under a $5 cap)', () => {
+    const e = { totalUsd: 4.0 } as Parameters<typeof assertEstimateWithinBudget>[0];
+    expect(() => assertEstimateWithinBudget(e, 3.99, 0, 5)).toThrow(EstimateTooHighError);
+    expect(() => assertEstimateWithinBudget({ ...e, totalUsd: 3.5 }, 3.99, 0, 5)).not.toThrow();
+    expect(() => assertEstimateWithinBudget({ ...e, totalUsd: 3.5 }, 3.99, 2, 5)).toThrow(
+      EstimateTooHighError
+    );
   });
   it('worst-case reservations are sized from the request and the output cap', () => {
     expect(worstCaseCallUsd(MODEL, 10_000, 1024)).toBeGreaterThan(
