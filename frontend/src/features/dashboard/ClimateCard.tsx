@@ -10,6 +10,7 @@ import { Card } from '@/components/Card';
 import { climateService } from '@/services/climateService';
 import { useActiveHousehold } from '@/hooks/useActiveHousehold';
 import { EmptyClimate } from '@/components/illustrations/EmptyClimate';
+import { formatTemperature } from '@/utils/temperature';
 
 /**
  * Dashboard card surfacing local weather + derived care tips for the active
@@ -28,14 +29,14 @@ import { EmptyClimate } from '@/components/illustrations/EmptyClimate';
  * silence as "no household" and "no location + integration off", so a
  * household whose climate read had failed saw exactly what a household with
  * nothing to report saw. The card's tips include a freeze warning ("Low of
- * X°C tonight. Bring tender plants indoors." — `deriveClimateTips`), and this
+ * X°F (X°C) tonight. Bring tender plants indoors." — `deriveClimateTips`), and this
  * card is the only place on the dashboard that carries it, so its absence
  * reads as "nothing to worry about tonight". Absence of a warning is not
  * evidence of safety — the same rule the analytics "Plants at risk" card
  * follows. See ADR 0010.
  */
 export function ClimateCard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { householdId, householdQuery } = useActiveHousehold();
 
   const { data, isLoading } = useQuery(
@@ -101,7 +102,7 @@ export function ClimateCard() {
           </h3>
           {data.weather ? (
             <p className="mt-1 text-sm text-gray-600">
-              {Math.round(data.weather.tempC)}°C ·{' '}
+              {formatTemperature(data.weather.tempC, i18n.language)} ·{' '}
               {t('climate.card.outdoorHumidity', { percent: Math.round(data.weather.humidity) })}
               {data.weather.description && ` · ${data.weather.description}`}
             </p>

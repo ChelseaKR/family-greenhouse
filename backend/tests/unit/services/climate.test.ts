@@ -85,3 +85,35 @@ describe('deriveClimateTips', () => {
     expect(tips.length).toBeGreaterThanOrEqual(2);
   });
 });
+
+// American English: the tip text leads with °F and keeps °C in parentheses.
+// The frost and heat lines themselves stay in Celsius (FROST_LOW_C, HEAT_HIGH_C).
+describe('deriveClimateTips — temperatures', () => {
+  it('writes the frost low as °F first with °C in parentheses', () => {
+    const tips = deriveClimateTips({
+      ...base,
+      forecast: [{ date: 'd', minC: -0.6, maxC: 9, humidity: 50 }],
+    });
+    expect(tips.map((t) => t.message)).toContain(
+      'Low of 30°F (-1°C) tonight. Bring tender plants indoors.'
+    );
+  });
+
+  it('writes the heat reading as °F first with °C in parentheses', () => {
+    const tips = deriveClimateTips({ ...base, tempC: 35 });
+    expect(tips.map((t) => t.message)).toContain(
+      'Hot today: 95°F (35°C). Check soil moisture more often than usual.'
+    );
+  });
+
+  it('never prints a Celsius-only temperature', () => {
+    for (const tempC of [-8, 0.4, 33, 41]) {
+      for (const minC of [-12, -0.4, 4.9]) {
+        const snapshot = { ...base, tempC, forecast: [{ date: 'd', minC, maxC: 9, humidity: 50 }] };
+        for (const tip of deriveClimateTips(snapshot)) {
+          expect(tip.message.replace(/-?\d+°F \(-?\d+°C\)/g, '')).not.toMatch(/°/);
+        }
+      }
+    }
+  });
+});

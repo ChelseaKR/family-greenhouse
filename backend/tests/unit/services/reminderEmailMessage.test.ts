@@ -317,7 +317,7 @@ describe('composeReminderMessage — rows', () => {
     expect(html).toContain('covering for Sam, who is away until June 9, 2026');
     expect(html).toContain('Outside today');
     expect(html).toContain('Rain is forecast for your area');
-    expect(html).toContain('A low of 2°C is forecast tonight');
+    expect(html).toContain('A low of 36°F (2°C) is forecast tonight');
   });
 
   it('says nothing about the weather when the forecast could not be read', () => {

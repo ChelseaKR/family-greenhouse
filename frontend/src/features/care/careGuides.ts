@@ -255,7 +255,7 @@ export const CARE_GUIDES: CareGuide[] = [
     },
     sections: {
       watering: [
-        'Water a snake plant once the soil has dried out. Illinois Extension says to let it dry completely between waterings, and North Carolina State Extension says to let it dry from spring to autumn. Overwatering is the main reason these plants fail, and the roots rot in soil that stays wet, so a pot with a drainage hole matters.',
+        'Water a snake plant once the soil has dried out. Illinois Extension says to let it dry completely between waterings, and North Carolina State Extension says to let it dry from spring to fall. Overwatering is the main reason these plants fail, and the roots rot in soil that stays wet, so a pot with a drainage hole matters.',
         'In winter, water far less. North Carolina State Extension puts it at once every one to two months. If you are not sure whether it needs water, it almost certainly does not. An [aloe vera](/care/aloe-vera) on the same windowsill also wants to dry out between drinks.',
       ],
       light: [
@@ -435,10 +435,10 @@ export const CARE_GUIDES: CareGuide[] = [
       ],
       sharedCare: [
         'The spider plant is unusually good at shared care because it asks out loud: when it’s thirsty, the leaves visibly droop and dull, and they perk up within hours of watering. That makes “does it need water?” a question anyone in the house can answer at a glance, which is more than you can say for almost any other plant on this list.',
-        'The babies are the other superpower. Each plantlet roots in a glass of water in a week or two, so one healthy plant becomes a windowsill of starter plants for kids, housemates, and the friend who swears they kill everything. (Family Greenhouse can track whose plant each one becomes once it’s potted up, but a labelled jam jar does the job too.)',
+        'The babies are the other superpower. Each plantlet roots in a glass of water in a week or two, so one healthy plant becomes a windowsill of starter plants for kids, roommates, and the friend who swears they kill everything. (Family Greenhouse can track whose plant each one becomes once it’s potted up, but a labeled jar does the job too.)',
       ],
       honestBit: [
-        'My take: this is the best first plant for a household with kids or cats, full stop. It’s non-toxic, it bounces back from neglect, and a child who rooted their own spiderette in a jam jar will water it without being asked. That’s not true of a single other beginner plant I can name.',
+        'My take: this is the best first plant for a household with kids or cats, period. It’s non-toxic, it bounces back from neglect, and a child who rooted their own spiderette in a jar will water it without being asked. That’s not true of a single other beginner plant I can name.',
         'And ignore anyone who calls it dated. The spider plant got filed under “grandma plant” because it’s been quietly surviving in kitchens since the seventies — that’s not a fashion problem, that’s a track record.',
       ],
     },
@@ -591,7 +591,7 @@ export const CARE_GUIDES: CareGuide[] = [
       ],
       sharedCare: [
         'The heartleaf philodendron has the same shared-home trap as pothos: it’s so easy that everyone assumes someone else is handling it, and it limps along on neglect until it doesn’t. The failure mode isn’t a difficult plant — it’s “I thought you watered it.”',
-        'The fix is unglamorous and reliable: one named owner, or an out-loud agreement about who waters on which day. The cuttings root in a glass of water in a week or two, so it’s also a great plant to split between housemates — everyone gets a start, everyone has a reason to keep theirs alive. (Family Greenhouse can track whose vine each cutting becomes, but a labelled jar works too.)',
+        'The fix is unglamorous and reliable: one named owner, or an out-loud agreement about who waters on which day. The cuttings root in a glass of water in a week or two, so it’s also a great plant to split between roommates — everyone gets a start, everyone has a reason to keep theirs alive. (Family Greenhouse can track whose vine each cutting becomes, but a labeled jar works too.)',
       ],
       honestBit: [
         'My take: if you already have a pothos and want a second easy vine that looks a bit more refined, this is the one to get — the heart-shaped leaves are softer and tidier, and it’s every bit as forgiving. Don’t agonise over telling them apart; care for them identically and both will thrive.',
@@ -1074,7 +1074,7 @@ export const CARE_GUIDES: CareGuide[] = [
         'The one rule worth agreeing out loud: whoever waters, waters properly and empties the saucer. The failure mode in a shared house is two small top-ups plus a full soak in the same week, which reads as attentive care and lands as root rot.',
       ],
       honestBit: [
-        'My take: the rubber plant is the most underrated big houseplant there is. People walk straight past it to buy a fiddle leaf fig they’ll kill within the year, when this thing gives you the same look, forgives a missed fortnight, and grows into a proper tree if you let it.',
+        'My take: the rubber plant is the most underrated big houseplant there is. People walk straight past it to buy a fiddle leaf fig they’ll kill within the year, when this thing gives you the same look, forgives two missed weeks, and grows into a proper tree if you let it.',
         'One warning that has nothing to do with the plant and everything to do with your floors: the sap is milky, sticky and it stains. When you prune it — and you will, they get tall fast — put something down first and wear old clothes.',
       ],
     },
@@ -1120,7 +1120,7 @@ export const CARE_GUIDES: CareGuide[] = [
     reviewed: '2026-11-03',
     updated: '2026-11-06',
     summary:
-      'A bird of paradise is the closest thing to a small tree that will live in a flat. It’s genuinely easy to keep alive and genuinely hard to make flower indoors — worth knowing which of those you’re buying it for.',
+      'A bird of paradise is the closest thing to a small tree that will live in an apartment. It’s genuinely easy to keep alive and genuinely hard to make flower indoors — worth knowing which of those you’re buying it for.',
     quickFacts: {
       water: 'Generously in spring and summer; drier in winter',
       light: 'As much bright light as you can give it, including some direct sun',
@@ -1149,7 +1149,7 @@ export const CARE_GUIDES: CareGuide[] = [
         'It can also be grown from seed, but slowly: a seedling usually takes years to reach flowering size. Division is the practical route for a houseplant.',
       ],
       sharedCare: [
-        'This is a plant that changes what it wants twice a year, which is exactly the sort of thing that gets lost between two people. The summer routine and the winter routine are genuinely different, and a housemate who learned the July routine will drown it in January.',
+        'This is a plant that changes what it wants twice a year, which is exactly the sort of thing that gets lost between two people. The summer routine and the winter routine are genuinely different, and a roommate who learned the July routine will drown it in January.',
         'The fix is to write down the rule and not just the date: generous in summer, much less in winter, always check the soil first. A shared note attached to the plant beats one person privately remembering the seasonal switch.',
       ],
       honestBit: [
@@ -1332,7 +1332,7 @@ export const CARE_GUIDES: CareGuide[] = [
       ],
       problems: [
         'Yellow leaves are overwatering, nearly always. Chinese evergreens are slow, quiet plants, so a soggy pot shows up as gradual yellowing rather than sudden collapse — which means it can go on for weeks before anybody notices.',
-        'Curling leaves with brown edges point at dry air, cold, or hard tap water. They dislike being next to a drafty door or above a radiator, and a spot below about 15°C makes them unhappy fast.',
+        'Curling leaves with brown edges point at dry air, cold, or hard tap water. They dislike being next to a drafty door or above a radiator, and a spot below about 59°F (15°C) makes them unhappy fast.',
         'Leggy growth with long bare stems means either not enough light or simply age — older plants naturally lose their lower leaves and go a bit trunk-like. You can cut a leggy stem back hard in spring and it will resprout.',
       ],
       propagation: [
@@ -1417,7 +1417,7 @@ export const CARE_GUIDES: CareGuide[] = [
         'Hold off on real watering until it resists a gentle tug, which usually means it has rooted (often two to four weeks). A fallen leaf can root and sprout a tiny plant on its own if it lands on soil.',
       ],
       sharedCare: [
-        'Jade is the plant most likely to be killed by a well-meaning housemate. It looks like a normal leafy plant rather than obviously a succulent, so the instinct is to water it on the same routine as everything else, and soil that never dries is what rots it.',
+        'Jade is the plant most likely to be killed by a well-meaning roommate. It looks like a normal leafy plant rather than obviously a succulent, so the instinct is to water it on the same routine as everything else, and soil that never dries is what rots it.',
         'If it lives in a shared space, label it or say it plainly: this one gets water only when the soil has dried, and it’s meant to look dry. It’s one of the few plants where “do nothing” is the correct instruction, and it needs saying out loud precisely because it’s so counterintuitive.',
       ],
       honestBit: [
@@ -1502,7 +1502,7 @@ export const CARE_GUIDES: CareGuide[] = [
         'Roots usually show within one to three weeks. Potting several cuttings together gives a fuller plant, and trailing stems that touch the soil will often root where they lie.',
       ],
       sharedCare: [
-        'Ivy is the plant that most rewards somebody actually looking at it. Spider mites are invisible for a fortnight and obvious once they’ve won, so it needs a person who turns a leaf over now and then rather than a person who waters on a timer.',
+        'Ivy is the plant that most rewards somebody actually looking at it. Spider mites are invisible for two weeks and obvious once they’ve won, so it needs a person who turns a leaf over now and then rather than a person who waters on a timer.',
         'If two of you share it, the useful habit isn’t splitting the watering but agreeing that whoever waters also gives it ten seconds of inspection — undersides of leaves, new growth at the tips. That’s the whole maintenance routine, and it only works if it belongs to the job rather than to a particular person.',
       ],
       honestBit: [
@@ -1736,11 +1736,11 @@ export const CARE_GUIDES: CareGuide[] = [
       ],
       sharedCare: [
         'Christmas cactus is the plant most likely to be inherited. They live for decades and get handed down, which means the one in your house may well have a routine that predates you — worth asking about, because these plants really do settle into a spot.',
-        'The shared-care rule here is a seasonal one: from autumn, don’t move it and don’t leave a light on in its room at night. That’s a request other people in the house cannot possibly guess at, so it needs saying rather than assuming. Once the buds are set, it can come back somewhere everyone can see it.',
+        'The shared-care rule here is a seasonal one: from fall, don’t move it and don’t leave a light on in its room at night. That’s a request other people in the house cannot possibly guess at, so it needs saying rather than assuming. Once the buds are set, it can come back somewhere everyone can see it.',
         'The other plants that tend to arrive as holiday gifts have their own guides: the [poinsettia](/care/poinsettia), [amaryllis](/care/amaryllis), [Norfolk Island pine](/care/norfolk-island-pine), [cyclamen](/care/cyclamen) and [kalanchoe](/care/kalanchoe).',
       ],
       honestBit: [
-        'My take: the reason your Christmas cactus doesn’t flower is almost never the watering. It’s that its room has a lamp on in the evening. Six weeks of genuinely dark nights in autumn is the whole trick, and it costs nothing.',
+        'My take: the reason your Christmas cactus doesn’t flower is almost never the watering. It’s that its room has a lamp on in the evening. Six weeks of genuinely dark nights in fall is the whole trick, and it costs nothing.',
         'The other good news is the pet one. The ASPCA lists Christmas cactus as non-toxic to cats and dogs, which puts it in a very small group of plants that flower reliably indoors and are safe at floor level. If you want winter color in a house with animals, this is the pick.',
       ],
     },
@@ -1893,7 +1893,7 @@ export const CARE_GUIDES: CareGuide[] = [
         'Phalaenopsis grows from a single central stem, so it cannot be divided like a clumping plant. For most people, the way to get more orchids is a keiki or a new plant.',
       ],
       sharedCare: [
-        'Orchids get given as gifts, and gift plants are the ones that fall between people. Worse, an orchid that has finished flowering looks like it’s finished full stop, so it quietly gets abandoned on a shelf while still perfectly alive.',
+        'Orchids get given as gifts, and gift plants are the ones that fall between people. Worse, an orchid that has finished flowering looks like it’s finished, period, so it quietly gets abandoned on a shelf while still perfectly alive.',
         'The thing worth sharing isn’t the schedule, it’s the fact that a spent orchid is not a dead orchid. Enormous numbers of them are binned in month three by somebody who didn’t know they reflower. And while we’re dispelling things: the ice-cube trick people pass around isn’t a good idea — a proper soak and a full drain is. An [African violet](/care/african-violet) is the easier flowering plant to start with if the orchid routine feels like too much.',
       ],
       honestBit: [
@@ -1977,7 +1977,7 @@ export const CARE_GUIDES: CareGuide[] = [
       ],
       sharedCare: [
         'Hoyas are ideal for households that travel or forget. It is happiest a little on the dry side, so a missed watering does far less harm than an extra one.',
-        'The one thing worth telling everybody is the flower spur rule. A tidy-minded housemate deadheading the spent flowers and snipping off the “dead-looking twig” underneath will cost you next year’s blooms — and it’s a completely reasonable mistake to make if nobody has ever mentioned it.',
+        'The one thing worth telling everybody is the flower spur rule. A tidy-minded roommate deadheading the spent flowers and snipping off the “dead-looking twig” underneath will cost you next year’s blooms — and it’s a completely reasonable mistake to make if nobody has ever mentioned it.',
       ],
       honestBit: [
         'My take: if you want the trailing look of a pothos but you have a cat that chews, this is the swap. Pothos is toxic and hoya is not, they live happily in similar spots, and the hoya asks for less water. The only real difference is that hoyas grow slowly, so buy one bigger than you think you need.',
@@ -2030,7 +2030,7 @@ export const CARE_GUIDES: CareGuide[] = [
     reviewed: '2026-11-03',
     updated: '2026-11-06',
     summary:
-      'The nerve plant is the drama queen of small houseplants: it faints flat when it gets thirsty and springs back up within hours of a drink. Once you know the fainting is theatre rather than death, it’s easy — and the ASPCA lists it as non-toxic to cats and dogs.',
+      'The nerve plant is the drama queen of small houseplants: it faints flat when it gets thirsty and springs back up within hours of a drink. Once you know the fainting is theater rather than death, it’s easy — and the ASPCA lists it as non-toxic to cats and dogs.',
     quickFacts: {
       water: 'About twice a week; keep the soil moist but never waterlogged',
       light: 'Bright to medium light; no direct sun',
@@ -2133,7 +2133,7 @@ export const CARE_GUIDES: CareGuide[] = [
         'Separate the plantlets once they have a few leaves of their own and pot them up individually. The method is slow, usually a couple of months before you see plants, but it is dependable and costs nothing.',
       ],
       sharedCare: [
-        'In a shared home, the one rule worth writing on the pot is “water the saucer, not the leaves,” because a well-meaning housemate pouring from the top is how violets end up with leaf spots.',
+        'In a shared home, the one rule worth writing on the pot is “water the saucer, not the leaves,” because a well-meaning roommate pouring from the top is how violets end up with leaf spots.',
         'A violet that needs its soil checked regularly fits a simple rota, and it is small enough to move to whoever has the best bright, cool sill. Because it is cited as non-toxic to cats and dogs, it is also a reasonable choice for a household where the pets have free run of the shelves.',
       ],
       honestBit: [
@@ -2206,7 +2206,7 @@ export const CARE_GUIDES: CareGuide[] = [
       ],
       propagation: [
         'Poinsettias can be rooted from stem cuttings about four to six inches long, taken in late spring or early summer from a plant that has been grown on. Let the milky sap stop flowing, dip the cut end in rooting hormone, and keep the cutting warm and humid. Wear gloves, because the sap irritates skin.',
-        'Getting a plant to color up again is a different job. It needs about 14 hours of uninterrupted darkness every night for several weeks in autumn, and most people find that harder than propagating. Treat a second-year color-up as a bonus rather than the goal.',
+        'Getting a plant to color up again is a different job. It needs about 14 hours of uninterrupted darkness every night for several weeks in fall, and most people find that harder than propagating. Treat a second-year color-up as a bonus rather than the goal.',
       ],
       sharedCare: [
         'A poinsettia usually arrives as a gift for the whole house, so name one person who waters it, because a plant everyone waters is how the pot ends up soggy.',
@@ -2286,7 +2286,7 @@ export const CARE_GUIDES: CareGuide[] = [
         'Seed is a poor option for a home grower, since the seeds are the most dangerous part of the plant and sprout slowly. Wear gloves and wash your hands after handling either pups or seeds.',
       ],
       sharedCare: [
-        'In a shared home, a sago palm needs very little care and very clear information, so the person who owns it should tell every housemate and guest that it is a plant to keep away from pets.',
+        'In a shared home, a sago palm needs very little care and very clear information, so the person who owns it should tell every roommate and guest that it is a plant to keep away from pets.',
         'It is slow, drought-tolerant and easy to forget, which makes the risk too much care rather than too little. Agree on one person to water it when the soil surface is nearly dry, and put the pot where no pet can chew a frond.',
       ],
       honestBit: [
@@ -2345,7 +2345,7 @@ export const CARE_GUIDES: CareGuide[] = [
     },
     sections: {
       watering: [
-        'Water an asparagus fern regularly from spring to autumn, keeping the soil consistently moist but well-drained. That is the Missouri Botanical Garden’s advice, and it gives no number of days. Its tuberous roots help it cope with a dry spell, but it should not sit in water.',
+        'Water an asparagus fern regularly from spring to fall, keeping the soil consistently moist but well-drained. That is the Missouri Botanical Garden’s advice, and it gives no number of days. Its tuberous roots help it cope with a dry spell, but it should not sit in water.',
         'In winter it appreciates a rest with less water. If the plant drops needles after a dry spell, water it normally and be patient.',
       ],
       light: [
@@ -2440,7 +2440,7 @@ export const CARE_GUIDES: CareGuide[] = [
       ],
       sharedCare: [
         'In a shared home, a haworthia suits a household where watering is one person’s weekly job, since several people each adding a splash is how a succulent ends up in wet soil.',
-        'The ASPCA lists it as non-toxic to cats and dogs. It looks like a small [aloe vera](/care/aloe-vera), though, and the ASPCA lists aloe as toxic to cats and dogs, so check which plant you actually own before you tell a housemate it is fine to leave on the floor.',
+        'The ASPCA lists it as non-toxic to cats and dogs. It looks like a small [aloe vera](/care/aloe-vera), though, and the ASPCA lists aloe as toxic to cats and dogs, so check which plant you actually own before you tell a roommate it is fine to leave on the floor.',
       ],
       honestBit: [
         'My take: a haworthia is a good first succulent for a bright desk or sill, and a bad one for anyone who waters on a schedule without looking at the soil.',
@@ -2589,7 +2589,7 @@ export const CARE_GUIDES: CareGuide[] = [
         'The practical method indoors is to wait until an offset is big enough to handle, then pot it in a well-drained succulent mix.',
       ],
       sharedCare: [
-        'In a shared household, a blue echeveria is a plant for the sunniest sill and one named waterer, because it wants a long dry spell that a helpful housemate with a watering can will interrupt.',
+        'In a shared household, a blue echeveria is a plant for the sunniest sill and one named waterer, because it wants a long dry spell that a helpful roommate with a watering can will interrupt.',
         'The ASPCA lists this species, Echeveria glauca, as non-toxic to cats and dogs. It is a listing for one species, so do not read it as a verdict on succulents in general: the ASPCA lists the [jade plant](/care/jade-plant) and aloe as toxic to cats and dogs.',
       ],
       honestBit: [
@@ -2742,7 +2742,7 @@ export const CARE_GUIDES: CareGuide[] = [
         'Do not cut the stem back until it dies down in the fall, and after the soil surface freezes in late fall, mulch it and leave the mulch until new growth begins in spring.',
       ],
       sharedCare: [
-        'In a shared household, a lily needs everyone to know it is a danger to the cat, because a bouquet or a pot that a housemate brings home as a gift is exactly how it arrives.',
+        'In a shared household, a lily needs everyone to know it is a danger to the cat, because a bouquet or a pot that a roommate brings home as a gift is exactly how it arrives.',
         'Because the ASPCA lists it as toxic to cats, do not keep it in a home with a cat, and tell visitors who bring flowers. The ASPCA lists it as non-toxic to dogs. A [peace lily](/care/peace-lily) is a different plant with its own listing, so look it up on its own page.',
       ],
       honestBit: [
@@ -3494,7 +3494,7 @@ export const CARE_GUIDES: CareGuide[] = [
     sections: {
       watering: [
         'Water a Norfolk Island pine thoroughly once the surface of the soil is dry to the touch, then pour away the water that drains into the saucer. Iowa State University Extension and Outreach gives that rule, and none of the sources gives a number of days.',
-        'Water less in winter. North Carolina State Extension says to water regularly from spring to autumn while avoiding soil that is too wet, and to water sparingly in winter. UF/IFAS Gardening Solutions says these trees do not like being too wet, and that more water is not the way to give them the humidity they want.',
+        'Water less in winter. North Carolina State Extension says to water regularly from spring to fall while avoiding soil that is too wet, and to water sparingly in winter. UF/IFAS Gardening Solutions says these trees do not like being too wet, and that more water is not the way to give them the humidity they want.',
       ],
       light: [
         'Bright light matters most. Iowa State says to place it near an east, west or south window and to turn it weekly so it does not grow lopsided toward the light. UF/IFAS says that if one is not thriving, the likely cause is too little light or humidity. NC State says full sun gives the most compact growth, with light afternoon shade if the needles start to bleach yellow.',
@@ -3677,7 +3677,7 @@ export const CARE_GUIDES: CareGuide[] = [
       ],
       sharedCare: [
         'In a shared household, a kalanchoe needs a house rule more than a schedule: nobody waters it until the soil is dry. A succulent watered on everyone’s good intentions rots.',
-        'If you want it to rebloom, the autumn rule is about the lights: whoever uses its room has to leave the lamp off at night for those six weeks. Because the ASPCA lists it as toxic to cats and dogs, pick a room where the pets cannot reach it, too.',
+        'If you want it to rebloom, the fall rule is about the lights: whoever uses its room has to leave the lamp off at night for those six weeks. Because the ASPCA lists it as toxic to cats and dogs, pick a room where the pets cannot reach it, too.',
         'The other plants that tend to arrive as holiday gifts have their own guides: the [poinsettia](/care/poinsettia), [Christmas cactus](/care/christmas-cactus), [amaryllis](/care/amaryllis), [Norfolk Island pine](/care/norfolk-island-pine) and [cyclamen](/care/cyclamen).',
       ],
       honestBit: [
@@ -4876,7 +4876,7 @@ export const CARE_GUIDES: CareGuide[] = [
         'NC State recommends division as the way to propagate it, and says it has no cultivars.',
       ],
       sharedCare: [
-        'In a shared household, a majesty palm needs one person checking the soil, because a thirsty palm and a drowned one both turn yellow and housemates tend to guess.',
+        'In a shared household, a majesty palm needs one person checking the soil, because a thirsty palm and a drowned one both turn yellow and roommates tend to guess.',
         'Agree to check the soil before watering, and keep it away from the door and the heating vent, where drafts and dry air hit hardest.',
       ],
       honestBit: [
@@ -5170,7 +5170,7 @@ export const CARE_GUIDES: CareGuide[] = [
         'Iowa State says shamrocks often do best kept pot-bound, so divide only when the pot is crowded. Wisconsin says to fertilize monthly, and only while it is actively growing.',
       ],
       sharedCare: [
-        'In a shared household, a purple shamrock needs everyone to know about dormancy, because the most common way to lose one is a housemate throwing out a pot that was only resting.',
+        'In a shared household, a purple shamrock needs everyone to know about dormancy, because the most common way to lose one is a roommate throwing out a pot that was only resting.',
         'Agree that when the leaves die back, the watering stops and the pot goes somewhere cool and dark until new shoots appear.',
       ],
       honestBit: [

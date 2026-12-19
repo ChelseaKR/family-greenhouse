@@ -79,7 +79,7 @@ export default function SignsOfOverwatering() {
         </li>
         <li>
           <strong>A sour smell.</strong> Healthy potting mix smells like earth. Rotting roots smell
-          sulphurous or drainy. If you can smell a pot from a foot away, the situation is advanced.
+          sulfurous or drainy. If you can smell a pot from a foot away, the situation is advanced.
         </li>
         <li>
           <strong>Soft, dark mush at the base of the stem.</strong> The late sign. Firm stem good,

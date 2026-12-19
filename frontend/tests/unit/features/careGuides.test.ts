@@ -313,6 +313,15 @@ describe('inline links in guide prose', () => {
  * back into one. Six guides shipped a `<lastmod>` and a `dateModified` 80
  * days behind their own content because a single field was serving both.
  */
+describe('temperatures in guide prose', () => {
+  // American English: a Celsius figure only ever appears in parentheses after
+  // its Fahrenheit one ("59°F (15°C)"); the guides otherwise use °F alone.
+  it('never gives a Celsius figure on its own', () => {
+    const prose = JSON.stringify(CARE_GUIDES).replace(/\d+°F \(-?\d+°C\)/g, '');
+    expect(prose).not.toMatch(/°C|degrees? C(?:elsius)?\b/);
+  });
+});
+
 describe('CARE_GUIDES content dates', () => {
   it('never dates a change before the review it followed', () => {
     // A guide is reviewed, then edited — so `updated` is the review date or
