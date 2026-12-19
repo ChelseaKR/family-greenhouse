@@ -189,6 +189,21 @@ stripe_price_id_garden_annual_2499 = "price_1UZebdAhnUt8CMG0vpZCVGdE"
 # is ever granted. Owner step: create the product + one-time price in Stripe
 # LIVE mode, paste its id here, re-attest stripe_price_ids_are_live, apply.
 stripe_price_id_identify_top_up = "price_1UExJSAhnUt8CMG0fGgIyAzZ"
+
+# Gift months (ADR 0028): ONE-TIME prices for one gift month of each paid
+# tier, charged with quantity = months. Blank = that tier cannot be given and
+# POST /billing/gift/checkout answers 400 GIFT_NOT_CONFIGURED.
+#
+# Both were created in Stripe LIVE mode on account acct_1E4J3YAhnUt8CMG0 on
+# 2026-12-12 through the Stripe API, by Claude at the owner's request, and
+# each create response read: livemode true, active true, currency usd, no
+# recurring interval, unit_amount 299 (Garden) and 999 (Greenhouse), which is
+# each tier's monthlyPrice in backend/src/models/plans.ts. Each sits on its
+# own product ("Garden gift month", "Greenhouse gift month") carrying tax
+# code txcd_10103000. That is a machine reading of the mode. The owner's
+# attestation of these two ids is her merging this change.
+stripe_price_id_gift_garden_month     = "price_1UltvvAhnUt8CMG0BHZ0JIUu"
+stripe_price_id_gift_greenhouse_month = "price_1UltvwAhnUt8CMG0yGEwgIFI"
 # Manual confirmation gate (see check block in main.tf): only set true once
 # every non-empty stripe_price_id_* above has been verified to exist in the
 # SAME Stripe mode (test/live) as the STRIPE_SECRET_KEY secret. Terraform
@@ -267,6 +282,8 @@ stripe_price_ids_attested = [
   "price_1UExJSAhnUt8CMG0fGgIyAzZ", # Identification top-up pack, 20 credits, $1.99 one-time (ADR 0019)
   "price_1UZebQAhnUt8CMG0fKwhJAwy", # Garden $2.99 monthly (ADR 0042), created by the owner in LIVE mode 2026-11-08
   "price_1UZebdAhnUt8CMG0vpZCVGdE", # Garden $24.99 yearly (ADR 0042), created by the owner in LIVE mode 2026-11-08
+  "price_1UltvvAhnUt8CMG0BHZ0JIUu", # Garden gift month, $2.99 one-time (ADR 0028), created in LIVE mode 2026-12-12 (note above)
+  "price_1UltvwAhnUt8CMG0yGEwgIFI", # Greenhouse gift month, $9.99 one-time (ADR 0028), created in LIVE mode 2026-12-12 (note above)
 ]
 
 # Stripe Tax. Flip to "1" for 2027-01-01, when California taxes remotely

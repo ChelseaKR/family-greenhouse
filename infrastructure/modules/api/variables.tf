@@ -167,7 +167,7 @@ variable "stripe_price_id_identify_top_up" {
 # module must pass a value (it defaults to blank there), so a module caller
 # cannot forget the wiring and silently ship a Lambda that never sees it.
 variable "stripe_price_id_gift_garden_month" {
-  description = "Stripe ONE-TIME price ID for ONE gift month of Garden ($4.99, the monthly price; ADR 0028). Charged with quantity = months. Blank means Garden cannot be given as a gift and POST /billing/gift/checkout answers 400 GIFT_NOT_CONFIGURED. Never a fallback price."
+  description = "Stripe ONE-TIME price ID for ONE gift month of Garden ($2.99, the monthly price; ADR 0028 and ADR 0042). Charged with quantity = months. Blank means Garden cannot be given as a gift and POST /billing/gift/checkout answers 400 GIFT_NOT_CONFIGURED. Never a fallback price."
   type        = string
 }
 

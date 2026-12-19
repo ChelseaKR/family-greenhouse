@@ -25,13 +25,16 @@
  * plaintext fallback and no application-held key, deliberately — the triage on
  * #674 recorded that either would be a worse answer than not shipping.
  */
-import { KMSClient, EncryptCommand, DecryptCommand } from '@aws-sdk/client-kms';
+// Type-only: the KMS SDK loads on the first seal or open (issue #730), not at
+// every cold start of the bundles that import this module.
+import type { KMSClient } from '@aws-sdk/client-kms';
 import AWSXRay from 'aws-xray-sdk-core';
 
 const PURPOSE = 'household-channel-webhook';
 
 let client: KMSClient | null = null;
-function kms(): KMSClient {
+type KmsSdk = typeof import('@aws-sdk/client-kms');
+function kms({ KMSClient }: KmsSdk): KMSClient {
   client ??= AWSXRay.captureAWSv3Client(
     new KMSClient({ region: process.env.AWS_REGION || 'us-east-1' })
   );
@@ -63,8 +66,9 @@ function encryptionContext(householdId: string): Record<string, string> {
 export async function sealWebhookUrl(householdId: string, url: string): Promise<string> {
   const KeyId = keyId();
   if (!KeyId) throw new ChannelSealingUnavailableError();
-  const result = await kms().send(
-    new EncryptCommand({
+  const kmsSdk = await import('@aws-sdk/client-kms');
+  const result = await kms(kmsSdk).send(
+    new kmsSdk.EncryptCommand({
       KeyId,
       Plaintext: Buffer.from(url, 'utf8'),
       EncryptionContext: encryptionContext(householdId),
@@ -79,8 +83,9 @@ export async function sealWebhookUrl(householdId: string, url: string): Promise<
 export async function openWebhookUrl(householdId: string, sealed: string): Promise<string> {
   const KeyId = keyId();
   if (!KeyId) throw new ChannelSealingUnavailableError();
-  const result = await kms().send(
-    new DecryptCommand({
+  const kmsSdk = await import('@aws-sdk/client-kms');
+  const result = await kms(kmsSdk).send(
+    new kmsSdk.DecryptCommand({
       KeyId,
       CiphertextBlob: Buffer.from(sealed, 'base64'),
       EncryptionContext: encryptionContext(householdId),
