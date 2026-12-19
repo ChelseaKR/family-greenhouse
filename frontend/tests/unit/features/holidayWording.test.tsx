@@ -100,7 +100,8 @@ describe('Christmas cactus: the title leads with the watering question', () => {
     expect(guide.quickFacts.water).toBe('When the top inch of soil is dry; water thoroughly');
     expect(guide.faqs[0]!.a).toContain('When the top inch of soil is dry');
     expect(guide.reviewed).toBe('2026-11-03');
-    expect(guide.updated).toBe('2026-11-17');
+    // Changed again on 2026-12-19, when it gained its cited feeding answer.
+    expect(guide.updated).toBe('2026-12-19');
   });
 });
 
@@ -220,7 +221,11 @@ describe('winter watering: one new question on six guides', () => {
 
   it('dates the six guides the day they changed, and no other guide gained the question', () => {
     const slugs = WINTER.map(([slug]) => slug as string);
-    for (const slug of slugs) expect(findCareGuide(slug)!.updated, slug).toBe('2026-11-17');
+    // Guides that later gained a cited feeding answer (2026-12-19) carry that date.
+    for (const slug of slugs) {
+      const guide = findCareGuide(slug)!;
+      expect(guide.updated, slug).toBe(guide.feeding ? '2026-12-19' : '2026-11-17');
+    }
     // Alocasia already asked its own winter question; it is not one of these.
     const asking = CARE_GUIDES.filter((g) =>
       g.faqs.some((f) => f.q.startsWith('How often should I water') && f.q.endsWith('in winter?'))

@@ -20,6 +20,7 @@ import { trackGoogleConversion } from '@/services/googleAnalytics';
 import { careGuideHeading, type CareGuide } from './careGuides';
 import { HolidayCareGuides } from './HolidayCareGuides';
 import { wateringAnswer } from './wateringAnswer';
+import { careFeeding } from './careFeeding';
 import {
   careGuideResource,
   findCareGuideEntry,
@@ -215,6 +216,7 @@ export function CareGuidePage() {
   const faqs = guide && toxicity ? [...guide.faqs, toxicity.faq] : [];
   const markedUpFaqs = guide && toxicity ? (toxicity.sourced ? faqs : guide.faqs) : [];
   const shortWaterAnswer = guide ? wateringAnswer(guide) : undefined;
+  const feeding = guide ? careFeeding(guide) : undefined;
 
   useMetaTags(
     guide
@@ -469,6 +471,43 @@ export function CareGuidePage() {
           <strong>Humidity:</strong> {guide.quickFacts.humidity}.
         </p>
 
+        {/* Only for guides whose own cited pages give feeding advice. The
+            answer is the approved line, word for word, and names the page it
+            came from (careFeeding.ts). */}
+        {feeding && (
+          <section aria-labelledby="care-feeding" data-testid="care-feeding">
+            <h2 id="care-feeding">How often to fertilize {nameInSentence(guide.commonName)}</h2>
+            <p data-testid="care-feeding-answer">{feeding.answer}</p>
+            <p className="text-sm text-gray-600">
+              Source:{' '}
+              {feeding.sources.map((s, i) => (
+                <span key={s.url}>
+                  {i > 0 && '; '}
+                  <a
+                    href={s.url}
+                    className="text-primary-700 underline hover:no-underline"
+                    rel="noopener"
+                  >
+                    {s.publisher}
+                  </a>
+                </span>
+              ))}{' '}
+              (read <time dateTime={feeding.read}>{formatContentDate(feeding.read)}</time>)
+            </p>
+            {PUBLIC_REGISTRATION_AVAILABLE && (
+              <p>
+                <Link
+                  to={registerHref}
+                  data-testid="care-feeding-cta"
+                  className="inline-flex min-h-touch items-center font-semibold text-primary-700 underline underline-offset-2 hover:text-primary-800"
+                >
+                  Add a feeding reminder for your {sentenceName(guide.commonName)} →
+                </Link>
+              </p>
+            )}
+          </section>
+        )}
+
         <h2>Why is my {sentenceName(guide.commonName)} dying?</h2>
         <Paragraphs items={guide.sections.problems} />
 
@@ -503,8 +542,8 @@ export function CareGuidePage() {
         <section aria-labelledby="care-sources" data-testid="care-sources">
           <h2 id="care-sources">Where this care advice comes from</h2>
           <p>
-            The watering, light and humidity advice on this page was checked against the following
-            pages. The wording is ours.
+            The watering, {feeding ? 'feeding, ' : ''}light and humidity advice on this page was
+            checked against the following pages. The wording is ours.
           </p>
           <ul>
             {guide.careSources.map((s) => (

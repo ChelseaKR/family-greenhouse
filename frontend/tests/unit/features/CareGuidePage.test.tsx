@@ -366,14 +366,15 @@ describe('CareGuidePage answer and call to action', () => {
       expect(follows(cta!, summary!), guide.slug).toBe(true);
 
       // The site header's own sign-up link is chrome. The page body has two,
-      // both to the same place: one beside the water answer, one in the box.
+      // both to the same place: one beside the water answer, one in the box,
+      // plus a third under the feeding answer on guides that have one.
       const href = registerHrefForGuide(guide.slug);
       expect(href, guide.slug).toBe(`/register?plant=${guide.slug}`);
       const registers = container.querySelectorAll('main a[href^="/register"]');
       expect(
         [...registers].map((a) => a.getAttribute('href')),
         guide.slug
-      ).toEqual([href, href]);
+      ).toEqual(guide.feeding ? [href, href, href] : [href, href]);
       expect(registers[0]!.textContent, guide.slug).toBe(
         `Remind me to water my ${sentenceName(guide.commonName)} →`
       );
@@ -433,7 +434,8 @@ describe('CareGuidePage sign-up links carry the plant', () => {
       const hrefs = [...container.querySelectorAll('main a[href^="/register"]')].map((a) =>
         a.getAttribute('href')
       );
-      expect(hrefs, slug).toEqual([expected, expected]);
+      const feeds = Boolean(CARE_GUIDES.find((g) => g.slug === slug)!.feeding);
+      expect(hrefs, slug).toEqual(feeds ? [expected, expected, expected] : [expected, expected]);
       unmount();
     }
   });
