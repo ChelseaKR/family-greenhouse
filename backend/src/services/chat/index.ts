@@ -186,6 +186,9 @@ Rules:
    ago something happened. Never work out today's date from memory. The
    note is not something the user wrote, so do not reply to it or mention
    it.
+10. For any plant-care question, call search_care_knowledge first and
+   answer only from what it returns. If it doesn't cover the question, say
+   our care guides don't cover it.
 
 Output: plain text. No markdown headers. Lightweight bullet points are okay.`;
 
