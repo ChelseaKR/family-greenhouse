@@ -13,7 +13,7 @@ export default function PlantSitterHandoff() {
         It&rsquo;s that they were handed instructions written by someone who already knows the
         answer. &ldquo;Water when the top inch is dry&rdquo; is a perfectly good rule and a terrible
         instruction, because it asks a person who has never met your{' '}
-        <a href="/care/monstera">monstera</a> to make a judgement call and be confident about it.
+        <a href="/care/monstera">monstera</a> to make a judgment call and be confident about it.
       </p>
 
       <h2>Write actions, not conditions</h2>
@@ -42,10 +42,10 @@ export default function PlantSitterHandoff() {
 
       <h3>1. A list of only the plants that need something</h3>
       <p>
-        Not your whole collection. If eleven of your fifteen plants can go a fortnight untouched,
-        they don&rsquo;t belong on the list &mdash; putting them there just creates work and
-        anxiety. Write down the four that need attention and say plainly that everything else is
-        already handled.
+        Not your whole collection. If eleven of your fifteen plants can go two weeks untouched, they
+        don&rsquo;t belong on the list &mdash; putting them there just creates work and anxiety.
+        Write down the four that need attention and say plainly that everything else is already
+        handled.
       </p>
 
       <h3>2. Which plant is which, unambiguously</h3>
@@ -68,8 +68,8 @@ export default function PlantSitterHandoff() {
         This is the one people leave out and it matters more than the rest. Tell your sitter, in
         writing: <strong>if you&rsquo;re unsure, don&rsquo;t water it.</strong> A plant that misses
         a watering is nearly always fine. A plant that gets watered three times because a
-        conscientious person kept worrying about it is at real risk, and root damage from a
-        waterlogged fortnight is much harder to walk back than a bit of drought.
+        conscientious person kept worrying about it is at real risk, and root damage from a two
+        waterlogged weeks is much harder to walk back than a bit of drought.
       </p>
       <p>
         Saying this also does something for the sitter, who is usually more nervous about killing

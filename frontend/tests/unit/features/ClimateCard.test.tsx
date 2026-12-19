@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -6,6 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { ClimateCard } from '@/features/dashboard/ClimateCard';
 import type { ClimateResponse } from '@/services/climateService';
 import { useAuthStore } from '@/store/authStore';
+import i18n, { ensureLanguageCatalog } from '@/i18n';
 import { server } from '../../msw/server';
 
 const API = 'http://localhost:4000';
@@ -43,10 +44,14 @@ function climate(overrides: Partial<ClimateResponse> = {}): ClimateResponse {
 const FROST_TIP = {
   level: 'warning' as const,
   appliesTo: ['tropical' as const],
-  message: 'Low of -2°C tonight. Bring tender plants indoors.',
+  message: 'Low of 28°F (-2°C) tonight. Bring tender plants indoors.',
 };
 
 describe('ClimateCard', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
   beforeEach(() => {
     useAuthStore.setState({
       accessToken: 'access-1',
@@ -70,8 +75,27 @@ describe('ClimateCard', () => {
     renderCard();
 
     expect(
-      await screen.findByText(/Low of -2°C tonight\. Bring tender plants indoors\./)
+      await screen.findByText(/Low of 28°F \(-2°C\) tonight\. Bring tender plants indoors\./)
     ).toBeInTheDocument();
+  });
+
+  // American English: the reading leads with Fahrenheit and keeps the Celsius
+  // figure in parentheses. The data (and every threshold) stays Celsius.
+  it('shows the current temperature in °F first with °C in parentheses', async () => {
+    server.use(http.get(`${API}/households/hh-1/climate`, () => HttpResponse.json(climate())));
+    renderCard();
+
+    expect(await screen.findByText(/39°F \(4°C\) ·/)).toBeInTheDocument();
+  });
+
+  it('keeps the Celsius-only reading in Spanish', async () => {
+    await ensureLanguageCatalog('es');
+    await i18n.changeLanguage('es');
+    server.use(http.get(`${API}/households/hh-1/climate`, () => HttpResponse.json(climate())));
+    renderCard();
+
+    expect(await screen.findByText(/^4°C ·/)).toBeInTheDocument();
+    expect(screen.queryByText(/°F/)).not.toBeInTheDocument();
   });
 
   // The defect (#351): `if (!data) return null` collapsed a FAILED read into

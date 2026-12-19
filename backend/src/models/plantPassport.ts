@@ -286,7 +286,7 @@ const NOTE_CATALOG: Record<PassportNoteLocale, NoteCatalog> = {
     taskFertilize: 'Fertilize',
     taskPrune: 'Prune',
     taskRepot: 'Repot',
-    seasons: { spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter' },
+    seasons: { spring: 'spring', summer: 'summer', autumn: 'fall', winter: 'winter' },
     careOne: 'Care log: 1 care entry in the last {days} days{last}.',
     careMany: 'Care log: {n} care entries in the last {days} days{last}.',
     careAtLeast: 'Care log: at least {n} care entries in the last {days} days{last}.',

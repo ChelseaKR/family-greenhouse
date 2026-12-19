@@ -21,6 +21,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 // it as a separate chunk, on demand, only for a visitor whose language is
 // Spanish — detected, stored, or picked in Settings.
 import en from './locales/en/translation.json';
+import { formatTemperature } from '@/utils/temperature';
 
 /**
  * i18n bootstrap. We don't ship a 50-language matrix — start with English
@@ -125,6 +126,15 @@ i18n.use(initReactI18next).init({
     bindI18nStore: 'added',
   },
 });
+
+// `{{low, temperature}}` in a catalog string takes a Celsius value and prints
+// it the way that language reads temperatures: "41°F (5°C)" in English,
+// "5°C" otherwise (see utils/temperature.ts). Only the English catalog uses it
+// today; the Spanish strings keep their own `{{low}}°C`, and placeholder
+// parity (scripts/check-i18n-catalogs.mjs G5) compares names, not formats.
+i18n.services.formatter?.add('temperature', (value: unknown, lng?: string) =>
+  typeof value === 'number' ? formatTemperature(value, lng) : String(value)
+);
 
 /**
  * Register the catalog for `lng` if it is a non-English locale this build lets

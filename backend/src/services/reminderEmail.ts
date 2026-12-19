@@ -49,6 +49,7 @@ import type { HouseholdMember } from '../models/types.js';
 import { t } from './email/catalog.js';
 import { renderEmail, type EmailBlock } from './email/template.js';
 import { REMINDER_EMAIL_COPY, capitalizeFirst } from './reminderEmailCopy.js';
+import { celsiusToFahrenheit, roundCelsius } from '../utils/temperature.js';
 
 export type ReminderLocale = 'en' | 'es';
 
@@ -207,7 +208,9 @@ interface Copy {
   coveringNamed: (name: string) => string;
   coveringUnresolved: string;
   climateRain: string;
-  climateFrost: (lowC: string) => string;
+  /** `lowC` and `lowF` are the same whole-degree reading, already formatted
+   *  for the locale. English leads with Fahrenheit; Spanish uses Celsius. */
+  climateFrost: (lowC: string, lowF: string) => string;
   footerHint: string;
   /** How to act by replying, when the email lists exactly one task. */
   replyHintOne: string;
@@ -251,7 +254,8 @@ const COPY: Record<ReminderLocale, Copy> = {
       "You're also covering for a household member whose name we couldn't load — open the app to see who.",
     climateRain:
       "Rain is forecast for your area — outdoor plants likely don't need watering today.",
-    climateFrost: (lowC) => `A low of ${lowC}°C is forecast tonight — bring tender plants indoors.`,
+    climateFrost: (lowC, lowF) =>
+      `A low of ${lowF}°F (${lowC}°C) is forecast tonight — bring tender plants indoors.`,
     footerHint: 'Open any plant above to log the care, or see everything here:',
     replyHintOne:
       'Done it already? Reply to this email with "done" and we will mark it done, or with "snooze 2 days" to push it back. We read only the first line of your reply.',
@@ -475,8 +479,12 @@ function climateLines(climate: ReminderClimate, locale: ReminderLocale): string[
   const lines: string[] = [];
   if (climate.rain) lines.push(copy.climateRain);
   if (climate.frostLowC !== null) {
+    const number = new Intl.NumberFormat(locale);
     lines.push(
-      copy.climateFrost(new Intl.NumberFormat(locale).format(Math.round(climate.frostLowC)))
+      copy.climateFrost(
+        number.format(roundCelsius(climate.frostLowC)),
+        number.format(celsiusToFahrenheit(climate.frostLowC))
+      )
     );
   }
   return lines;

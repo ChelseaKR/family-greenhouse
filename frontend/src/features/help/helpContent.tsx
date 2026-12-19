@@ -551,11 +551,11 @@ export const HELP_SECTIONS: HelpSection[] = [
             <p>
               Two other things worth knowing: you must set both a start and an end (one alone is
               rejected), and a window where start and end are identical suppresses nothing. Windows
-              that cross midnight — 22:00 to 07:00 — work as you would expect.
+              that cross midnight — 10:00 PM to 7:00 AM — work as you would expect.
             </p>
           </>
         ),
-        text: 'The most likely reason is your time zone. Quiet hours and your daily reminder use the time zone saved on your account. When you open the app, it saves your browser’s or phone’s time zone for you, unless you have already chosen one in Settings then Notifications. If you chose one and have since moved, change it there and press Save quiet hours. An account that has not opened the app since this change is still on UTC until its next visit. You must set both a start and an end, as one alone is rejected, and a window where start and end are identical suppresses nothing. Windows that cross midnight such as 22:00 to 07:00 work as you would expect.',
+        text: 'The most likely reason is your time zone. Quiet hours and your daily reminder use the time zone saved on your account. When you open the app, it saves your browser’s or phone’s time zone for you, unless you have already chosen one in Settings then Notifications. If you chose one and have since moved, change it there and press Save quiet hours. An account that has not opened the app since this change is still on UTC until its next visit. You must set both a start and an end, as one alone is rejected, and a window where start and end are identical suppresses nothing. Windows that cross midnight such as 10:00 PM to 7:00 AM work as you would expect.',
       },
       {
         id: 'stop-emails',

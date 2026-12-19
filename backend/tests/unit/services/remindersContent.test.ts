@@ -667,7 +667,9 @@ describe('reminder climate', () => {
 
     await remindHousehold('hh', NOW);
     const { body } = await lastPayload();
-    expect(body).toContain('A low of 2°C is forecast tonight — bring tender plants indoors.');
+    expect(body).toContain(
+      'A low of 36°F (2°C) is forecast tonight — bring tender plants indoors.'
+    );
   });
 
   it('says nothing about weather when the integration is not configured', async () => {
