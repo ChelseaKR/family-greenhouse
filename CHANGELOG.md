@@ -16,6 +16,16 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
 
 ## [Unreleased]
 
+### Fixed
+
+- **Backing out of Stripe no longer locks a household out of checkout.** A
+  buyer who tapped Stripe's back arrow used to be refused for up to 45 minutes
+  ("a checkout is already in progress"). The billing page now says "No charge
+  was made. You can choose a plan again." and expires the unpaid Stripe
+  checkout, and the next plan click checks with Stripe: an open checkout is
+  expired and replaced, a paid one is still refused, and if Stripe cannot be
+  reached nothing new starts and the buyer is asked to try again.
+
 ## [0.54.0] - 2026-11-24
 
 **Every public page has one header and one footer, every care guide carries
