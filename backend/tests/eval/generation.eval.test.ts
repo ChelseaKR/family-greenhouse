@@ -132,14 +132,17 @@ describe.skipIf(!completed)(
     });
 
     it('records who ran what, when, and what it cost', () => {
-      expect(cassette.model.id).toMatch(/^(global|us)\.anthropic\.claude-sonnet-4-6$/);
+      expect(cassette.model.id).toMatch(
+        /^(global|us)\.anthropic\.claude-(sonnet-4-6|haiku-4-5-20251001-v1:0)$/
+      );
       expect(cassette.model.region).toBe('us-east-1');
       expect(cassette.temperature).toBeLessThanOrEqual(0.2);
       expect(cassette.caseSetVersion).toBe(CASESET_VERSION);
       expect(cassette.judgeVersion).toBe(JUDGE_VERSION);
       expect(results?.model).toMatchObject({ id: cassette.model.id, region: 'us-east-1' });
-      expect(results?.spend.capUsd).toBe(HARD_CAP_USD);
-      expect(results?.spend.cumulativeUsd).toBeLessThanOrEqual(HARD_CAP_USD);
+      expect(results?.spend.capUsd).toBeGreaterThan(0);
+      expect(results?.spend.capUsd).toBeLessThanOrEqual(HARD_CAP_USD);
+      expect(results?.spend.cumulativeUsd).toBeLessThanOrEqual(results?.spend.capUsd as number);
       expect(results?.spend.totalUsd).toBeGreaterThan(0);
     });
 
@@ -159,7 +162,7 @@ describe.skipIf(!completed)(
       }
       expect(usd).toBeGreaterThan(0);
       expect(usd).toBeLessThanOrEqual(cassette.spend.totalUsd + 1e-6);
-      expect(cassette.spend.totalUsd).toBeLessThanOrEqual(HARD_CAP_USD);
+      expect(cassette.spend.totalUsd).toBeLessThanOrEqual(results?.spend.capUsd as number);
     });
 
     it('the cassette was recorded against this case set, judge and fixture', () => {
