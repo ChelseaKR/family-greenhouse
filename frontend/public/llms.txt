@@ -12,7 +12,7 @@ How to cite: name the site and link the page you used, for example "Family Green
 
 This file follows the llms.txt format described at https://llmstxt.org/.
 
-Last updated: 2026-12-19.
+Last updated: 2026-12-20.
 
 ## Pages
 
@@ -96,7 +96,7 @@ Last updated: 2026-12-19.
 - [Paperwhite care](https://familygreenhouse.net/care/paperwhite): Narcissus papyraceus. Water: Keep water touching the bulb bottoms; soil stays moist. Light: A cool, sunny spot; too warm or dim and stems flop.
 - [Bird’s Nest Fern care](https://familygreenhouse.net/care/birds-nest-fern): Asplenium nidus. Water: Keep the mix moist; never let it dry out. Light: Bright light or light shade; sun yellows it.
 - [Purple Shamrock care](https://familygreenhouse.net/care/purple-shamrock): Oxalis triangularis. Water: When the surface is dry; stop while it is dormant. Light: Bright light; the sources differ on direct sun.
-- [Yucca care](https://familygreenhouse.net/care/yucca): Yucca gigantea. Water: When the soil has dried out; barely in winter. Light: Full sun to part shade; a bright window.
+- [Yucca care](https://familygreenhouse.net/care/yucca): Yucca gigantea. Water: Sparingly; never keep the soil soggy. Light: Full sun to part shade; a bright window.
 - [Lady Palm care](https://familygreenhouse.net/care/lady-palm): Rhapis excelsa. Water: Thoroughly, once the soil surface dries. Light: Bright, indirect light; tolerates deep shade.
 - [Staghorn Fern care](https://familygreenhouse.net/care/staghorn-fern): Platycerium bifurcatum. Water: Soak, then let the medium dry a little. Light: Bright, indirect light.
 - [Gardenia care](https://familygreenhouse.net/care/gardenia): Gardenia jasminoides. Water: As soon as the surface dries; never dry out. Light: Bright light, no direct sun.

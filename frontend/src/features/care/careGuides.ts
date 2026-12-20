@@ -5526,15 +5526,15 @@ export const CARE_GUIDES: CareGuide[] = [
     scientificName: 'Yucca gigantea',
     alsoKnownAs: ['Spineless Yucca', 'Yucca Cane', 'Giant Yucca', 'Yucca elephantipes'],
     related: ['ponytail-palm', 'dragon-tree', 'lady-palm'],
-    metaTitle: 'How Often to Water a Yucca Plant: Let the Soil Dry First',
+    metaTitle: 'How Often to Water a Yucca Plant: Sparingly, Never Soggy',
     metaDescription:
-      'Water an indoor yucca once the soil has dried out, and barely at all in winter. It is drought tolerant, and overwatering rots its roots. Toxic to cats and dogs.',
+      'Water an indoor yucca sparingly and never let the soil stay soggy. It is drought tolerant, and soil kept too moist rots its roots. Toxic to cats and dogs.',
     reviewed: '2026-12-19',
     updated: '2026-12-19',
     summary:
       'The yucca sold as a houseplant, often as a "yucca cane", is the spineless or giant yucca, Yucca gigantea (formerly named Yucca elephantipes). Outdoors in warm climates it can grow up to 30 feet tall; in a pot it stays far smaller. It is drought tolerant and wants a sunny spot, and too much water is what kills it. The ASPCA lists yucca as toxic to cats and dogs.',
     quickFacts: {
-      water: 'When the soil has dried out; barely in winter',
+      water: 'Sparingly; never keep the soil soggy',
       light: 'Full sun to part shade; a bright window',
       difficulty: 'Easy, if you do not overwater it',
       toxicity: 'Toxic to cats and dogs (per the ASPCA)',
@@ -5542,13 +5542,12 @@ export const CARE_GUIDES: CareGuide[] = [
     },
     sections: {
       watering: [
-        'Water a yucca thoroughly, then let the soil dry out before you water again. That is the Missouri Botanical Garden’s advice for potted spineless yucca, and it gives no number of days. North Carolina State Extension calls the plant drought tolerant and says overwatering can be a problem, so when in doubt, wait.',
-        'Cut back hard in winter. The Missouri Botanical Garden says to reduce watering to the minimum during the indoor winter months, giving only enough to keep the leaves from suffering. A yucca in a cool room in January may go a long time between drinks.',
-        'Drainage matters as much as restraint. NC State suggests one part potting mix to three parts perlite or sand for a houseplant yucca, and a pot with a drainage hole.',
+        'Water a yucca sparingly. North Carolina State Extension calls it drought tolerant and says overwatering can be a problem, and UF/IFAS says root rot from soil kept too moist is the one disease to worry about. Neither gives a number of days, so when in doubt, wait.',
+        'Drainage matters as much as restraint. NC State suggests one part potting mix to three parts perlite or sand for a houseplant yucca, to give it good drainage.',
       ],
       light: [
-        'Give it as much light as you can. NC State lists full sun to part shade, and the Missouri Botanical Garden says full sun to part shade for container plants too. Indoors, that means a bright window, not a dim corner.',
-        'Indoor temperatures and humidity suit it, NC State says, but keep it away from cold drafts and sudden temperature changes. A potted yucca can summer outdoors; NC State says to bring it in before temperatures drop below 50°F.',
+        'Give it as much light as you can. NC State lists full sun to part shade, and UF/IFAS says full or partial sun. Indoors, that means a bright window, not a dim corner.',
+        'Indoor temperatures and humidity suit it, NC State says, but keep it away from cold drafts and sudden temperature changes. NC State and UF/IFAS both suggest it as a patio container plant; NC State says to bring it indoors when the temperature drops below 50°F.',
       ],
       problems: [
         'Root rot from soggy soil is the main risk. NC State and UF/IFAS both name overwatering or soil kept too moist as the cause.',
@@ -5559,8 +5558,8 @@ export const CARE_GUIDES: CareGuide[] = [
         'Potted yuccas rarely flower, NC State notes, so seed is not a practical route indoors.',
       ],
       sharedCare: [
-        'In a shared household, a yucca’s biggest danger is several people each giving it “a little water”. Pick one person to check the soil, and agree that nobody waters until it is dry.',
-        'In winter, write down when it was last watered. Long gaps are normal for this plant, and a note stops a well-meaning roommate from filling the gap.',
+        'In a shared household, a yucca’s biggest danger is several people each giving it “a little water”. Pick one person to do the watering, so the soil never stays soggy.',
+        'Write down when it was last watered, so a well-meaning roommate does not water it again the next day.',
       ],
       honestBit: [
         'My take: a yucca is one of the most forgiving plants you can buy, as long as you treat the watering can as the enemy. If you want a similar sun-loving, drought-tolerant look, the [ponytail palm](/care/ponytail-palm) is another good choice.',
@@ -5570,11 +5569,11 @@ export const CARE_GUIDES: CareGuide[] = [
     faqs: [
       {
         q: 'How often should I water a yucca plant?',
-        a: 'Water thoroughly, then wait until the soil has dried out before watering again, and water only minimally in winter. That is the Missouri Botanical Garden’s advice; it gives no number of days.',
+        a: 'Sparingly. North Carolina State Extension and UF/IFAS both call it drought tolerant and say soil kept too moist causes root rot. Neither gives a number of days.',
       },
       {
         q: 'Can I put my yucca outside for the summer?',
-        a: 'Yes. The Missouri Botanical Garden says a potted spineless yucca can go outside in summer, and North Carolina State Extension says to bring it back in before temperatures drop below 50°F.',
+        a: 'Yes, in warm weather. North Carolina State Extension suggests it as a patio container plant and says to bring it indoors when the temperature drops below 50°F. UF/IFAS also says to bring a potted one inside during cold weather.',
       },
       {
         q: 'How much light does an indoor yucca need?',
@@ -5586,12 +5585,6 @@ export const CARE_GUIDES: CareGuide[] = [
         publisher: 'North Carolina State Extension',
         title: 'Yucca gigantea (Giant Yucca, Soft-tip Yucca, Spineless Yucca)',
         url: 'https://plants.ces.ncsu.edu/plants/yucca-gigantea/',
-        accessed: '2026-12-19',
-      },
-      {
-        publisher: 'Missouri Botanical Garden',
-        title: 'Yucca elephantipes - Plant Finder',
-        url: 'https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b538',
         accessed: '2026-12-19',
       },
       {

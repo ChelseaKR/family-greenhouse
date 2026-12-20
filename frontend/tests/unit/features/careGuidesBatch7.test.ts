@@ -8,8 +8,8 @@ import { PET_TOXICITY, lookupToxicity } from '../../../../backend/src/models/pet
  * Care guides batch 7, added 2026-12-19: yucca, lady palm, staghorn fern,
  * gardenia and basil. Common US houseplants with no guide, each with an ASPCA
  * listing of its own, so every pet line is cited. Care lines paraphrase the
- * extension and Missouri Botanical Garden pages each guide lists, read that
- * day. Kept in its own file so the batch does not edit careGuides.test.ts.
+ * extension pages each guide lists, read that day. Kept in its own file so
+ * the batch does not edit careGuides.test.ts.
  */
 const BATCH = ['yucca', 'lady-palm', 'staghorn-fern', 'gardenia', 'basil'] as const;
 const DAY = '2026-12-19';
