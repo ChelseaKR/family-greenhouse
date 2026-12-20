@@ -5514,6 +5514,407 @@ export const CARE_GUIDES: CareGuide[] = [
       },
     ],
   },
+  // Care guides batch 7, added 2026-12-19: yucca, lady palm, staghorn fern,
+  // gardenia and basil. Each pet line reads its own ASPCA listing (rows in
+  // petToxicity.ts, read that day), and every care line paraphrases the
+  // pages in its `careSources`, read that day. Only the staghorn fern's
+  // sources give a watering interval (UF/IFAS's Florida rule of thumb), so
+  // only that guide states one. No `feeding` yet: those lines need approval.
+  {
+    slug: 'yucca',
+    commonName: 'Yucca',
+    scientificName: 'Yucca gigantea',
+    alsoKnownAs: ['Spineless Yucca', 'Yucca Cane', 'Giant Yucca', 'Yucca elephantipes'],
+    related: ['ponytail-palm', 'dragon-tree', 'lady-palm'],
+    metaTitle: 'How Often to Water a Yucca Plant: Let the Soil Dry First',
+    metaDescription:
+      'Water an indoor yucca once the soil has dried out, and barely at all in winter. It is drought tolerant, and overwatering rots its roots. Toxic to cats and dogs.',
+    reviewed: '2026-12-19',
+    updated: '2026-12-19',
+    summary:
+      'The yucca sold as a houseplant, often as a "yucca cane", is the spineless or giant yucca, Yucca gigantea (formerly named Yucca elephantipes). Outdoors in warm climates it can grow up to 30 feet tall; in a pot it stays far smaller. It is drought tolerant and wants a sunny spot, and too much water is what kills it. The ASPCA lists yucca as toxic to cats and dogs.',
+    quickFacts: {
+      water: 'When the soil has dried out; barely in winter',
+      light: 'Full sun to part shade; a bright window',
+      difficulty: 'Easy, if you do not overwater it',
+      toxicity: 'Toxic to cats and dogs (per the ASPCA)',
+      humidity: 'Ordinary indoor humidity is fine',
+    },
+    sections: {
+      watering: [
+        'Water a yucca thoroughly, then let the soil dry out before you water again. That is the Missouri Botanical Garden’s advice for potted spineless yucca, and it gives no number of days. North Carolina State Extension calls the plant drought tolerant and says overwatering can be a problem, so when in doubt, wait.',
+        'Cut back hard in winter. The Missouri Botanical Garden says to reduce watering to the minimum during the indoor winter months, giving only enough to keep the leaves from suffering. A yucca in a cool room in January may go a long time between drinks.',
+        'Drainage matters as much as restraint. NC State suggests one part potting mix to three parts perlite or sand for a houseplant yucca, and a pot with a drainage hole.',
+      ],
+      light: [
+        'Give it as much light as you can. NC State lists full sun to part shade, and the Missouri Botanical Garden says full sun to part shade for container plants too. Indoors, that means a bright window, not a dim corner.',
+        'Indoor temperatures and humidity suit it, NC State says, but keep it away from cold drafts and sudden temperature changes. A potted yucca can summer outdoors; NC State says to bring it in before temperatures drop below 50°F.',
+      ],
+      problems: [
+        'Root rot from soggy soil is the main risk. NC State and UF/IFAS both name overwatering or soil kept too moist as the cause.',
+        'NC State says it is generally free of pests and diseases, but lists mealybugs, aphids and scale to watch for indoors.',
+      ],
+      propagation: [
+        'NC State says it can be grown from seed, from cuttings, and from the suckers (pups) that come up at the base. A sucker with some roots of its own is the easiest start.',
+        'Potted yuccas rarely flower, NC State notes, so seed is not a practical route indoors.',
+      ],
+      sharedCare: [
+        'In a shared household, a yucca’s biggest danger is several people each giving it “a little water”. Pick one person to check the soil, and agree that nobody waters until it is dry.',
+        'In winter, write down when it was last watered. Long gaps are normal for this plant, and a note stops a well-meaning roommate from filling the gap.',
+      ],
+      honestBit: [
+        'My take: a yucca is one of the most forgiving plants you can buy, as long as you treat the watering can as the enemy. If you want a similar sun-loving, drought-tolerant look, the [ponytail palm](/care/ponytail-palm) is another good choice.',
+        'The ASPCA lists yucca as toxic to cats and dogs, naming saponins and vomiting. If your pet has chewed it, call your vet or a poison hotline. The [pet-safety page for yucca](/pet-safe/yucca) shows the listing, and the [free pet-safe checker](/pet-safe) covers the rest of your plants.',
+      ],
+    },
+    faqs: [
+      {
+        q: 'How often should I water a yucca plant?',
+        a: 'Water thoroughly, then wait until the soil has dried out before watering again, and water only minimally in winter. That is the Missouri Botanical Garden’s advice; it gives no number of days.',
+      },
+      {
+        q: 'Can I put my yucca outside for the summer?',
+        a: 'Yes. The Missouri Botanical Garden says a potted spineless yucca can go outside in summer, and North Carolina State Extension says to bring it back in before temperatures drop below 50°F.',
+      },
+      {
+        q: 'How much light does an indoor yucca need?',
+        a: 'Plenty. North Carolina State Extension lists full sun to part shade, so give it your brightest window.',
+      },
+    ],
+    careSources: [
+      {
+        publisher: 'North Carolina State Extension',
+        title: 'Yucca gigantea (Giant Yucca, Soft-tip Yucca, Spineless Yucca)',
+        url: 'https://plants.ces.ncsu.edu/plants/yucca-gigantea/',
+        accessed: '2026-12-19',
+      },
+      {
+        publisher: 'Missouri Botanical Garden',
+        title: 'Yucca elephantipes - Plant Finder',
+        url: 'https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b538',
+        accessed: '2026-12-19',
+      },
+      {
+        publisher: 'UF/IFAS Gardening Solutions',
+        title: 'Spineless Yucca',
+        url: 'https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/spineless-yucca/',
+        accessed: '2026-12-19',
+      },
+    ],
+  },
+  {
+    slug: 'lady-palm',
+    commonName: 'Lady Palm',
+    scientificName: 'Rhapis excelsa',
+    alsoKnownAs: ['Broadleaf Lady Palm', 'Rhapis'],
+    related: ['parlor-palm', 'kentia-palm', 'yucca'],
+    metaTitle: 'How Often to Water a Lady Palm: When the Surface Dries',
+    metaDescription:
+      'Water a lady palm thoroughly once the soil surface dries, a little less in winter, and never leave it in water. It takes low light. Non-toxic to cats and dogs.',
+    reviewed: '2026-12-19',
+    updated: '2026-12-19',
+    summary:
+      'The lady palm, Rhapis excelsa, is a clumping fan palm from southern China with thick, glossy leaves on fiber-covered canes. It is one of the easiest palms to keep indoors: it takes low light, dry air and the odd cold draft, and grows slowly. Water it when the surface dries and watch for scale. The ASPCA lists it as non-toxic to cats and dogs.',
+    quickFacts: {
+      water: 'Thoroughly, once the soil surface dries',
+      light: 'Bright, indirect light; tolerates deep shade',
+      difficulty: 'Easy; one of the most adaptable indoor palms',
+      toxicity: 'Non-toxic to cats and dogs (per the ASPCA)',
+      humidity: 'Low humidity is fine, NC State says',
+    },
+    sections: {
+      watering: [
+        'Water a lady palm thoroughly, then let it get somewhat dry before the next watering. Clemson Extension gives that rule for lady palms, and its general rule for indoor palms is to water when the surface of the soil dries and empty the saucer after the pot drains. Neither source gives a number of days.',
+        'North Carolina State Extension says it needs regular watering except in winter, when watering can be reduced. Clemson also suggests drenching the pot heavily twice a year to wash out fertilizer salts.',
+      ],
+      light: [
+        'Most lady palms grow best in bright, indirect light near a window, Clemson says, but this species is the most adaptable to low light. NC State says it withstands deep shade indoors. Keep it out of direct sun.',
+        'NC State says it has low humidity needs and tolerates periodic cold drafts, which makes it a good plant near a door. A potted lady palm can spend summer in a shady spot outdoors, but bring it in before temperatures drop below 50°F.',
+      ],
+      problems: [
+        'Scale insects are the pest to watch for. Clemson says they are a major pest of lady palms and can hide in the fibrous leaf bases, so look there, not just on the leaves. NC State adds mites and mealybugs, especially indoors.',
+        'Brown leaf tips have several causes. Clemson lists too much fertilizer, dry air and too little water. Lady palms are slow growers and need very little fertilizer.',
+      ],
+      propagation: [
+        'Divide it. NC State says lady palms are propagated by dividing the rhizome, and Clemson says to divide them in spring or early summer, while they are actively growing.',
+        'It spreads by underground stems into a clump of canes, so an older plant usually has natural divisions.',
+      ],
+      sharedCare: [
+        'In a shared household, a lady palm is a good choice for the spot nobody thinks about, such as a dim hallway or by the front door. It tolerates the conditions; it just needs someone to check the soil.',
+        'Agree on who looks at the leaf bases for scale when they water. A quick look each time is easier than treating a bad infestation later.',
+      ],
+      honestBit: [
+        'My take: if you want a palm that forgives a dim room and an uneven watering routine, this is the one. The [parlor palm](/care/parlor-palm) is the other easy choice.',
+        'The ASPCA lists the lady palm as non-toxic to cats and dogs. Do not let that carry over to every palm: the sago palm is severely toxic, so check the specific plant rather than the word “palm”. Non-toxic is not the same as safe to eat in quantity. The [pet-safety page for lady palm](/pet-safe/lady-palm) shows the listing, and the [free pet-safe checker](/pet-safe) covers the rest of your plants.',
+      ],
+    },
+    faqs: [
+      {
+        q: 'How often should I water a lady palm?',
+        a: 'Water it thoroughly once the surface of the soil dries, let it get somewhat dry between waterings, and water less in winter. Clemson Extension and North Carolina State Extension give that rule and no number of days.',
+      },
+      {
+        q: 'Can a lady palm grow in low light?',
+        a: 'Yes. North Carolina State Extension says it withstands deep shade indoors, though Clemson Extension says most lady palms grow best in bright, indirect light.',
+      },
+      {
+        q: 'Why are my lady palm’s leaf tips brown?',
+        a: 'Clemson Extension lists too much fertilizer, dry air and too little water. Lady palms need very little fertilizer, so check that first.',
+      },
+    ],
+    careSources: [
+      {
+        publisher: 'North Carolina State Extension',
+        title: 'Rhapis excelsa (Bamboo Palm, Braodleaf Lady Palm, Fan Tufted Palm, Lady Palm)',
+        url: 'https://plants.ces.ncsu.edu/plants/rhapis-excelsa/',
+        accessed: '2026-12-19',
+      },
+      {
+        publisher: 'Clemson Cooperative Extension, Home & Garden Information Center',
+        title: 'Indoor Palms',
+        url: 'https://hgic.clemson.edu/factsheet/indoor-palms/',
+        accessed: '2026-12-19',
+      },
+    ],
+  },
+  {
+    slug: 'staghorn-fern',
+    commonName: 'Staghorn Fern',
+    scientificName: 'Platycerium bifurcatum',
+    alsoKnownAs: ['Elkhorn Fern', 'Platycerium'],
+    related: ['birds-nest-fern', 'boston-fern', 'gardenia'],
+    metaTitle: 'How Often to Water a Staghorn Fern: Soak, Then Let It Dry',
+    metaDescription:
+      'Soak a staghorn fern’s base fronds and growing medium, then let the medium dry a little before the next soak. Overwatering rots it. Non-toxic to cats and dogs.',
+    reviewed: '2026-12-19',
+    updated: '2026-12-19',
+    summary:
+      'The staghorn fern, Platycerium bifurcatum, is an epiphyte: in the wild it grows on tree trunks, not in soil, so at home it is usually mounted on a board or grown in a basket. It drinks through its fronds as well as its roots. Soak it, let the medium dry a little, and give it bright, indirect light. The ASPCA lists it as non-toxic to cats and dogs.',
+    quickFacts: {
+      water: 'Soak, then let the medium dry a little',
+      light: 'Bright, indirect light',
+      difficulty: 'Moderate; overwatering is the usual mistake',
+      toxicity: 'Non-toxic to cats and dogs (per the ASPCA)',
+      humidity: 'Moderate; mist it if the air is dry',
+    },
+    sections: {
+      watering: [
+        'Soak it, then let it dry a little. Wisconsin Horticulture says staghorn ferns take in water through their fronds as well as their roots, so wet the flat basal fronds and the growing medium, then allow some drying before the next watering, because they rot easily if overwatered.',
+        'Because it is hard to tell how wet a mounted fern is, UF/IFAS suggests waiting until the fern wilts slightly before you water. Its rule of thumb, written for Florida, is about once a week in warm, dry weather and less often in cool or cloudy weather. Wisconsin adds that it needs more water in summer and less in cold weather.',
+        'Rainwater is best if you have it, Wisconsin says. Established plants are fairly drought tolerant, so a missed watering is far less dangerous than too many.',
+      ],
+      light: [
+        'Give it bright, indirect light and good air circulation, Wisconsin says. UF/IFAS warns that very low light encourages disease and pests.',
+        'Keep it above 55°F indoors, Wisconsin says. It can summer outdoors once nights stay in the 40s °F, but bring it in before fall nights drop into the 40s.',
+      ],
+      problems: [
+        'Rot from overwatering is the main way staghorn ferns die. UF/IFAS puts it plainly: a wilting fern recovers quickly with water, but an overwatered one rots.',
+        'Leave the brown, papery basal fronds alone. Wisconsin says they anchor and protect the plant and should stay until they fall off naturally. Do not wipe off the fine fuzz on the green fronds either; it slows water loss. Watch for scale insects and mealybugs.',
+      ],
+      propagation: [
+        'Divide off the pups. Wisconsin and UF/IFAS both say the small plants that grow from the main one can be cut away and mounted on their own; Wisconsin says to make sure each piece has some fronds and roots.',
+        'It can be grown from spores, but Wisconsin says that is a slow process, so division is the usual route.',
+      ],
+      sharedCare: [
+        'In a shared household, a mounted staghorn fern is easy to forget and easy to drown, because nobody can see the soil. Pick one person to judge it by feel and weight, or by the slight wilt UF/IFAS describes.',
+        'A bathroom with enough light can suit it, Wisconsin says, since the shower adds humidity. If it lives there, make watering part of that room’s routine so it does not get skipped.',
+      ],
+      honestBit: [
+        'My take: a staghorn fern looks hard and is mostly about holding back. Soak it well, then leave it alone until it asks. If you want a fern that lives in an ordinary pot, try the [bird’s nest fern](/care/birds-nest-fern).',
+        'The ASPCA lists the common staghorn fern as non-toxic to cats and dogs. Non-toxic is not the same as safe to eat in quantity. The [pet-safety page for staghorn fern](/pet-safe/staghorn-fern) shows the listing, and the [free pet-safe checker](/pet-safe) covers the rest of your plants.',
+      ],
+    },
+    faqs: [
+      {
+        q: 'How often should I water a staghorn fern?',
+        a: 'Soak the basal fronds and the growing medium, then let the medium dry a little before watering again. UF/IFAS’s Florida rule of thumb is about once a week in warm, dry weather and less in cool or cloudy weather, and it suggests waiting for a slight wilt.',
+      },
+      {
+        q: 'Should I remove the brown fronds at the base?',
+        a: 'No. Wisconsin Horticulture says the brown, shield-like basal fronds anchor and protect the plant and should stay until they fall off on their own.',
+      },
+      {
+        q: 'Can a staghorn fern live in a bathroom?',
+        a: 'Yes, if it gets bright, indirect light and some air movement. Wisconsin Horticulture says a bathroom’s humidity can suit it.',
+      },
+    ],
+    careSources: [
+      {
+        publisher: 'Wisconsin Horticulture, Division of Extension',
+        title: 'Staghorn Fern, Platycerium bifurcatum',
+        url: 'https://hort.extension.wisc.edu/articles/staghorn-fern-platycerium-bifurcatum/',
+        accessed: '2026-12-19',
+      },
+      {
+        publisher: 'UF/IFAS Gardening Solutions',
+        title: 'Staghorn Fern',
+        url: 'https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/staghorn-fern/',
+        accessed: '2026-12-19',
+      },
+    ],
+  },
+  {
+    slug: 'gardenia',
+    commonName: 'Gardenia',
+    scientificName: 'Gardenia jasminoides',
+    alsoKnownAs: ['Cape Jasmine'],
+    related: ['jasmine', 'staghorn-fern', 'basil'],
+    metaTitle: 'How Often to Water a Gardenia: As Soon as the Surface Dries',
+    metaDescription:
+      'Water a potted gardenia as soon as the soil surface dries, and never let it dry out or sit in water. Keep it cool and bright. Toxic to cats and dogs (ASPCA).',
+    reviewed: '2026-12-19',
+    updated: '2026-12-19',
+    summary:
+      'The gardenia, Gardenia jasminoides, is the fragrant white-flowered shrub sold in bloom by florists, sometimes as cape jasmine. Indoors it is a demanding plant: it wants bright light, cool nights, humidity and soil that never dries out, and it drops its buds when any of those slip. The ASPCA lists it as toxic to cats and dogs.',
+    quickFacts: {
+      water: 'As soon as the surface dries; never dry out',
+      light: 'Bright light, no direct sun',
+      difficulty: 'Hard; Iowa State says it rarely reblooms indoors',
+      toxicity: 'Toxic to cats and dogs (per the ASPCA)',
+      humidity: 'Low humidity can make buds drop',
+    },
+    sections: {
+      watering: [
+        'Check a potted gardenia’s soil often, and water promptly when the surface becomes dry. That is Iowa State Extension’s advice for a florist gardenia, and it gives no number of days. Do not let it dry out, and do not leave it sitting in a sleeve or saucer full of water.',
+        'Both mistakes show up as dropped buds. Clemson Extension lists overwatering and underwatering among the causes of bud drop, so steady moisture matters more than the amount.',
+      ],
+      light: [
+        'Give it a bright, cool spot out of direct sun. Iowa State gives 55 to 65°F at night and 65 to 75°F during the day as ideal. Clemson says nights between 50 and 55°F are needed for flower buds to form.',
+        'Keep the air from getting too dry. Clemson lists low humidity, too little light and high temperatures among the causes of bud drop, alongside watering mistakes.',
+      ],
+      problems: [
+        'Buds that fall off just before opening are the classic gardenia problem. Clemson’s list of causes is low humidity, overwatering, underwatering, too little light and high temperatures. Change one thing at a time.',
+        'Iowa State says gardenias are prone to whiteflies, and Clemson calls whiteflies the most common gardenia problem. Check the undersides of the leaves often, and act as soon as you see them.',
+      ],
+      propagation: [
+        'Neither of the extension pages this guide follows describes propagating a gardenia, so this guide does not either.',
+        'If you want another gardenia, buying a healthy plant in bud is the reliable route.',
+      ],
+      sharedCare: [
+        'In a shared household, a gardenia needs one person in charge of it, because it punishes both a missed watering and an extra one by dropping buds.',
+        'Agree on a spot that stays cool and bright, away from heating vents, and check the soil surface every few days rather than watering on a fixed day.',
+      ],
+      honestBit: [
+        'My take: buy a gardenia for the flowers it has, not the ones you hope it will make. Iowa State says it is very difficult to get to rebloom in the home, and suggests discarding it once the flowers fade. If you want an easier fragrant plant, look at the [jasmine](/care/jasmine) guide.',
+        'The ASPCA lists the gardenia as toxic to cats and dogs, with signs including mild vomiting or diarrhea and hives. It is sometimes sold as cape jasmine, but it is not a true jasmine, so do not use the jasmine verdict for it. If your pet has chewed it, call your vet or a poison hotline. The [pet-safety page for gardenia](/pet-safe/gardenia) shows the listing, and the [free pet-safe checker](/pet-safe) covers the rest of your plants.',
+      ],
+    },
+    faqs: [
+      {
+        q: 'How often should I water a gardenia indoors?',
+        a: 'Check the soil often and water promptly when the surface becomes dry. Iowa State Extension gives that rule and no number of days, and says not to let the plant dry out or sit in water.',
+      },
+      {
+        q: 'Why are my gardenia’s buds falling off?',
+        a: 'Clemson Extension lists low humidity, overwatering, underwatering, too little light and high temperatures. Gardenias need cool nights to form buds.',
+      },
+      {
+        q: 'Will my gardenia bloom again?',
+        a: 'It is hard. Iowa State Extension says a florist gardenia is very difficult to get to rebloom in the home.',
+      },
+    ],
+    careSources: [
+      {
+        publisher: 'Iowa State University Extension and Outreach',
+        title: 'How do I care for a potted flowering gardenia purchased at the florist?',
+        url: 'https://yardandgarden.extension.iastate.edu/faq/how-do-i-care-potted-flowering-gardenia-purchased-florist',
+        accessed: '2026-12-19',
+      },
+      {
+        publisher: 'Clemson Cooperative Extension, Home & Garden Information Center',
+        title: 'Gardenia',
+        url: 'https://hgic.clemson.edu/factsheet/gardenia/',
+        accessed: '2026-12-19',
+      },
+    ],
+  },
+  {
+    slug: 'basil',
+    commonName: 'Basil',
+    scientificName: 'Ocimum basilicum',
+    alsoKnownAs: ['Sweet Basil'],
+    related: ['rosemary', 'gardenia', 'jasmine'],
+    metaTitle: 'How Often to Water Basil Indoors: Check Half an Inch Down',
+    metaDescription:
+      'Water indoor basil when the soil is dry half an inch down, and never leave it soggy or standing in a saucer. Give it a sunny window. Non-toxic to cats and dogs.',
+    reviewed: '2026-12-19',
+    updated: '2026-12-19',
+    summary:
+      'Sweet basil, Ocimum basilicum, is the herb most often grown on a kitchen windowsill. It is an annual that wants warmth, plenty of light and soil that dries a little between waterings. Indoors it grows more slowly and tastes milder than outdoors, and it will eventually flower and fade. The ASPCA lists basil as non-toxic to cats and dogs.',
+    quickFacts: {
+      water: 'When the soil is dry 1/2 inch below the surface',
+      light: 'A sunny window, or about 12 hours of grow light',
+      difficulty: 'Easy to start; short-lived, as an annual',
+      toxicity: 'Non-toxic to cats and dogs (per the ASPCA)',
+      humidity: 'Ordinary indoor humidity is fine',
+    },
+    sections: {
+      watering: [
+        'Water indoor basil when the soil is dry half an inch below the surface. That is the University of Minnesota Extension’s rule for herbs grown indoors, and it gives no number of days. Avoid soggy soil: Minnesota says constant moisture encourages root rot, especially indoors.',
+        'Use a pot with drainage holes, and do not let it stand in water in the saucer, as Clemson Extension puts it for basil brought indoors. Water the soil, not the leaves; Clemson says wet foliage is more prone to disease.',
+      ],
+      light: [
+        'Light is the hard part indoors. Iowa State Extension says basil can grow on a sunny windowsill, but plants grown indoors have a less intense flavor and fragrance. Minnesota says indoor herbs need about 12 hours of artificial light a day, and that too little light gives thin, spindly growth.',
+        'Basil hates cold. Iowa State says it is readily damaged by frost, and Clemson says not to put it outdoors until nights stay above 50°F. Keep a windowsill plant off cold glass in winter.',
+      ],
+      problems: [
+        'Flowering ends the harvest. Minnesota says that once basil flowers and sets seed it turns woody, yields drop and the flavor gets more bitter. Clemson says to pinch out flower buds as soon as they appear.',
+        'Yellowing leaves with purplish-gray spores on their undersides can be downy mildew, Clemson says. Iowa State says to bag and remove affected plants, and to avoid overhead watering and crowding.',
+      ],
+      propagation: [
+        'Basil grows easily from seed, and Iowa State says it can also be propagated by cuttings. Pinching the tips, which Clemson recommends to make it branch, gives you cuttings anyway.',
+        'Minnesota says basil is an annual that will flower and die eventually, even indoors, so plan to start new plants rather than keeping one forever.',
+      ],
+      sharedCare: [
+        'In a shared kitchen, basil gets picked by everyone and watered by no one, or the other way around. Agree that whoever cooks with it checks the soil while they are there.',
+        'Pinching for dinner is good for it, so there is no need to ration harvests, as long as enough leaves stay on the plant to keep it growing.',
+      ],
+      honestBit: [
+        'My take: windowsill basil is a short, happy project, not a lifelong houseplant. Enjoy it while it is leafy and start a new pot when it flowers. For a kitchen herb that lasts longer, look at [rosemary](/care/rosemary).',
+        'The ASPCA lists basil as non-toxic to cats and dogs. Non-toxic is not the same as safe to eat in quantity. The [pet-safety page for basil](/pet-safe/basil) shows the listing, and the [free pet-safe checker](/pet-safe) covers the rest of your plants.',
+      ],
+    },
+    faqs: [
+      {
+        q: 'How often should I water basil indoors?',
+        a: 'When the soil is dry half an inch below the surface. The University of Minnesota Extension gives that rule for indoor herbs and no number of days, and warns that soggy soil encourages root rot.',
+      },
+      {
+        q: 'Why is my indoor basil leggy?',
+        a: 'Too little light. The University of Minnesota Extension says inadequate light gives thin, spindly growth, and that indoor herbs need about 12 hours of artificial light a day.',
+      },
+      {
+        q: 'Should I let my basil flower?',
+        a: 'Not if you want leaves. Clemson Extension says to pinch out flower buds as soon as they appear, and Minnesota says flowering makes the plant woody and the leaves more bitter.',
+      },
+    ],
+    careSources: [
+      {
+        publisher: 'University of Minnesota Extension',
+        title: 'Growing herbs in home gardens',
+        url: 'https://extension.umn.edu/yard-and-garden/growing-herbs',
+        accessed: '2026-12-19',
+      },
+      {
+        publisher: 'University of Minnesota Extension',
+        title: 'Growing basil in home gardens',
+        url: 'https://extension.umn.edu/vegetables/growing-basil',
+        accessed: '2026-12-19',
+      },
+      {
+        publisher: 'Clemson Cooperative Extension, Home & Garden Information Center',
+        title: 'Basil',
+        url: 'https://hgic.clemson.edu/factsheet/basil/',
+        accessed: '2026-12-19',
+      },
+      {
+        publisher: 'Iowa State University Extension and Outreach',
+        title: 'Growing Basil in the Home Garden',
+        url: 'https://yardandgarden.extension.iastate.edu/how-to/growing-basil-home-garden',
+        accessed: '2026-12-19',
+      },
+    ],
+  },
 ];
 
 export function findCareGuide(slug: string): CareGuide | undefined {

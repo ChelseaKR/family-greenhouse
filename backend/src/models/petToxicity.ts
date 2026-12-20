@@ -1636,6 +1636,99 @@ export const PET_TOXICITY: PetToxicityEntry[] = [
     cats: 'toxic',
     dogs: 'toxic',
     note: 'Toxic to cats and dogs per the ASPCA, whose genus-level Oxalis listing names soluble calcium oxalates and lists tremors and drooling, with kidney failure rare in dogs and cats. If your pet has chewed it, call your vet or a poison hotline.',
+  }, // ---------------------------------------------------------------------
+  // Care guides batch 7, 2026-12-19 (careGuidesBatch7.ts). Each verdict was
+  // read off that plant's own live ASPCA listing that day. Short form, like
+  // the 2026-11-05 rows: no detail fields.
+  {
+    slug: 'yucca',
+    commonName: 'Yucca',
+    // The houseplant yucca. ASPCA's listing is genus-level (Yucca spp.), so it
+    // covers this species and the outdoor yuccas alike.
+    scientificName: 'Yucca gigantea',
+    aspcaListing: {
+      title: 'Yucca',
+      scientificName: 'Yucca spp.',
+      path: '/toxic-and-non-toxic-plants/yucca',
+      listed: { cats: 'toxic', dogs: 'toxic' },
+    },
+    aliases: [
+      'spineless yucca',
+      'giant yucca',
+      'yucca cane',
+      'yucca gigantea',
+      'yucca elephantipes',
+    ],
+    cats: 'toxic',
+    dogs: 'toxic',
+    note: 'Toxic to cats and dogs per the ASPCA, whose genus-level Yucca listing names saponins and lists vomiting. If your pet has chewed it, call your vet or a poison hotline.',
+  },
+  {
+    slug: 'lady-palm',
+    commonName: 'Lady palm',
+    // ASPCA's listing uses Rhapis flabelliformis (spelled "flabelliformus"
+    // there), an older name for Rhapis excelsa.
+    scientificName: 'Rhapis excelsa',
+    aspcaListing: {
+      title: 'Lady Palm',
+      scientificName: 'Rhapis flabelliformus',
+      path: '/toxic-and-non-toxic-plants/lady-palm',
+      listed: { cats: 'non-toxic', dogs: 'non-toxic' },
+    },
+    // Never 'bamboo palm': NC State gives that name to Rhapis excelsa, but
+    // ASPCA's "Bamboo Palm" listing is Chamaedorea elegans, the parlor palm.
+    aliases: ['broadleaf lady palm', 'rhapis', 'rhapis excelsa', 'rhapis flabelliformis'],
+    cats: 'non-toxic',
+    dogs: 'non-toxic',
+    note: 'Non-toxic to cats and dogs per the ASPCA. Non-toxic is not the same as safe to eat in quantity.',
+  },
+  {
+    slug: 'staghorn-fern',
+    commonName: 'Staghorn fern',
+    scientificName: 'Platycerium bifurcatum',
+    aspcaListing: {
+      title: 'Common Staghorn Fern',
+      scientificName: 'Platycerium bifurcatum',
+      path: '/toxic-and-non-toxic-plants/common-staghorn-fern',
+      listed: { cats: 'non-toxic', dogs: 'non-toxic' },
+    },
+    aliases: ['common staghorn fern', 'elkhorn fern', 'platycerium', 'platycerium bifurcatum'],
+    cats: 'non-toxic',
+    dogs: 'non-toxic',
+    note: 'Non-toxic to cats and dogs per the ASPCA. Non-toxic is not the same as safe to eat in quantity.',
+  },
+  {
+    slug: 'gardenia',
+    commonName: 'Gardenia',
+    scientificName: 'Gardenia jasminoides',
+    aspcaListing: {
+      title: 'Gardenia',
+      scientificName: 'Gardenia jasminoides',
+      path: '/toxic-and-non-toxic-plants/gardenia',
+      listed: { cats: 'toxic', dogs: 'toxic' },
+    },
+    // 'cape jasmine' is the listing's own other name. It is not a Jasminum,
+    // so it must route here and never to the non-toxic jasmine row.
+    aliases: ['cape jasmine', 'gardenia jasminoides'],
+    cats: 'toxic',
+    dogs: 'toxic',
+    note: 'Toxic to cats and dogs per the ASPCA, which lists mild vomiting or diarrhea and hives. It is sometimes sold as cape jasmine but is not a true jasmine. If your pet has chewed it, call your vet or a poison hotline.',
+  },
+  {
+    slug: 'basil',
+    commonName: 'Basil',
+    scientificName: 'Ocimum basilicum',
+    aspcaListing: {
+      title: 'Basil',
+      scientificName: 'Ocimum basilicum',
+      path: '/toxic-and-non-toxic-plants/basil',
+      listed: { cats: 'non-toxic', dogs: 'non-toxic' },
+    },
+    // 'thai basil' is one of the listing's own other names.
+    aliases: ['sweet basil', 'thai basil', 'ocimum basilicum'],
+    cats: 'non-toxic',
+    dogs: 'non-toxic',
+    note: 'Non-toxic to cats and dogs per the ASPCA. Non-toxic is not the same as safe to eat in quantity.',
   },
 ];
 

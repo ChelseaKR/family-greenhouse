@@ -404,6 +404,36 @@ export const CARE_GUIDE_ALIASES: readonly CareGuideAlias[] = [
     scientificName: 'Oxalis triangularis',
     alsoKnownAs: ['False Shamrock', 'Purple Wood Sorrel', 'Oxalis'],
   },
+  {
+    slug: 'yucca',
+    commonName: 'Yucca',
+    scientificName: 'Yucca gigantea',
+    alsoKnownAs: ['Spineless Yucca', 'Yucca Cane', 'Giant Yucca', 'Yucca elephantipes'],
+  },
+  {
+    slug: 'lady-palm',
+    commonName: 'Lady Palm',
+    scientificName: 'Rhapis excelsa',
+    alsoKnownAs: ['Broadleaf Lady Palm', 'Rhapis'],
+  },
+  {
+    slug: 'staghorn-fern',
+    commonName: 'Staghorn Fern',
+    scientificName: 'Platycerium bifurcatum',
+    alsoKnownAs: ['Elkhorn Fern', 'Platycerium'],
+  },
+  {
+    slug: 'gardenia',
+    commonName: 'Gardenia',
+    scientificName: 'Gardenia jasminoides',
+    alsoKnownAs: ['Cape Jasmine'],
+  },
+  {
+    slug: 'basil',
+    commonName: 'Basil',
+    scientificName: 'Ocimum basilicum',
+    alsoKnownAs: ['Sweet Basil'],
+  },
 ];
 
 /**
@@ -417,6 +447,7 @@ export const CARE_GUIDE_ALIASES: readonly CareGuideAlias[] = [
 const WHOLE_NAME_ONLY: ReadonlySet<string> = new Set([
   'aloe',
   'asplenium',
+  'basil',
   'chamaedorea',
   'crassula',
   'cycad',
@@ -431,9 +462,12 @@ const WHOLE_NAME_ONLY: ReadonlySet<string> = new Set([
   'peperomia',
   'philodendron',
   'pilea',
+  'platycerium',
+  'rhapis',
   'scindapsus',
   'strelitzia',
   'tradescantia',
+  'yucca',
 ]);
 
 /**

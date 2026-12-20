@@ -211,6 +211,15 @@ describe('per-plant ASPCA listings', () => {
         'kentia-palm',
         'paperwhite',
         'purple-shamrock',
+        // Read off the live ASPCA pages on 2026-12-19 for care guides batch 7:
+        // the genus-level "Yucca" (Yucca spp.), "Lady Palm" (Rhapis
+        // flabelliformus), "Common Staghorn Fern" (Platycerium bifurcatum),
+        // "Gardenia" (Gardenia jasminoides) and "Basil" (Ocimum basilicum).
+        'yucca',
+        'lady-palm',
+        'staghorn-fern',
+        'gardenia',
+        'basil',
       ].sort()
     );
   });
