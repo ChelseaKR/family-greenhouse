@@ -135,15 +135,18 @@ export interface CareGuide {
    * guide's own cited pages gives feeding advice. Rendered as its own section
    * under the watering and light sections.
    *
-   * Every line is the exact wording Chelsea approved on 2026-12-18 for the
-   * houseplant pocket guide (growth/houseplant-handbook-2026-12-18,
-   * data/feeding-lines-approved.json): a paraphrase of the cited page, with
-   * no doses, strengths or NPK numbers. `sources` are the URLs it rests on,
-   * and every one must already be in `careSources` (careFeeding.test), so
-   * the page can name the publisher. `read` is the day those pages were read
-   * for the line, which is later than the guide's other sources.
+   * Every line is the exact wording Chelsea approved: 42 on 2026-12-18 for
+   * the houseplant pocket guide (growth/houseplant-handbook-2026-12-18,
+   * data/feeding-lines-approved.json), and 3 on 2026-12-19 for batch 7, the
+   * lady palm, staghorn fern and basil (growth/portfolio-next-2026-12-18/
+   * fg-batch7-FEEDING-LINES-FOR-APPROVAL.md). Each is a paraphrase of the
+   * cited page, with no doses, strengths or NPK numbers. `sources` are the
+   * URLs it rests on, and every one must already be in `careSources`
+   * (careFeeding.test), so the page can name the publisher. `read` is the day
+   * those pages were read for the line, which can be later than the guide's
+   * other sources.
    *
-   * Absent, not empty, when no cited page covers feeding (22 guides): the
+   * Absent, not empty, when no cited page covers feeding (24 guides): the
    * page then shows no feeding section rather than a borrowed answer.
    */
   feeding?: CareFeeding;
@@ -5519,7 +5522,10 @@ export const CARE_GUIDES: CareGuide[] = [
   // petToxicity.ts, read that day), and every care line paraphrases the
   // pages in its `careSources`, read that day. Only the staghorn fern's
   // sources give a watering interval (UF/IFAS's Florida rule of thumb), so
-  // only that guide states one. No `feeding` yet: those lines need approval.
+  // only that guide states one. Lady palm, staghorn fern and basil carry the
+  // feeding lines Chelsea approved on 2026-12-19. Yucca and gardenia have no
+  // `feeding`: no cited page gives feeding advice for a yucca, and the only
+  // gardenia feeding advice is for shrubs planted outdoors.
   {
     slug: 'yucca',
     commonName: 'Yucca',
@@ -5655,6 +5661,15 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Clemson Extension lists too much fertilizer, dry air and too little water. Lady palms need very little fertilizer, so check that first.',
       },
     ],
+    feeding: {
+      answer:
+        'It grows slowly and needs very little feeding: a slow-release fertilizer in the growing season, two or three times a year in spring and summer. Too much browns the lower leaf tips.',
+      sources: [
+        'https://hgic.clemson.edu/factsheet/indoor-palms/',
+        'https://plants.ces.ncsu.edu/plants/rhapis-excelsa/',
+      ],
+      read: '2026-12-19',
+    },
     careSources: [
       {
         publisher: 'North Carolina State Extension',
@@ -5731,6 +5746,15 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Yes, if it gets bright, indirect light and some air movement. Wisconsin Horticulture says a bathroom’s humidity can suit it.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed a young fern with a balanced fertilizer monthly in warm months and every other month in cool months. A mature fern needs it only once or twice a year.',
+      sources: [
+        'https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/staghorn-fern/',
+        'https://hort.extension.wisc.edu/articles/staghorn-fern-platycerium-bifurcatum/',
+      ],
+      read: '2026-12-19',
+    },
     careSources: [
       {
         publisher: 'Wisconsin Horticulture, Division of Extension',
@@ -5881,6 +5905,15 @@ export const CARE_GUIDES: CareGuide[] = [
         a: 'Not if you want leaves. Clemson Extension says to pinch out flower buds as soon as they appear, and Minnesota says flowering makes the plant woody and the leaves more bitter.',
       },
     ],
+    feeding: {
+      answer:
+        'Feed sparingly, about every four to six weeks for basil indoors. Too much fertilizer makes the leaves less flavorful.',
+      sources: [
+        'https://extension.umn.edu/vegetables/growing-basil',
+        'https://hgic.clemson.edu/factsheet/basil/',
+      ],
+      read: '2026-12-19',
+    },
     careSources: [
       {
         publisher: 'University of Minnesota Extension',

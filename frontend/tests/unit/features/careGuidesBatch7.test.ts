@@ -57,8 +57,10 @@ describe('care guides batch 7 (2026-12-19)', () => {
       expect(g!.updated, slug).toBe(DAY);
       expect(g!.careSources.length, slug).toBeGreaterThanOrEqual(2);
       for (const s of g!.careSources) expect(s.accessed, `${slug}: ${s.url}`).toBe(DAY);
-      // Feeding lines need Chelsea's approved wording first.
-      expect(g!.feeding, slug).toBeUndefined();
+      // Feeding lines approved 2026-12-19 for three of the five; no cited
+      // page gives indoor feeding advice for the yucca or the gardenia.
+      if (slug === 'yucca' || slug === 'gardenia') expect(g!.feeding, slug).toBeUndefined();
+      else expect(g!.feeding?.read, slug).toBe(DAY);
     }
   });
 
