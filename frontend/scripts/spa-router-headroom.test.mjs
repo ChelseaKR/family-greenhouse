@@ -114,11 +114,26 @@ const WATERING_BATCH_2_ROUTES = [
   '/pet-safe/purple-shamrock',
 ];
 
+/** Routes care guides batch 7 (feat/fg-guides-expansion-2026-12-19b) adds, listed for the same reason. */
+const CARE_GUIDES_BATCH_7_ROUTES = [
+  '/care/yucca',
+  '/care/lady-palm',
+  '/care/staghorn-fern',
+  '/care/gardenia',
+  '/care/basil',
+  '/pet-safe/yucca',
+  '/pet-safe/lady-palm',
+  '/pet-safe/staghorn-fern',
+  '/pet-safe/gardenia',
+  '/pet-safe/basil',
+];
+
 const PENDING_ROUTES = [
   ...PR_1102_ROUTES,
   ...PR_1103_ROUTES,
   ...BLOG_ANSWER_FIRST_ROUTES,
   ...WATERING_BATCH_2_ROUTES,
+  ...CARE_GUIDES_BATCH_7_ROUTES,
 ];
 
 /** Every page that exists once main, #1102 and #1103 are all deployed. */
