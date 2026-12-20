@@ -92,6 +92,19 @@ const PR_1103_ROUTES = [
 const BLOG_ANSWER_FIRST_ROUTES = ['/blog/can-you-overwater-a-plant'];
 
 /**
+ * Routes care guides batch 6 (feat/fg-batch6-revive-2026-12-19b, first on
+ * seo/care-guides-batch-5) adds to the sitemap, listed for the same reason
+ * as watering batch 2 below.
+ */
+const CARE_GUIDES_BATCH_6_ROUTES = [
+  '/care/thai-constellation-monstera',
+  '/care/rattlesnake-plant',
+  '/care/peacock-plant',
+  '/care/zebra-calathea',
+  '/care/calathea-orbifolia',
+];
+
+/**
  * Routes content/watering-guides-batch2 adds to the sitemap. The fixture is
  * main's function before the prefix rule, which listed every care guide, so
  * the BEFORE side needs these added to its map the way that function would
@@ -117,6 +130,7 @@ const WATERING_BATCH_2_ROUTES = [
 const PENDING_ROUTES = [
   ...PR_1102_ROUTES,
   ...PR_1103_ROUTES,
+  ...CARE_GUIDES_BATCH_6_ROUTES,
   ...BLOG_ANSWER_FIRST_ROUTES,
   ...WATERING_BATCH_2_ROUTES,
 ];

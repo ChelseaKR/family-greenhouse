@@ -12,7 +12,7 @@ How to cite: name the site and link the page you used, for example "Family Green
 
 This file follows the llms.txt format described at https://llmstxt.org/.
 
-Last updated: 2026-12-12.
+Last updated: 2026-12-20.
 
 ## Pages
 
@@ -42,6 +42,11 @@ Last updated: 2026-12-12.
 - [Aloe vera care: how often to water it](https://familygreenhouse.net/care/aloe-vera): Aloe vera. Water: Water well when the top inch of soil is dry; much less in winter. Light: Full sun to bright, indirect light, such as a sunny window.
 - [Dieffenbachia care](https://familygreenhouse.net/care/dieffenbachia): Dieffenbachia. Water: Water thoroughly, then wait until the top inch of soil is dry. Light: Bright, filtered light; tolerates lower light; shield it from hot direct sun.
 - [Calathea care](https://familygreenhouse.net/care/calathea): Goeppertia (formerly Calathea). Water: Keep the soil moist but not soggy. Light: Bright, indirect light; no direct sun.
+- [Thai Constellation care](https://familygreenhouse.net/care/thai-constellation-monstera): Monstera deliciosa. Water: Water thoroughly; let the top quarter to third dry. Light: More light than a green monstera; no direct sun.
+- [Rattlesnake Plant care](https://familygreenhouse.net/care/rattlesnake-plant): Goeppertia insignis. Water: Moist, not wet, in growth; less in winter. Light: Limited sun to bright shade; no full sun.
+- [Peacock Plant care](https://familygreenhouse.net/care/peacock-plant): Goeppertia makoyana. Water: Moist, never soggy; less in winter; no tap water. Light: Bright, indirect light or part shade; no direct sun.
+- [Zebra Calathea care](https://familygreenhouse.net/care/zebra-calathea): Goeppertia zebrina. Water: Moist, never soggy; use distilled or rainwater. Light: Bright, indirect light or part shade.
+- [Calathea Orbifolia care](https://familygreenhouse.net/care/calathea-orbifolia): Goeppertia orbifolia. Water: Consistently moist, never soggy; no tap water. Light: Bright, indirect light or part shade.
 - [Fiddle leaf fig care and pet safety](https://familygreenhouse.net/care/fiddle-leaf-fig): Ficus lyrata. Water: Keep it moist but well-drained; it is sensitive to overwatering. Light: Bright light; the sources differ on direct sun, so shield it from afternoon sun.
 - [Rubber plant care: how often to water it](https://familygreenhouse.net/care/rubber-plant): Ficus elastica. Water: Water thoroughly, then let the soil dry slightly; less from fall to late winter. Light: Bright, indirect light; adapts to lower light.
 - [Bird of paradise plant care](https://familygreenhouse.net/care/bird-of-paradise): Strelitzia reginae. Water: Generously in spring and summer; drier in winter. Light: As much bright light as you can give it, including some direct sun.
