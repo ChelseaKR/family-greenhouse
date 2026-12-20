@@ -12,6 +12,7 @@ import es from '@/i18n/locales/es/translation.json';
 import { track } from '@/services/analytics';
 import { trackGoogleConversion } from '@/services/googleAnalytics';
 import { server } from '../../msw/server';
+import { forgetSignUpCredentials } from '@/features/auth/signUpHandoff';
 
 vi.mock('@/services/analytics', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/services/analytics')>();
@@ -56,6 +57,7 @@ describe('ConfirmEmailPage', () => {
   beforeEach(() => {
     vi.mocked(trackGoogleConversion).mockClear();
     sessionStorage.clear();
+    forgetSignUpCredentials();
   });
 
   it('accepts an email to recover confirmation when router state is gone', async () => {
@@ -250,7 +252,12 @@ describe('ConfirmEmailPage', () => {
       http.post(`${API}/auth/resend-code`, () =>
         HttpResponse.json({ message: 'ENGLISH SERVER SUCCESS' })
       ),
-      http.post(`${API}/auth/confirm`, () => HttpResponse.json({ message: 'Correo confirmado' }))
+      http.post(`${API}/auth/confirm`, () => HttpResponse.json({ message: 'Correo confirmado' })),
+      // The sign-in after the code is refused here, so this walks the
+      // fallback: the sign-in page, in Spanish, with the email filled in.
+      http.post(`${API}/auth/login`, () =>
+        HttpResponse.json({ message: 'Invalid credentials' }, { status: 401 })
+      )
     );
     render(
       <I18nextProvider i18n={spanish}>

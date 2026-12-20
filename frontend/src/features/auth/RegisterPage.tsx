@@ -16,6 +16,7 @@ import { PUBLIC_REGISTRATION_AVAILABLE } from '@/config/commercialStatus';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { AuthShell } from './AuthShell';
 import { setPendingConfirmation } from './pendingConfirmation';
+import { forgetSignUpCredentials, holdSignUpCredentials } from './signUpHandoff';
 import { safeAppRedirect } from './safeRedirect';
 import { setPendingReferralCode } from '@/features/referrals/pendingReferralCode';
 import {
@@ -145,6 +146,8 @@ function RegistrationForm({
   const onSubmit = async (data: RegisterFormData) => {
     setError(null);
     setIsLoading(true);
+    // A second attempt never inherits the first one's password.
+    forgetSignUpCredentials();
 
     try {
       await authService.register({
@@ -160,6 +163,9 @@ function RegistrationForm({
       // accounts rather than visits. It carries no field from the form.
       trackGoogleConversion({ name: 'sign_up' });
       setPendingConfirmation({ email: data.email, redirect });
+      // Held in this page's memory only, so the confirm page can sign the
+      // person in once their code is accepted (./signUpHandoff).
+      holdSignUpCredentials({ email: data.email, password: data.password });
       navigate('/confirm-email', { state: { email: data.email, redirect } });
     } catch (err) {
       setError(getErrorMessage(err));

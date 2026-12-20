@@ -30,6 +30,16 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
   describes the age range and the app-download record kept for a minor.
   Policy values in `frontend/src/config/ageAssurance.ts`.
 
+### Changed
+
+- **No second sign-in after confirming your email.** Once the 6-digit code
+  is accepted, the same tab that signed up is signed in and goes straight to
+  setting up a home (or to the invite it came from). The password is held in
+  that page's memory only, for at most 30 minutes, and used once; it is never
+  written to storage. A code entered after a reload, in another tab or from
+  the reminder email still goes to the sign-in page as before.
+  `frontend/src/features/auth/signUpHandoff.ts`.
+
 ## [0.54.0] - 2026-11-24
 
 **Every public page has one header and one footer, every care guide carries

@@ -3,7 +3,8 @@ import { useNavigate, useLocation, Link } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { authService } from '@/services/authService';
+import { authService, isMfaChallenge, type LoginCredentials } from '@/services/authService';
+import { useAuthStore } from '@/store/authStore';
 import { track } from '@/services/analytics';
 import { trackGoogleConversion } from '@/services/googleAnalytics';
 import { getErrorMessage } from '@/services/api';
@@ -21,6 +22,7 @@ import {
   setPendingConfirmation,
 } from './pendingConfirmation';
 import { safeAppRedirect } from './safeRedirect';
+import { takeSignUpCredentials } from './signUpHandoff';
 
 const makeConfirmSchema = (t: TFunction) =>
   z.object({
@@ -28,6 +30,30 @@ const makeConfirmSchema = (t: TFunction) =>
   });
 
 type ConfirmFormData = z.infer<ReturnType<typeof makeConfirmSchema>>;
+
+/**
+ * The ordinary password sign-in, run once for a person whose code Cognito
+ * just accepted. True only when it produced a session. Anything else (a
+ * refused or failed request, an authenticator-code challenge, which a
+ * minutes-old account should never have) is false, and the caller falls back
+ * to the sign-in page; nothing is shown, because the account itself is fine.
+ */
+async function signInAfterConfirmation(credentials: LoginCredentials): Promise<boolean> {
+  try {
+    const result = await authService.login(credentials);
+    if (isMfaChallenge(result)) return false;
+    const { setRememberMe, setTokens, setUser } = useAuthStore.getState();
+    // BEFORE setTokens, as on the sign-in page: the hardened default, so the
+    // refresh token stays in this tab (store/authStore.ts). "Keep me signed
+    // in" is asked for at a later sign-in, never assumed.
+    setRememberMe(false);
+    setTokens(result.idToken, result.accessToken, result.refreshToken);
+    setUser(result.user);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function ConfirmEmailPage() {
   const { t } = useTranslation();
@@ -163,18 +189,28 @@ export function ConfirmEmailPage() {
     setIsLoading(true);
 
     try {
-      // Cognito's confirmSignUp returns no tokens — the user must sign in
-      // afterward. (The old code read undefined tokens off this response and
-      // wrote a half-authenticated session, then bounced off /onboarding's
-      // ProtectedRoute back to /login anyway.) Send them to /login with their
-      // email prefilled, carrying any post-auth redirect (e.g. /join/CODE) so
-      // an invite-accept flow resumes after they sign in.
+      // Cognito's confirmSignUp returns no tokens. (The old code read
+      // undefined tokens off this response and wrote a half-authenticated
+      // session, then bounced off /onboarding's ProtectedRoute back to /login
+      // anyway.)
       await authService.confirmEmail({ email, code: data.code });
       clearPendingConfirmation();
       track('signup_completed');
       // The same step as a GA4 `email_confirmed`. No field from the form or
       // the address is sent with it.
       trackGoogleConversion({ name: 'email_confirmed' });
+      // Only now, with the code accepted: if this same tab signed up a moment
+      // ago, sign in with what it typed and go on to the first run, keeping
+      // any post-auth redirect (e.g. /join/CODE). Taken once, whatever the
+      // outcome (./signUpHandoff).
+      const held = takeSignUpCredentials(email);
+      if (held && (await signInAfterConfirmation(held))) {
+        navigate(safeRedirect ?? '/dashboard', { replace: true });
+        return;
+      }
+      // Anyone else (another tab or device, the reminder email's link, a
+      // reload, or a sign-in that did not go through) goes to /login with
+      // their email prefilled, carrying the same redirect.
       navigate(safeRedirect ? `/login?redirect=${encodeURIComponent(safeRedirect)}` : '/login', {
         state: { email, justConfirmed: true },
       });
