@@ -245,6 +245,29 @@ describe('PlantPassportPage — privacy defaults', () => {
     expect(within(sheet).queryByText(SECRET_NOTE)).not.toBeInTheDocument();
   });
 
+  it('inside the native frame, the same two options are switches that work the same', async () => {
+    (window as unknown as { Capacitor?: unknown }).Capacitor = {
+      isNativePlatform: () => true,
+      getPlatform: () => 'ios',
+      PluginHeaders: [{ name: 'NativeChrome', methods: [] }],
+    };
+    try {
+      serve({ role: 'admin' });
+      renderPassport();
+      const sheet = await settled();
+      const notes = screen.getByRole('switch', { name: 'Include my notes' });
+      expect(notes).not.toBeChecked();
+      expect(
+        screen.getByRole('switch', { name: 'Show the full names of who did the care' })
+      ).not.toBeChecked();
+      await userEvent.click(notes);
+      expect(notes).toBeChecked();
+      expect(within(sheet).getByTestId('passport-notes')).toHaveTextContent(SECRET_NOTE);
+    } finally {
+      delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+    }
+  });
+
   it('gives a plain member no way to include the notes', async () => {
     serve({ role: 'member' });
     renderPassport();

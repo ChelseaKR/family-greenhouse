@@ -24,6 +24,7 @@ import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { billingService, effectivePlanId } from '@/services/billingService';
 import { getErrorMessage } from '@/services/api';
 import { formatDate } from '@/i18n/format';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 import { sitterLinkState } from './sitterLinkState';
 import { toStartOfDayIso, todayLocalDateValue } from './localDates';
 
@@ -125,6 +126,8 @@ export function CaretakerSeatsCard({ householdId }: { householdId: string }) {
       queryClient.invalidateQueries({ queryKey: ['caretaker-seats', householdId] });
     },
   });
+
+  const { ask: askToRevoke, dialog: revokeDialog } = useConfirmAction();
 
   const handleCopy = async () => {
     if (!created) return;
@@ -312,6 +315,8 @@ export function CaretakerSeatsCard({ householdId }: { householdId: string }) {
         </Alert>
       )}
 
+      {revokeDialog}
+
       {seatsQuery.isSuccess && (
         <div className="mt-6">
           <h3 className="text-sm font-medium text-gray-900">
@@ -348,7 +353,14 @@ export function CaretakerSeatsCard({ householdId }: { householdId: string }) {
                         variant="secondary"
                         size="sm"
                         isLoading={revokeMutation.isPending && revokeMutation.variables === seat.id}
-                        onClick={() => revokeMutation.mutate(seat.id)}
+                        onClick={() =>
+                          askToRevoke({
+                            title: t('caretaker.seats.revokeConfirmTitle', { name: seat.name }),
+                            message: t('caretaker.seats.revokeConfirmBody'),
+                            confirmLabel: t('caretaker.seats.revoke'),
+                            action: () => revokeMutation.mutateAsync(seat.id),
+                          })
+                        }
                         leftIcon={<TrashIcon className="h-4 w-4 text-red-500" aria-hidden="true" />}
                         aria-label={`${t('caretaker.seats.revoke')} — ${seat.name}`}
                       >

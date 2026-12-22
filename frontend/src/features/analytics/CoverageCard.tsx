@@ -24,6 +24,11 @@ import { formatDate } from '@/i18n/format';
 import { getErrorMessage } from '@/services/api';
 import { toast } from '@/store/toastStore';
 import { COMMERCIAL_HOLD_ACTIVE } from '@/config/commercialStatus';
+import { useActionChooser } from '@/features/plants/useActionChooser';
+import { hasNativePresent } from '@/lib/platform';
+
+/** An action sheet holds ten actions, and one of them is Cancel. */
+const MAX_SHEET_BACKUPS = 9;
 
 /**
  * Coverage — the household's bus-factor view. DESIGN RULE (the backend states
@@ -183,6 +188,29 @@ export function CoverageCard() {
     task.type === 'custom' && task.customType
       ? task.customType
       : t(`tasks.types.${task.type}`, { defaultValue: task.type });
+
+  const { choose, element: chooserElement } = useActionChooser();
+
+  /** In the apps, "Assign a backup" asks who in the platform's own sheet. */
+  const chooseBackup = async (
+    plant: CoveragePlant,
+    task: TaskWithCoverage,
+    backups: CoverageMember[],
+    from: Element
+  ) => {
+    const assignedTo = await choose(
+      {
+        title: t('analytics.coverage.backupChoose', {
+          task: taskLabel(task),
+          plant: plant.plantName,
+        }),
+        options: backups.map((m) => ({ id: m.userId, title: m.name })),
+        cancel: t('common.cancel'),
+      },
+      from
+    );
+    if (assignedTo) assignMutation.mutate({ taskId: task.id, assignedTo });
+  };
 
   const soleCaregiverLine = (member: CoverageMember): string =>
     member.userId === currentUserId
@@ -344,6 +372,7 @@ export function CoverageCard() {
                     const sole = plant.soleCaregiver as CoverageMember;
                     const nextTask = nextTaskByPlant.get(plant.plantId);
                     const backups = report.members.filter((m) => m.userId !== sole.userId);
+                    const nativeSheet = hasNativePresent() && backups.length <= MAX_SHEET_BACKUPS;
                     return (
                       <li key={plant.plantId} className="py-3">
                         <div className="flex flex-wrap items-start gap-3">
@@ -368,12 +397,24 @@ export function CoverageCard() {
                                 type="button"
                                 variant="secondary"
                                 size="sm"
-                                aria-expanded={backupFor === plant.plantId}
-                                onClick={() =>
+                                aria-expanded={
+                                  nativeSheet ? undefined : backupFor === plant.plantId
+                                }
+                                disabled={nativeSheet && assignMutation.isPending}
+                                onClick={(event) => {
+                                  if (nativeSheet) {
+                                    void chooseBackup(
+                                      plant,
+                                      nextTask,
+                                      backups,
+                                      event.currentTarget
+                                    );
+                                    return;
+                                  }
                                   setBackupFor((open) =>
                                     open === plant.plantId ? null : plant.plantId
-                                  )
-                                }
+                                  );
+                                }}
                               >
                                 {t('analytics.coverage.assignBackup')}
                               </Button>
@@ -406,6 +447,7 @@ export function CoverageCard() {
           </div>
         )}
       </div>
+      {chooserElement}
     </Card>
   );
 }

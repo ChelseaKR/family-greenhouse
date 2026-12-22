@@ -522,7 +522,7 @@ Rules worth knowing before changing it:
   A native list is never replaced by a web report, and back to it sends the
   web nothing.
 - **Switches.** The checkbox of a true on/off setting (email, the digests,
-  SMS, pest alerts, product analytics) gets `role="switch"` from
+  SMS, pest alerts, product analytics, what a plant passport prints) gets `role="switch"` from
   `nativeSwitchRole()` inside the frame, and `index.css` draws it as an iOS
   switch. It is the same checkbox with the same `onChange`, so it writes what
   it wrote before (`NativeSettingsSwitches.test.tsx` compares the app and the
@@ -538,15 +538,21 @@ tab bar still live under its scrim. So the app's confirmations and choices
 are Apple's own `UIAlertController`, presented over everything, through
 NativeChrome's `present`:
 
-- **Alerts** for every `ConfirmDialog` (twelve, in nine files): remove a
-  member, leave a household and its billing follow-up, delete the account,
+- **Alerts** for every `ConfirmDialog`: remove a member, leave a household and its billing follow-up, delete the account,
   remove a passkey, revoke an API key, a plant tag or the calendar feed,
   regenerate the calendar feed, purge from the trash, move a plant to the
-  trash, and "already done, log it anyway?". The confirm button is
-  `.destructive` (red) when the dialog is a danger one.
+  trash, and "already done, log it anyway?". The one-tap destructive actions
+  ask through `useConfirmAction` (`frontend/src/hooks/useConfirmAction.tsx`):
+  turn off invite links, clear the location, revoke a sitter link or a
+  caretaker seat, cancel a vacation, delete a space, turn off or replace the
+  wall display link, disconnect the chat channel, switch the scan PIN off and
+  replace a plant tag's code. The confirm button is `.destructive` (red) when
+  the dialog is a danger one. A plant's house rule, shown before its task is
+  marked done (`CareRuleDialog`), is an alert too, with a plain button.
 - **Action sheets** for choices: Remove plant (Archive, I gave it away, the
-  passport, It died, then Delete in red, which asks again in a red alert) and
-  the snooze durations on a plant's task. On iPad they are popovers at the
+  passport, It died, then Delete in red, which asks again in a red alert),
+  the snooze durations on a plant's task, and who backs up a plant on the
+  Coverage card (up to nine people; more keep the web form's list). On iPad they are popovers at the
   button that opened them.
 
 The rule both sides keep: **only a tap on a button that is not the cancel
@@ -559,8 +565,8 @@ names a non-cancel action of the request it sent (`chosenAction` in
 `frontend/src/config/nativePresent.ts`), and anything else calls the dialog's
 `onClose`, as the web dialog's Cancel, Escape and scrim do.
 
-The dialogs keep their props, so their callers do not change; `ConfirmDialog`
-and `RemovePlantDialog` render `NativeDialog` (a lazy chunk the website never
+The dialogs keep their props, so their callers do not change; `ConfirmDialog`,
+`CareRuleDialog` and `RemovePlantDialog` render `NativeDialog` (a lazy chunk the website never
 downloads) when `hasNativePresent()` is true, which needs the iOS app with the
 NativeChrome plugin listing `present`. Everywhere else, the web dialogs render
 exactly as before. Forms other than Add care task (Edit plant, Move plants

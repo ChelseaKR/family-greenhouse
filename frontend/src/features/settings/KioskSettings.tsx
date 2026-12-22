@@ -13,6 +13,7 @@ import {
 } from '@/services/kioskLinkService';
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { useIsHouseholdAdmin } from '@/hooks/useActiveHouseholdRole';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 import { getErrorMessage } from '@/services/api';
 import { formatDate } from '@/i18n/format';
 
@@ -68,6 +69,8 @@ export function KioskSettings() {
       queryClient.invalidateQueries({ queryKey: ['kiosk-link', householdId] });
     },
   });
+
+  const { ask, dialog: confirmActionDialog } = useConfirmAction();
 
   const handleCopy = async () => {
     if (!issued) return;
@@ -184,7 +187,19 @@ export function KioskSettings() {
             type="button"
             disabled={!isAdmin}
             isLoading={issueMutation.isPending}
-            onClick={() => issueMutation.mutate()}
+            onClick={() => {
+              // The first link stops nothing, so only replacing one asks.
+              if (!activeLink) {
+                issueMutation.mutate();
+                return;
+              }
+              ask({
+                title: t('kiosk.settings.reissueConfirmTitle'),
+                message: t('kiosk.settings.reissueConfirmBody'),
+                confirmLabel: t('kiosk.settings.reissueConfirmAction'),
+                action: () => issueMutation.mutateAsync(),
+              });
+            }}
             leftIcon={<TvIcon className="h-4 w-4" aria-hidden="true" />}
           >
             {activeLink ? t('kiosk.settings.reissue') : t('kiosk.settings.issue')}
@@ -195,13 +210,22 @@ export function KioskSettings() {
               variant="secondary"
               disabled={!isAdmin}
               isLoading={revokeMutation.isPending}
-              onClick={() => revokeMutation.mutate()}
+              onClick={() =>
+                ask({
+                  title: t('kiosk.settings.revokeConfirmTitle'),
+                  message: t('kiosk.settings.revokeConfirmBody'),
+                  confirmLabel: t('kiosk.settings.revoke'),
+                  action: () => revokeMutation.mutateAsync(),
+                })
+              }
               leftIcon={<TrashIcon className="h-4 w-4 text-red-500" aria-hidden="true" />}
             >
               {t('kiosk.settings.revoke')}
             </Button>
           )}
         </div>
+
+        {confirmActionDialog}
 
         {!isAdmin && <p className="mt-3 text-sm text-gray-600">{t('kiosk.settings.adminOnly')}</p>}
 

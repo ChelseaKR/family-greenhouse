@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
@@ -9,6 +9,18 @@ import { CoverageCard } from '@/features/analytics/CoverageCard';
 import { useAuthStore } from '@/store/authStore';
 import { useToastStore } from '@/store/toastStore';
 import { server } from '../../msw/server';
+
+const native = vi.hoisted(() => ({
+  pending: [] as Array<{ request: unknown; answer: (result: unknown) => void }>,
+}));
+vi.mock('@/services/nativeChrome', () => ({
+  NativeChrome: {
+    present: (request: unknown) =>
+      new Promise((resolve) => {
+        native.pending.push({ request, answer: resolve });
+      }),
+  },
+}));
 
 const API = 'http://localhost:4000';
 
@@ -417,5 +429,81 @@ describe('CoverageCard — calls to action', () => {
     );
     // The form stays open so the person can try another backup.
     expect(screen.getByLabelText('Backup for Monstera')).toBeInTheDocument();
+  });
+});
+
+describe('CoverageCard — "assign a backup" in the iOS app', () => {
+  let puts: Array<{ id: string; body: unknown }> = [];
+
+  beforeEach(() => {
+    puts = [];
+    native.pending.length = 0;
+    (window as unknown as { Capacitor?: unknown }).Capacitor = {
+      isNativePlatform: () => true,
+      getPlatform: () => 'ios',
+      PluginHeaders: [{ name: 'NativeChrome', methods: [{ name: 'present' }] }],
+    };
+    server.use(
+      http.put(`${API}/tasks/:id`, async ({ request, params }) => {
+        puts.push({ id: String(params.id), body: await request.json() });
+        return HttpResponse.json({ ...task('t-1', 'p-monstera'), assignedTo: 'user-2' });
+      })
+    );
+  });
+  afterEach(() => {
+    delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+  });
+
+  it('asks in an action sheet: Cancel changes nothing, a name hands the task over once', async () => {
+    const user = userEvent.setup();
+    renderCard({ coverage: TWO_MEMBER_REPORT, tasks: [task('t-1', 'p-monstera')] });
+    const button = await screen.findByRole('button', { name: /assign a backup/i });
+
+    await user.click(button);
+    await waitFor(() => expect(native.pending).toHaveLength(1));
+    expect(native.pending[0]!.request).toMatchObject({
+      kind: 'actionSheet',
+      title: 'Who takes the next Water for Monstera?',
+      actions: [
+        { id: 'user-2', title: 'Sam', style: 'default' },
+        { id: 'cancel', title: 'Cancel', style: 'cancel' },
+      ],
+    });
+    expect(screen.queryByLabelText('Backup for Monstera')).not.toBeInTheDocument();
+    await act(async () => native.pending[0]!.answer({ id: null }));
+    expect(puts).toEqual([]);
+
+    await user.click(button);
+    await waitFor(() => expect(native.pending).toHaveLength(2));
+    await act(async () => native.pending[1]!.answer({ id: 'user-2' }));
+    await waitFor(() => expect(puts).toEqual([{ id: 't-1', body: { assignedTo: 'user-2' } }]));
+    await waitFor(() =>
+      expect(useToastStore.getState().toasts.map((t) => t.message)).toContain(
+        'The next Water on Monstera is now Sam’s.'
+      )
+    );
+  });
+
+  it.each([
+    [9, true],
+    [10, false],
+  ])('with %i people to choose from, uses the sheet: %s', async (count, sheet) => {
+    const others = Array.from({ length: count }, (_, i) => ({
+      userId: `other-${i}`,
+      name: `Person ${i}`,
+    }));
+    renderCard({
+      coverage: { ...TWO_MEMBER_REPORT, members: [priya, ...others], memberCount: count + 1 },
+      tasks: [task('t-1', 'p-monstera')],
+    });
+    await userEvent.click(await screen.findByRole('button', { name: /assign a backup/i }));
+    if (sheet) {
+      await waitFor(() => expect(native.pending).toHaveLength(1));
+      expect(screen.queryByLabelText('Backup for Monstera')).not.toBeInTheDocument();
+    } else {
+      const select = (await screen.findByLabelText('Backup for Monstera')) as HTMLSelectElement;
+      expect(select.options).toHaveLength(count);
+      expect(native.pending).toHaveLength(0);
+    }
   });
 });
