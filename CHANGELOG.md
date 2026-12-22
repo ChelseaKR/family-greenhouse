@@ -16,6 +16,50 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
 
 ## [Unreleased]
 
+## [0.55.1] - 2026-12-22
+
+**The iPhone app uses Apple's own controls in more places, and what was broken
+in the 0.55.0 build is fixed.** No API, stored data, infrastructure, Terms or
+Privacy text changed.
+
+### Changed
+
+- **Setup, the first plant and the first invite are full screens with lists in
+  the iPhone app,** instead of web cards.
+- **More native alerts, menus and forms in the app:** house rules, backup
+  helpers, asking family and reporting a chat answer.
+- **New invite, sitter, caretaker and cutting links open the share sheet right
+  away in the app.** The link stays on the page.
+- **Eleven one-tap actions that could not be undone now ask first,** in the app
+  and on the website, such as revoking a sitter link or deleting a space.
+- **Four settings messages no longer say "browser",** since the app shows them
+  too.
+
+### Fixed
+
+- **Swipes and long presses act on the row you touch in the iPhone app.** They
+  acted on a row lower down the list.
+- **Tapping a field no longer zooms the iPhone app in.** With the iPhone's text
+  size below the default, a field's text is under 16px, and iOS zoomed the page
+  in when it was tapped. The page was cut off at both sides, the zoom could
+  stay on the next page, and pinching is off in the app. The app now turns that
+  zoom off. The text size setting still applies, and the website is unchanged.
+- **"Download my data" works in the iPhone app.** It did nothing; it now opens
+  the share sheet with the files.
+- **Sign-in and "Set up your household" show their titles in the app.** They
+  were hidden as if the navigation bar were showing them, but those pages have
+  no bar.
+- **The account page opened from setup has a way back in the app,** and no
+  longer sits under the clock.
+- **The privacy link in Settings opens the privacy page.** It went to a page
+  that does not exist.
+- **Date and time boxes fit their card on iPhones,** in the app and in Safari.
+- **The setup and join pages have a margin on phones.** Their cards touched the
+  edges of the screen.
+- **A revoked sitter or caretaker link is no longer still shown as ready to
+  share.**
+- **Swipe colors no longer show behind the "asked the family" note.**
+
 ## [0.55.0] - 2026-12-21
 
 **The release for the iPhone app's App Store submission: age assurance, the
