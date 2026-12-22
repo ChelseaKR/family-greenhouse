@@ -16,6 +16,19 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-21
+
+**The release for the iPhone app's App Store submission: age assurance, the
+pricing FAQ that says the iPhone app sells plans, Spanish declared in the
+iPhone bundle, and production accepting App Store Sandbox purchases for the
+review. Also: no member cap on the free plan, a Home Assistant integration
+with read-only API keys on Garden, offline task completions, a warning before
+a sitter link ends, and American English across the English site.** The Terms
+and the Privacy policy changed; one API route was added; production
+infrastructure changes one setting.
+
+<!-- internal: #1191 #1193 #1194 #1196 #1197 #1198 #1199 #1201 #1207 #1230 #1231 #1238 (dependency bumps, no user-facing change); #1223 #1226 (docs); #1228 (test) -->
+
 ### Added
 
 - **App-store age assurance (Texas, and California, Alabama, Utah and
@@ -30,6 +43,104 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
   describes the age range and the app-download record kept for a minor.
   Policy values in `frontend/src/config/ageAssurance.ts`.
 
+- **The iPhone app declares Spanish as well as English.** The bundle now lists
+  `en` and `es` (`CFBundleLocalizations`, the project's known regions, and an
+  `InfoPlist.strings` for each), so the App Store can list both languages and
+  the camera and photo-library prompts read in Spanish ("…cuando tocas Tomar
+  foto…"). The app itself already opened in Spanish on a Spanish iPhone. `tests/unit/config/iosLocalizations.test.ts` keeps the two files in
+  step with `Info.plist` and with the app's own button names (docs/mobile.md,
+  "Languages (iOS)").
+
+- **A Home Assistant integration.** Four sensors and a to-do list read the
+  public API with a household's API key; checking an item off completes the
+  task when the key can write tasks, and a retry cannot advance a task twice
+  (#1221).
+
+- **Read-only API keys come with Garden.** Keys that can only read were
+  Greenhouse-only; they are now included in Garden, and keys that can write
+  stay on Greenhouse. The plan is checked on every request (ADR 0052, #1227).
+
+- **Task completions made offline are kept and synced.** A completion made
+  with no connection is saved on the device and sent in order once the app is
+  back online. A repeat of the same completion is answered once, and a task
+  that changed in the meantime reports the newer completion instead of being
+  completed twice (#1218).
+
+- **A warning before a sitter link ends.** A live sitter link that ends within
+  48 hours shows its end date and time in the household's time zone, with a
+  next step (#1217).
+
+- **A plant's page links to its care guide** when its species or name matches
+  one of the 64 cited guides (#1216).
+
+- **42 care guides answer how often to fertilize**, with the source each
+  answer comes from and the date it was read (#1240).
+
+### Changed
+
+- **American English throughout the English site and app.** Temperatures now
+  read °F first with °C in parentheses everywhere a reader sees one: the
+  dashboard climate card ("39°F (4°C)"), the climate tips ("Low of 30°F (-1°C)
+  tonight."), the Move Day frost and heat lines, the reminder email's frost
+  line, a care guide and the assistant's worked example. The frost and heat
+  lines are still measured in Celsius; only the text changed, and Spanish keeps
+  Celsius. British spellings and words in the blog, care guides, help, Terms
+  and App Store description are now American: meter and centimeter (with feet
+  first), judgment, neighbor, parlor, theater, labeled, recognize,
+  sulfurous, canceled and canceling, "two weeks" for fortnight, "period" for
+  full stop, apartment for flat, fall for autumn (including the seasonal
+  cadence label), roommate for housemate and jar for jam jar. Quiet-hours help
+  gives times as 8:00 AM and 10:00 PM to 7:00 AM. The Terms wording changed, so
+  their effective date is set when the next release ships.
+
+- **No member cap on the free plan.** Seedling households can now hold any
+  number of people; the 8-plant cap stays. The Terms, help, public copy and
+  App Store description say so (ADR 0050, #1220).
+
+- **The pricing FAQ says the iPhone app sells plans.** "In the iPhone app you
+  can subscribe through the App Store; on the web, checkout is through Stripe.
+  A plan bought either way covers the whole household. The Android app doesn't
+  offer purchases yet." Spanish matches.
+
+- **Identify from photo in the iPhone app follows the build.** It is offered
+  in the iPhone app only when the store build turns it on
+  (`VITE_IOS_PLANT_IDENTIFICATION`); the website and Android app are
+  unchanged.
+
+- **Production accepts App Store Sandbox purchases for the submission
+  window** (`app_store_environments = "Production,Sandbox"`, ADR 0045), so the
+  owner's TestFlight purchase and App Review's purchase grant a plan. It is set
+  back to `"Production"` in the first release after approval.
+
+- **The landing page leads with plant tags**, the printed QR label that needs
+  no account (#1222), and the plant tag and caretaker pages now say what the
+  app is (#1225). The amaryllis and paperwhite guides give a household reason
+  in their sign-up box (#1214).
+
+- **Gift months have live prices.** One gift month of Garden ($2.99) and one
+  of Greenhouse ($9.99) are set in the production settings, and `/gift` is a
+  prerendered public page again (ADR 0028, #1229).
+
+- **Faster first requests to the API.** Work every API function did at cold
+  start, which most requests never use, now waits until it is needed; the
+  measured start-up time across all 19 functions fell by about 41% (#1212).
+
+### Fixed
+
+- **The care assistant stops withholding answers people needed, and keeps
+  withholding treatment strengths it cannot trace.** A pest or disease
+  treatment strength must come from the retrieved care knowledge, and dates
+  from the household's own tools ground the dates an answer repeats (#1213).
+
+- **Rosemary and amaryllis get the schedule their care guides give**: water
+  about every 7 days each, from the cited guides, instead of the herb bundle's
+  every 3 days and nothing (#1219).
+
+### Security
+
+- **react-router 8.5.1** for GHSA-2rq8-3rm6-2w8f and GHSA-qhgm-jj2j-75wj
+  (#1208).
+
 ## [0.54.0] - 2026-11-24
 
 **Every public page has one header and one footer, every care guide carries
@@ -43,13 +154,6 @@ Privacy text or infrastructure changed.
 
 ### Added
 
-- **The iPhone app declares Spanish as well as English.** The bundle now lists
-  `en` and `es` (`CFBundleLocalizations`, the project's known regions, and an
-  `InfoPlist.strings` for each), so the App Store can list both languages and
-  the camera and photo-library prompts read in Spanish ("…cuando tocas Tomar
-  foto…"). The app itself already opened in Spanish on a Spanish iPhone. `tests/unit/config/iosLocalizations.test.ts` keeps the two files in
-  step with `Info.plist` and with the app's own button names (docs/mobile.md,
-  "Languages (iOS)").
 - **A way to give an outage household its 14 days.**
   `npm run trial:restart-outage -- <householdId>` restarts the no-card Garden
   trial for 14 days from now, for one household whose trial ended during the
@@ -72,21 +176,6 @@ Privacy text or infrastructure changed.
   device. Linked from `docs/accessibility.md` and the README.
 
 ### Changed
-
-- **American English throughout the English site and app.** Temperatures now
-  read °F first with °C in parentheses everywhere a reader sees one: the
-  dashboard climate card ("39°F (4°C)"), the climate tips ("Low of 30°F (-1°C)
-  tonight."), the Move Day frost and heat lines, the reminder email's frost
-  line, a care guide and the assistant's worked example. The frost and heat
-  lines are still measured in Celsius; only the text changed, and Spanish keeps
-  Celsius. British spellings and words in the blog, care guides, help, Terms
-  and App Store description are now American: meter and centimeter (with feet
-  first), judgment, neighbor, parlor, theater, labeled, recognize,
-  sulfurous, canceled and canceling, "two weeks" for fortnight, "period" for
-  full stop, apartment for flat, fall for autumn (including the seasonal
-  cadence label), roommate for housemate and jar for jam jar. Quiet-hours help
-  gives times as 8:00 AM and 10:00 PM to 7:00 AM. The Terms wording changed, so
-  their effective date is set when the next release ships.
 
 - **The parlor palm and cyclamen guides answer the watering question in
   search results.** The parlor palm guide's title is now "How Often to Water a

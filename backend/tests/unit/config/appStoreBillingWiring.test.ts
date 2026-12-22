@@ -63,6 +63,16 @@ const productionEnvironmentsOk = (tfvars: string): boolean => {
     set[0] === 'Production' || (set[0] === 'Production,Sandbox' && SANDBOX_WINDOW.test(tfvars))
   );
 };
+/**
+ * The same file with the window closed. The negative controls below start
+ * from a closed line, so they must not depend on whether the window happens
+ * to be open in the release being tested (it is open from the release before
+ * an App Store submission until the first release after approval).
+ */
+const closedProductionTfvars = productionTfvars.replace(
+  /^# sandbox-window: [^\n]*\napp_store_environments\s*=\s*"Production,Sandbox"\s*$/m,
+  'app_store_environments = "Production"'
+);
 const defaultsToProduction = (source: string): boolean =>
   /type\s+=\s+string/.test(variableBlock(source, 'app_store_environments')) &&
   /default\s+=\s+"Production"\n/.test(variableBlock(source, 'app_store_environments'));
@@ -163,15 +173,19 @@ describe('production grants a plan for Production transactions only (ADR 0045)',
   it('an open window is accepted only with its dated note directly above the line', () => {
     const closed = /^app_store_environments\s*=\s*"Production"\s*$/m;
     const open = 'app_store_environments = "Production,Sandbox"';
-    const noted = productionTfvars.replace(
+    expect(environmentsSetIn(closedProductionTfvars)).toEqual(['Production']);
+    const noted = closedProductionTfvars.replace(
       closed,
       `# sandbox-window: opened 2027-01-05 for App Review\n${open}`
     );
-    expect(noted).not.toBe(productionTfvars);
+    expect(noted).not.toBe(closedProductionTfvars);
     expect(productionEnvironmentsOk(noted)).toBe(true);
-    const undated = productionTfvars.replace(closed, `# sandbox-window: opened soon\n${open}`);
+    const undated = closedProductionTfvars.replace(
+      closed,
+      `# sandbox-window: opened soon\n${open}`
+    );
     expect(productionEnvironmentsOk(undated)).toBe(false);
-    const apart = productionTfvars.replace(
+    const apart = closedProductionTfvars.replace(
       closed,
       `# sandbox-window: opened 2027-01-05\n\n${open}`
     );
@@ -206,12 +220,17 @@ describe('the checks notice a regression (negative controls)', () => {
   });
 
   it('a production tfvars that accepts Sandbox with no window note is caught', () => {
-    const sabotaged = productionTfvars.replace(
+    const sabotaged = closedProductionTfvars.replace(
       /^app_store_environments\s*=\s*"Production"\s*$/m,
       'app_store_environments = "Production,Sandbox"'
     );
-    expect(sabotaged).not.toBe(productionTfvars);
+    expect(sabotaged).not.toBe(closedProductionTfvars);
     expect(productionEnvironmentsOk(sabotaged)).toBe(false);
+    // And with the window open: deleting its note is caught the same way.
+    const noteDropped = productionTfvars.replace(/^# sandbox-window: [^\n]*\n/m, '');
+    if (noteDropped !== productionTfvars) {
+      expect(productionEnvironmentsOk(noteDropped)).toBe(false);
+    }
   });
 
   it('a production tfvars that drops the line is caught, even though the default is safe', () => {
