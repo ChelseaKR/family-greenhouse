@@ -10,6 +10,9 @@ import { getErrorMessage } from '@/services/api';
 import { Alert } from '@/components/Alert';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { toast } from '@/store/toastStore';
+import { playHaptic } from '@/services/nativeHaptics';
+import { useActionChooser } from '@/features/plants/useActionChooser';
+import { NativeList, NativeListRow } from '@/components/NativeList';
 import { COMMON_PLANTS, type CommonPlant } from './commonPlants';
 import {
   LAST_WATERED_ANSWERS,
@@ -49,6 +52,11 @@ interface CommonPlantPickerProps {
    * list; it is still one tap the visitor makes or doesn't.
    */
   suggested?: CommonPlant;
+  /**
+   * In the apps' first run: the plants as a list, and the question as the
+   * platform's own action sheet. What a tap saves is the same.
+   */
+  native?: boolean;
 }
 
 /**
@@ -81,6 +89,7 @@ export function CommonPlantPicker({
   method = 'common_plant',
   headingAs: Heading = 'h2',
   suggested,
+  native = false,
 }: CommonPlantPickerProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -92,6 +101,7 @@ export function CommonPlantPicker({
   // The plant tapped, waiting on "When did you last water it?". Nothing is
   // saved until that is answered.
   const [chosen, setChosen] = useState<CommonPlant | null>(null);
+  const { choose, element: chooserElement } = useActionChooser();
 
   // Keyboard and screen-reader users land on the question the tap opened,
   // not on a button that just disappeared.
@@ -124,6 +134,7 @@ export function CommonPlantPicker({
     onSuccess: ({ plant, pick, last, scheduleFailed }) => {
       // The same activation events the typed form and AddPlantPage send, so
       // the funnel counts a tapped plant and a typed one as the same step.
+      if (native) playHaptic('added');
       track('plant_added', { ordinal: 'first' });
       trackGoogleConversion({ name: 'household_activated' });
       // Once per account, as the server decided; see AddPlantPage.
@@ -156,6 +167,63 @@ export function CommonPlantPicker({
   const picks = suggested
     ? [suggested, ...COMMON_PLANTS.filter((pick) => pick.slug !== suggested.slug)]
     : COMMON_PLANTS;
+
+  if (native) {
+    const ask = async (pick: CommonPlant, from: Element) => {
+      setError(null);
+      const last = await choose(
+        {
+          title: t('firstRun.picker.lastWatered.question', {
+            name: t(`firstRun.picker.plants.${pick.slug}`),
+          }),
+          options: LAST_WATERED_ANSWERS.map((id) => ({ id, title: t(ANSWER_KEYS[id]) })),
+          cancel: t('common.cancel'),
+        },
+        from
+      );
+      // Cancel, or a tap outside the sheet, saves nothing.
+      const answer = LAST_WATERED_ANSWERS.find((id) => id === last);
+      if (answer) mutation.mutate({ pick, last: answer });
+    };
+    return (
+      <section aria-labelledby={headingId}>
+        {error && (
+          <Alert variant="error" className="mb-4">
+            {error}
+          </Alert>
+        )}
+        {suggested && (
+          <p data-testid="guide-plant-note" className="mb-4 px-4 text-[0.9375rem] text-gray-700">
+            {t('firstRun.picker.fromGuide', {
+              name: t(`firstRun.picker.plants.${suggested.slug}`),
+              days: suggested.waterEveryDays,
+            })}
+          </p>
+        )}
+        <NativeList heading={t('firstRun.native.commonGroup')} headingId={headingId}>
+          {picks.map((pick) => {
+            const name = t(`firstRun.picker.plants.${pick.slug}`);
+            return (
+              <NativeListRow
+                key={pick.slug}
+                title={name}
+                // "Aloe vera" is both names; once is enough.
+                detail={pick.scientificName === name ? undefined : pick.scientificName}
+                detailLang="la"
+                onPress={(from) => void ask(pick, from)}
+                disabled={busy}
+                isLoading={mutation.isPending && mutation.variables?.pick.slug === pick.slug}
+              />
+            );
+          })}
+        </NativeList>
+        {chooserElement}
+        <p className="sr-only" role="status">
+          {mutation.isPending ? t('firstRun.picker.saving') : ''}
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section aria-labelledby={headingId} className="mt-6">

@@ -675,3 +675,36 @@ html[data-text-size='large'] .whitespace-nowrap {
     padding-bottom: 0;
   }
 }
+
+/* Inside the iPhone app's native frame, the shared surfaces are drawn as iOS
+   draws them: flat grouped cards and buttons with no web shadow, no pane
+   pattern behind the page, and controls at iOS's 17-point body size. Fields
+   keep their border: it is what shows where a field is (WCAG 1.4.11).
+   !important because these undo utilities, some of them hover states, that
+   the shared components carry. */
+@layer utilities {
+  html[data-native='ios'][data-native-frame] .greenhouse-grid {
+    background-image: none;
+  }
+
+  html[data-native='ios'][data-native-frame]
+    :where(.shadow-card, .shadow-journal, .glass-surface, .input:not(:focus)) {
+    box-shadow: none !important;
+  }
+
+  html[data-native='ios'][data-native-frame]
+    :where(button, a):where(.bg-primary-700, .bg-red-600).min-h-touch:not(:focus-visible) {
+    box-shadow: none !important;
+  }
+
+  html[data-native='ios'][data-native-frame] :where(.input) {
+    border-radius: 0.75rem;
+    min-height: 2.75rem;
+    font-size: max(1.0625rem, 16px);
+  }
+
+  html[data-native='ios'][data-native-frame]
+    :where(button, a).min-h-touch:where(.bg-primary-700, .bg-red-600, .bg-paper\/85) {
+    border-radius: 0.875rem;
+  }
+}

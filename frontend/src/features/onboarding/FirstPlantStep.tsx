@@ -1,4 +1,15 @@
-import { useMemo, useState, type Ref } from 'react';
+import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { CheckIcon, ChevronLeftIcon } from '@heroicons/react/24/outline';
+import { hasNativeFrame } from '@/lib/platform';
+import { playHaptic } from '@/services/nativeHaptics';
+import {
+  NATIVE_TITLE_CLASS,
+  NativeBar,
+  NativeBarButton,
+  NativeList,
+  NativeListRow,
+} from '@/components/NativeList';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -76,7 +87,12 @@ interface FirstPlantStepProps {
   onSkip: () => void;
   /** Hand off to the full Add Plant page (photos, spaces, identification). */
   onWantsFullForm: () => void;
+  /** "Step 1 of 2", shown in the apps' bar; the website shows it itself. */
+  progress?: string;
 }
+
+/** `/welcome?add=other`: the apps' typed form, a screen of its own. */
+const OTHER_SEARCH = '?add=other';
 
 /**
  * Step one: get one real plant into the household.
@@ -104,7 +120,12 @@ export function FirstPlantStep({
   onAdded,
   onSkip,
   onWantsFullForm,
+  progress,
 }: FirstPlantStepProps) {
+  const native = hasNativeFrame();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const typing = location.search === OTHER_SEARCH;
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
@@ -215,6 +236,7 @@ export function FirstPlantStep({
     onSuccess: ({ plant, scheduled, scheduleFailed, startedEveryDays }, submitted) => {
       // Mirrors AddPlantPage's event so the activation funnel counts a
       // first-run plant and a plant added the long way as the same thing.
+      if (native) playHaptic('added');
       track('plant_added', { ordinal: 'first' });
       // GA4 `household_activated`; see AddPlantPage. Carries no plant data.
       trackGoogleConversion({ name: 'household_activated' });
@@ -245,6 +267,145 @@ export function FirstPlantStep({
     },
     onError: (err) => setError(getErrorMessage(err)),
   });
+
+  const submit = handleSubmit((data) => {
+    setError(null);
+    mutation.mutate(data);
+  });
+
+  // The apps' two screens: a new one starts at its top, with VoiceOver on
+  // its title, as a pushed screen does.
+  const nativeTitleRef = useRef<HTMLHeadingElement>(null);
+  const shownTyping = useRef(typing);
+  useEffect(() => {
+    if (!native || shownTyping.current === typing) return;
+    shownTyping.current = typing;
+    window.scrollTo(0, 0);
+    nativeTitleRef.current?.focus({ preventScroll: true });
+  }, [native, typing]);
+
+  if (native) {
+    const busy = mutation.isPending || pickerPending;
+    if (typing) {
+      // Reached by a push, so the back swipe and Android's back button work.
+      const back = () =>
+        location.key === 'default' ? navigate('/welcome', { replace: true }) : navigate(-1);
+      return (
+        <form onSubmit={submit} noValidate className="mx-auto max-w-xl pb-10">
+          <NativeBar
+            leading={
+              <NativeBarButton onPress={back} disabled={busy}>
+                <ChevronLeftIcon
+                  className="-ml-1.5 h-6 w-6"
+                  strokeWidth={2.25}
+                  aria-hidden="true"
+                />
+                {t('firstRun.native.back')}
+              </NativeBarButton>
+            }
+          />
+          <h1 id={headingId} ref={nativeTitleRef} tabIndex={-1} className={NATIVE_TITLE_CLASS}>
+            {t('firstRun.native.formTitle')}
+          </h1>
+          <div className="mt-5 space-y-7 px-4">
+            {error && <Alert variant="error">{error}</Alert>}
+            <div className="space-y-5">
+              <Input
+                label={t('firstRun.plant.nameLabel')}
+                placeholder={t('firstRun.plant.namePlaceholder')}
+                autoComplete="off"
+                autoCapitalize="words"
+                enterKeyHint="next"
+                required
+                error={errors.name?.message}
+                {...register('name')}
+              />
+              <Input
+                label={t('firstRun.plant.speciesLabel')}
+                placeholder={t('firstRun.plant.speciesPlaceholder')}
+                autoComplete="off"
+                enterKeyHint="done"
+                error={errors.species?.message}
+                helperText={t('firstRun.plant.speciesHelp')}
+                {...register('species')}
+              />
+            </div>
+            <ScheduleNotice
+              native
+              hasSpecies={speciesValue.trim().length > 0}
+              isPending={templatesQuery.isPending}
+              isError={templatesQuery.isError}
+              templateName={matchedTemplate?.name ?? null}
+              templateDescription={matchedTemplate?.description ?? null}
+              applySchedule={applySchedule}
+              onToggleSchedule={setApplySchedule}
+              waterEveryDays={waterEveryDays}
+              onPickWaterEvery={setWaterEveryDays}
+            />
+            <Button
+              type="submit"
+              size="lg"
+              isLoading={mutation.isPending}
+              disabled={pickerPending}
+              className="w-full"
+            >
+              {t('firstRun.plant.submit')}
+            </Button>
+          </div>
+        </form>
+      );
+    }
+    return (
+      <div className="mx-auto max-w-xl pb-10">
+        <NativeBar
+          leading={progress && <span className="text-[0.9375rem] text-gray-600">{progress}</span>}
+          trailing={
+            <NativeBarButton onPress={leave(onSkip)} disabled={busy}>
+              {t('firstRun.skip')}
+            </NativeBarButton>
+          }
+        />
+        <h1
+          id={headingId}
+          ref={(node) => {
+            nativeTitleRef.current = node;
+            if (typeof headingRef === 'function') headingRef(node);
+            else if (headingRef) headingRef.current = node;
+          }}
+          tabIndex={-1}
+          className={NATIVE_TITLE_CLASS}
+        >
+          {variant === 'joiner' ? t('firstRun.plant.joinedTitle') : t('firstRun.plant.title')}
+        </h1>
+        <p className="mt-2 px-4 text-[1.0625rem] leading-snug text-gray-700">
+          {variant === 'joiner' ? t('firstRun.plant.joinedDescription') : t('firstRun.picker.hint')}
+        </p>
+        <div className="mt-6 space-y-7 px-4">
+          <CommonPlantPicker
+            native
+            householdId={householdId}
+            onAdded={leave(onAdded)}
+            suggested={guidePlant}
+            disabled={mutation.isPending}
+            onPendingChange={setPickerPending}
+          />
+          <NativeList>
+            <NativeListRow
+              title={namedGuide?.name ?? t('firstRun.native.other')}
+              detail={t('firstRun.native.otherHint')}
+              onPress={() => navigate({ search: OTHER_SEARCH })}
+              disabled={busy}
+            />
+            <NativeListRow
+              title={t('firstRun.plant.fullForm')}
+              onPress={leave(onWantsFullForm)}
+              disabled={busy}
+            />
+          </NativeList>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -283,14 +444,7 @@ export function FirstPlantStep({
         </Alert>
       )}
 
-      <form
-        onSubmit={handleSubmit((data) => {
-          setError(null);
-          mutation.mutate(data);
-        })}
-        className="mt-4 space-y-5"
-        noValidate
-      >
+      <form onSubmit={submit} className="mt-4 space-y-5" noValidate>
         <Input
           label={t('firstRun.plant.nameLabel')}
           placeholder={t('firstRun.plant.namePlaceholder')}
@@ -362,6 +516,8 @@ interface ScheduleNoticeProps {
   /** Chosen fallback cadence in days, or `null` for "no reminder". */
   waterEveryDays: number | null;
   onPickWaterEvery: (days: number | null) => void;
+  /** Drawn as the apps' list with a checkmark. */
+  native?: boolean;
 }
 
 /**
@@ -389,6 +545,7 @@ function ScheduleNotice({
   onToggleSchedule,
   waterEveryDays,
   onPickWaterEvery,
+  native,
 }: ScheduleNoticeProps) {
   const { t } = useTranslation();
 
@@ -397,8 +554,11 @@ function ScheduleNotice({
     // so this is stated plainly and the fallback is offered immediately.
     return (
       <div className="space-y-3">
-        <p className="text-sm text-gray-600">{t('firstRun.plant.scheduleNoSpecies')}</p>
-        <WaterStartingPoint value={waterEveryDays} onPick={onPickWaterEvery} />
+        {/* The apps' species field already says this just above. */}
+        {!native && (
+          <p className="text-sm text-gray-600">{t('firstRun.plant.scheduleNoSpecies')}</p>
+        )}
+        <WaterStartingPoint native={native} value={waterEveryDays} onPick={onPickWaterEvery} />
       </div>
     );
   }
@@ -417,7 +577,7 @@ function ScheduleNotice({
         <p className="text-sm text-gray-600">{t('firstRun.plant.scheduleCheckFailed')}</p>
         {/* A failed catalog read says nothing about how thirsty the plant is,
             so the user's own answer is still available and still true. */}
-        <WaterStartingPoint value={waterEveryDays} onPick={onPickWaterEvery} />
+        <WaterStartingPoint native={native} value={waterEveryDays} onPick={onPickWaterEvery} />
       </div>
     );
   }
@@ -426,7 +586,7 @@ function ScheduleNotice({
     return (
       <div className="space-y-3" aria-live="polite">
         <p className="text-sm text-gray-600">{t('firstRun.plant.scheduleUnknown')}</p>
-        <WaterStartingPoint value={waterEveryDays} onPick={onPickWaterEvery} />
+        <WaterStartingPoint native={native} value={waterEveryDays} onPick={onPickWaterEvery} />
       </div>
     );
   }
@@ -454,6 +614,7 @@ function ScheduleNotice({
 interface WaterStartingPointProps {
   value: number | null;
   onPick: (days: number | null) => void;
+  native?: boolean;
 }
 
 /**
@@ -470,8 +631,53 @@ interface WaterStartingPointProps {
  * default — is what shipped, and it means the median first run ends with no
  * schedule at all.
  */
-function WaterStartingPoint({ value, onPick }: WaterStartingPointProps) {
+function WaterStartingPoint({ value, onPick, native }: WaterStartingPointProps) {
   const { t } = useTranslation();
+
+  if (native) {
+    const choices = [
+      ...WATER_STARTING_POINTS.map(({ days, key }) => ({
+        days: days as number | null,
+        label: t(key, { days }),
+      })),
+      { days: null, label: t('firstRun.plant.scheduleStartNone') },
+    ];
+    return (
+      <fieldset>
+        <legend className="px-4 pb-2 text-[0.9375rem] font-semibold text-gray-700">
+          {t('firstRun.native.reminder')}
+        </legend>
+        <div className="divide-y divide-dew/50 overflow-hidden rounded-2xl bg-white">
+          {choices.map(({ days, label }) => (
+            <label
+              key={String(days)}
+              className="flex min-h-[3.25rem] items-center justify-between gap-3 px-4 py-2 text-[1.0625rem] text-gray-900 active:bg-primary-100 has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-primary-500"
+            >
+              <input
+                type="radio"
+                name="water-starting-point"
+                checked={value === days}
+                onChange={() => {
+                  playHaptic('selection');
+                  onPick(days);
+                }}
+                className="sr-only"
+              />
+              <span>{label}</span>
+              {value === days && (
+                <CheckIcon
+                  className="h-5 w-5 shrink-0 text-primary-700"
+                  strokeWidth={2.5}
+                  aria-hidden="true"
+                />
+              )}
+            </label>
+          ))}
+        </div>
+        <p className="px-4 pt-2 text-sm text-gray-600">{t('firstRun.plant.scheduleStartHint')}</p>
+      </fieldset>
+    );
+  }
 
   return (
     <fieldset className="rounded-lg border border-dew/70 bg-paper/60 p-4">

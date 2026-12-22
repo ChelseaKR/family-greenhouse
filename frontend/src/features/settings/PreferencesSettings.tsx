@@ -169,7 +169,7 @@ export function PreferencesSettings() {
               </label>
               <p className="mt-1 text-sm text-gray-600">
                 {t('settings.preferences.analyticsDescription')}{' '}
-                <Link to="/privacy" className="underline">
+                <Link to="/legal/privacy" className="underline">
                   {t('settings.preferences.analyticsPrivacyLink')}
                 </Link>
               </p>

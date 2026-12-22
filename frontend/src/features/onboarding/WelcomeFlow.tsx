@@ -13,6 +13,7 @@ import { listMyHouseholds } from '@/services/householdService';
 import { useActiveHousehold } from '@/hooks/useActiveHousehold';
 import { useIsHouseholdAdmin } from '@/hooks/useActiveHouseholdRole';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { hasNativeFrame } from '@/lib/platform';
 import {
   decideFirstRun,
   firstRunStepsFor,
@@ -161,6 +162,29 @@ export function WelcomeFlow() {
   // would silently become wrong if the rule ever changed.
   if (householdId == null) return <Navigate to="/onboarding" replace />;
 
+  const plantStep = (
+    <FirstPlantStep
+      headingId={headingId}
+      headingRef={headingRef}
+      householdId={householdId}
+      variant={decision.variant}
+      onAdded={afterPlant}
+      onSkip={afterPlant}
+      onWantsFullForm={goToFullPlantForm}
+      progress={
+        steps.length > 1
+          ? t('firstRun.progress', { current: stepIndex + 1, total: steps.length })
+          : undefined
+      }
+    />
+  );
+
+  // In the apps the plant step is a full screen of its own (a bar, a large
+  // title and lists), not a card on a page.
+  if (hasNativeFrame() && step === 'plant') {
+    return <main className="min-h-screen bg-paper">{plantStep}</main>;
+  }
+
   return (
     // <main>: the first-run screen had no landmark to jump to.
     <main className="greenhouse-grid flex min-h-screen flex-col items-center justify-center bg-paper p-6">
@@ -176,15 +200,7 @@ export function WelcomeFlow() {
         </div>
 
         {step === 'plant' ? (
-          <FirstPlantStep
-            headingId={headingId}
-            headingRef={headingRef}
-            householdId={householdId}
-            variant={decision.variant}
-            onAdded={afterPlant}
-            onSkip={afterPlant}
-            onWantsFullForm={goToFullPlantForm}
-          />
+          plantStep
         ) : (
           <InviteStep
             headingId={headingId}

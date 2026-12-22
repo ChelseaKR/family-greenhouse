@@ -320,6 +320,14 @@
       "expires": "The link works until {{date}}.",
       "solo": "It's just me for now",
       "finish": "Go to my dashboard"
+    },
+    "native": {
+      "other": "Something else",
+      "otherHint": "Type its name",
+      "formTitle": "Name your plant",
+      "back": "Plants",
+      "commonGroup": "Common houseplants",
+      "reminder": "Watering reminder"
     }
   },
   "dashboardEmpty": {

@@ -6,7 +6,7 @@ import { trackGoogleConversion } from '@/services/googleAnalytics';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { HomeIcon, UserGroupIcon } from '@heroicons/react/24/outline';
+import { ChevronLeftIcon, HomeIcon, UserGroupIcon } from '@heroicons/react/24/outline';
 import { BrandMark } from '@/components/BrandMark';
 import { useAuthStore } from '@/store/authStore';
 import { householdService } from '@/services/householdService';
@@ -15,6 +15,14 @@ import { getErrorMessage } from '@/services/api';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { Card } from '@/components/Card';
+import {
+  NATIVE_TITLE_CLASS,
+  NativeBar,
+  NativeBarButton,
+  NativeList,
+  NativeListRow,
+} from '@/components/NativeList';
+import { hasNativeFrame } from '@/lib/platform';
 import { Alert } from '@/components/Alert';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { getPendingShareCode, clearPendingShareCode } from '@/features/plants/pendingShareCode';
@@ -193,17 +201,53 @@ export function HouseholdOnboarding() {
     navigate(`/join/${code}`);
   }
 
+  // In the apps: a bar with Back, a large title and a list, not cards.
+  const native = hasNativeFrame();
+
   return (
     // <main> and <h1>: this screen had neither a landmark nor a top-level
     // heading (its title was an h2), so there was nothing to jump to and the
     // heading outline started at level two (WCAG 1.3.1, 2.4.1).
-    <main className="greenhouse-grid min-h-screen flex flex-col justify-center bg-paper px-4 py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md flex flex-col items-center">
-        <BrandMark variant="wordmark" />
+    <main
+      className={
+        native
+          ? 'mx-auto min-h-screen max-w-xl bg-paper pb-10'
+          : 'greenhouse-grid min-h-screen flex flex-col justify-center bg-paper px-4 py-12 sm:px-6 lg:px-8'
+      }
+    >
+      {native && (
+        <NativeBar
+          leading={
+            step !== 'choice' && (
+              <NativeBarButton
+                onPress={() => setStep('choice')}
+                disabled={createMutation.isPending}
+              >
+                <ChevronLeftIcon
+                  className="-ml-1.5 h-6 w-6"
+                  strokeWidth={2.25}
+                  aria-hidden="true"
+                />
+                {t('household.onboarding.back')}
+              </NativeBarButton>
+            )
+          }
+        />
+      )}
+      <div
+        className={
+          native ? undefined : 'sm:mx-auto sm:w-full sm:max-w-md flex flex-col items-center'
+        }
+      >
+        {!native && <BrandMark variant="wordmark" />}
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="mt-8 text-center font-serif text-3xl tracking-tight text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+          className={
+            native
+              ? NATIVE_TITLE_CLASS
+              : 'mt-8 text-center font-serif text-3xl tracking-tight text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2'
+          }
         >
           {step === 'choice' &&
             t(
@@ -220,14 +264,34 @@ export function HouseholdOnboarding() {
           {step === 'join' && t('household.onboarding.joinTitle')}
         </h1>
         {step === 'choice' && !isAddingAnother && (
-          <p className="mt-2 max-w-sm text-center text-sm text-gray-600">
+          <p
+            className={
+              native
+                ? 'mt-2 px-4 text-[1.0625rem] leading-snug text-gray-700'
+                : 'mt-2 max-w-sm text-center text-sm text-gray-600'
+            }
+          >
             {t('household.onboarding.chooseLede')}
           </p>
         )}
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        {step === 'choice' && (
+      <div className={native ? 'mt-6 px-4' : 'mt-8 sm:mx-auto sm:w-full sm:max-w-md'}>
+        {step === 'choice' && native && (
+          <NativeList>
+            <NativeListRow
+              title={t('household.onboarding.createCardTitle')}
+              detail={t('household.onboarding.createCardBody')}
+              onPress={() => setStep('create')}
+            />
+            <NativeListRow
+              title={t('household.onboarding.joinCardTitle')}
+              detail={t('household.onboarding.joinCardBody')}
+              onPress={() => setStep('join')}
+            />
+          </NativeList>
+        )}
+        {step === 'choice' && !native && (
           <div className="space-y-4">
             <button type="button" onClick={() => setStep('create')} className="w-full">
               <Card className="hover:border-primary-500 hover:shadow-md transition-all cursor-pointer">
@@ -270,7 +334,7 @@ export function HouseholdOnboarding() {
         )}
 
         {step === 'create' && (
-          <Card>
+          <Card className="native-frame:border-0 native-frame:bg-transparent native-frame:p-0">
             {error && (
               <Alert variant="error" className="mb-6">
                 {error}
@@ -291,14 +355,16 @@ export function HouseholdOnboarding() {
               />
 
               <div className="flex gap-3">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="flex-1"
-                  onClick={() => setStep('choice')}
-                >
-                  {t('household.onboarding.back')}
-                </Button>
+                {!native && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="flex-1"
+                    onClick={() => setStep('choice')}
+                  >
+                    {t('household.onboarding.back')}
+                  </Button>
+                )}
                 <Button type="submit" className="flex-1" isLoading={createMutation.isPending}>
                   {t('household.onboarding.createSubmit')}
                 </Button>
@@ -313,7 +379,7 @@ export function HouseholdOnboarding() {
             registered first and opened the app rather than the email had no
             way forward from here at all. */}
         {step === 'join' && (
-          <Card>
+          <Card className="native-frame:border-0 native-frame:bg-transparent native-frame:p-0">
             <form onSubmit={openInvite} className="space-y-4" noValidate>
               <p className="text-sm text-gray-600">{t('household.onboarding.joinLede')}</p>
               <Input
@@ -329,14 +395,16 @@ export function HouseholdOnboarding() {
               />
               <p className="text-sm text-gray-500">{t('household.onboarding.joinNoLink')}</p>
               <div className="flex gap-3">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="flex-1"
-                  onClick={() => setStep('choice')}
-                >
-                  {t('household.onboarding.back')}
-                </Button>
+                {!native && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="flex-1"
+                    onClick={() => setStep('choice')}
+                  >
+                    {t('household.onboarding.back')}
+                  </Button>
+                )}
                 <Button type="submit" className="flex-1">
                   {t('household.onboarding.joinSubmit')}
                 </Button>

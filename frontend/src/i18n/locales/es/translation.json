@@ -332,6 +332,14 @@
       "expires": "El enlace funciona hasta el {{date}}.",
       "solo": "De momento soy la única persona",
       "finish": "Ir a mi panel"
+    },
+    "native": {
+      "other": "Otra planta",
+      "otherHint": "Escribe su nombre",
+      "formTitle": "Ponle nombre a tu planta",
+      "back": "Plantas",
+      "commonGroup": "Plantas de interior comunes",
+      "reminder": "Recordatorio de riego"
     }
   },
   "dashboardEmpty": {
