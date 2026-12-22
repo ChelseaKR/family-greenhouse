@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { act, render, screen, waitFor } from '@testing-library/react';
+// Loaded before any test sets `window.Capacitor`: on its first load the library
+// rewrites that global's `getPlatform` to 'web' (jsdom has no iOS bridge), so
+// loading it lazily in the middle of the first test ended the pretend app.
+import '@capacitor/core';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PlantsPage } from '@/features/plants/PlantsPage';
@@ -167,10 +171,7 @@ describe('Plants in the iOS app with bar tools', () => {
       ['group:name', false],
     ]);
 
-    // The web row goes once the bar has answered that it has them.
-    await waitFor(() => expect(screen.queryByLabelText('Search plants')).not.toBeInTheDocument(), {
-      timeout: 10000,
-    });
+    expect(screen.queryByLabelText('Search plants')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Filter plants')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('More plant actions')).not.toBeInTheDocument();
   });
