@@ -1,11 +1,16 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 
 /* Tailwind v4 detects source files automatically, but this app is built
    from the `frontend/` workspace while the CSS lives in `src/`, so the
    scan roots are declared explicitly to keep class detection independent
-   of the process CWD (vite dev, vite build, vitest, playwright). */
+   of the process CWD (vite dev, vite build, vitest, playwright).
+   `source(none)` turns the automatic scan off: it also read the tests, and
+   words in them became rules no page uses. */
 @source '../index.html';
 @source '../src/**/*.{js,ts,jsx,tsx}';
+/* Words in our comments and code that are also utility names; no element
+   uses these as a class. */
+@source not inline('{invert,ordinal,outline,ring,shrink,static}');
 
 /* ---------------------------------------------------------------------
    The iOS accessibility text sizes (AX1–AX5, about 165–312%).
@@ -199,21 +204,26 @@ html[data-text-size='large'] .whitespace-nowrap {
   }
 }
 
-/* A time field in iOS WebKit (Safari and the iOS app) is a native control:
-   it keeps its own minimum width, so in a grid column narrower than that it
+/* A date or time field in iOS WebKit (Safari and the iOS app) is a native
+   control: it keeps its own minimum width, so in a grid column narrower than that it
    ran under the field beside it (the quiet-hours Start under End on iPad),
    and with no value it drew shorter than the text fields in the same row.
    Without the native appearance it sizes like `.input`; one line plus the
    field's padding and border keeps an empty one as tall as a filled one.
    `-webkit-touch-callout` is supported only by iOS WebKit, so desktop and
-   Android time fields keep their native look. */
+   Android fields keep their native look. */
 @supports (-webkit-touch-callout: none) {
   @layer base {
-    input.input[type='time'] {
+    input.input:where([type='date'], [type='time'], [type='datetime-local']) {
       -webkit-appearance: none;
       appearance: none;
       min-width: 0;
       min-height: calc(1lh + 1rem + 2px);
+    }
+
+    /* Without the native look iOS centers the value; text fields do not. */
+    input.input::-webkit-date-and-time-value {
+      text-align: left;
     }
   }
 }
@@ -673,5 +683,51 @@ html[data-text-size='large'] .whitespace-nowrap {
   html[data-native-frame] .safe-area-y {
     padding-top: 0;
     padding-bottom: 0;
+  }
+}
+
+/* Inside the iPhone app's native frame, the shared surfaces are drawn as iOS
+   draws them: flat grouped cards and buttons with no web shadow, no pane
+   pattern behind the page, and controls at iOS's 17-point body size. Fields
+   keep their border: it is what shows where a field is (WCAG 1.4.11).
+   !important because these undo utilities, some of them hover states, that
+   the shared components carry. */
+@layer utilities {
+  html[data-native='ios'][data-native-frame] .greenhouse-grid {
+    background-image: none;
+  }
+
+  /* A web card whose screen is itself the surface in the app. */
+  html[data-native-frame] .native-plain {
+    border: 0;
+    background-color: transparent;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  /* The small-caps line and drawn underline are the website's headline. */
+  html[data-native='ios'][data-native-frame] [data-title-decor] {
+    display: none;
+  }
+
+  html[data-native='ios'][data-native-frame]
+    :where(.shadow-card, .shadow-journal, .glass-surface, .input:not(:focus)) {
+    box-shadow: none !important;
+  }
+
+  html[data-native='ios'][data-native-frame]
+    :where(button, a):where(.bg-primary-700, .bg-red-600).min-h-touch:not(:focus-visible) {
+    box-shadow: none !important;
+  }
+
+  html[data-native='ios'][data-native-frame] :where(.input) {
+    border-radius: var(--radius-xl);
+    min-height: 2.75rem;
+    font-size: max(1.0625rem, 16px);
+  }
+
+  html[data-native='ios'][data-native-frame]
+    :where(button, a).min-h-touch:where(.bg-primary-700, .bg-red-600, .bg-paper\/85) {
+    border-radius: var(--radius-xl);
   }
 }

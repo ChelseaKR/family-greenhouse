@@ -38,12 +38,9 @@ vi.mock('@/services/appStoreAvailability', async () => {
   return { ...actual, appStorePurchasesAvailable: vi.fn(() => false) };
 });
 
-// Stub the actual DOM download side-effect (Blob/anchor-click/URL APIs);
-// we only care about what content was handed to it.
-vi.mock('@/utils/csv', async () => {
-  const actual = await vi.importActual<typeof import('@/utils/csv')>('@/utils/csv');
-  return { ...actual, downloadCsv: vi.fn() };
-});
+// Stub handing the files over (a download, or the share sheet in the apps:
+// saveFiles.test.ts covers both); we only care about what was handed to it.
+vi.mock('@/services/saveFiles', () => ({ saveFiles: vi.fn().mockResolvedValue(undefined) }));
 
 function renderSettings() {
   const queryClient = new QueryClient({
@@ -77,7 +74,7 @@ describe('AccountSettings — CSV export', () => {
 
   it('requests every plant (filter: "all"), including died/gave-away ones', async () => {
     const { plantService } = await import('@/services/plantService');
-    const { downloadCsv } = await import('@/utils/csv');
+    const { saveFiles } = await import('@/services/saveFiles');
     vi.mocked(plantService.getPlants).mockResolvedValueOnce([
       {
         id: 'p-died',
@@ -100,29 +97,32 @@ describe('AccountSettings — CSV export', () => {
     // The bug: this call site omitted the filter, so getPlants' 'active'
     // default silently dropped died/gave-away plants from the export.
     await waitFor(() => expect(plantService.getPlants).toHaveBeenCalledWith('all'));
-    await waitFor(() => expect(downloadCsv).toHaveBeenCalled());
+    await waitFor(() => expect(saveFiles).toHaveBeenCalled());
 
-    const plantsCsvCall = vi
-      .mocked(downloadCsv)
-      .mock.calls.find(([filename]) => filename.includes('plants'));
-    expect(plantsCsvCall?.[1]).toContain('Fiddle Leaf Fig');
+    const plantsCsv = vi
+      .mocked(saveFiles)
+      .mock.calls.flatMap(([files]) => files)
+      .find((file) => file.name.includes('plants'));
+    expect(plantsCsv?.content).toContain('Fiddle Leaf Fig');
   });
 
   it('stamps the export with the local calendar day, not the UTC one', async () => {
     const { plantService } = await import('@/services/plantService');
-    const { downloadCsv } = await import('@/utils/csv');
+    const { saveFiles } = await import('@/services/saveFiles');
     vi.mocked(plantService.getPlants).mockResolvedValueOnce([]);
     // 21:30 on Sep 3 in New York (this suite's zone) is already Sep 4 in UTC.
     vi.useFakeTimers({ now: new Date('2026-09-04T01:30:00.000Z'), toFake: ['Date'] });
     try {
       renderSettings();
       await userEvent.click(screen.getByRole('button', { name: /download csv/i }));
-      await waitFor(() => expect(downloadCsv).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(saveFiles).toHaveBeenCalledTimes(1));
     } finally {
       vi.useRealTimers();
     }
 
-    const filenames = vi.mocked(downloadCsv).mock.calls.map(([filename]) => filename);
+    const filenames = vi
+      .mocked(saveFiles)
+      .mock.calls.flatMap(([files]) => files.map((file) => file.name));
     expect(filenames).toEqual([
       'family-greenhouse-plants-2026-09-03.csv',
       'family-greenhouse-tasks-2026-09-03.csv',

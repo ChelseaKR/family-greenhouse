@@ -7,7 +7,8 @@ import type { NativeFormSheetRequest, NativeFormSheetResult } from '@/config/nat
  * answered (config/nativeFormSheet.ts). Only ever loaded inside the app,
  * behind `hasNativeFormSheet()`. `onToken` receives the sheet's name before
  * it shows, so the caller can close it (`dismissFormSheet`) if the form goes
- * away first. A failed call answers no values: it never submits.
+ * away first. A failed call answers no values, and says it failed: it never
+ * submits.
  */
 export async function presentFormSheet(
   request: Omit<NativeFormSheetRequest, 'token'>,
@@ -18,7 +19,7 @@ export async function presentFormSheet(
   try {
     return await NativeChrome.presentForm({ ...request, token });
   } catch {
-    return { values: null };
+    return { values: null, failed: true };
   }
 }
 

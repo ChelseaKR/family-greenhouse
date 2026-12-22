@@ -16,6 +16,7 @@ import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { useIsHouseholdAdmin } from '@/hooks/useActiveHouseholdRole';
 import { getErrorMessage } from '@/services/api';
 import { formatDate } from '@/i18n/format';
+import { nativeSwitchRole } from '@/lib/platform';
 import { plantService, type PlantWithTasks } from '@/services/plantService';
 import { petToxicityService, type ToxicityMatch } from '@/services/petToxicityService';
 import { printPage } from '@/services/nativePrint';
@@ -253,6 +254,7 @@ function OptionCheckbox({
       <input
         id={inputId}
         type="checkbox"
+        {...nativeSwitchRole()}
         className="mt-0.5 h-4 w-4 shrink-0 accent-primary-700"
         checked={checked}
         aria-describedby={hintId}

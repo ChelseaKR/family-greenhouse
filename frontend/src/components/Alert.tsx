@@ -6,6 +6,7 @@ import {
   XCircleIcon,
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
+import { hasNativeFrame } from '@/lib/platform';
 
 type AlertVariant = 'success' | 'error' | 'warning' | 'info';
 
@@ -93,7 +94,15 @@ export function Alert({ variant, title, children, className, live }: AlertProps)
   const role = LIVE_ROLE[live ?? DEFAULT_LIVE[variant]];
 
   return (
-    <div className={clsx('rounded-md p-4', config.bgClass, className)} role={role}>
+    <div
+      className={clsx(
+        'p-4',
+        hasNativeFrame() ? 'rounded-2xl' : 'rounded-md',
+        config.bgClass,
+        className
+      )}
+      role={role}
+    >
       <div className="flex">
         <div className="shrink-0">
           <Icon className={clsx('h-5 w-5', config.iconClass)} aria-hidden="true" />

@@ -19,6 +19,7 @@ import { Button } from '@/components/Button';
 import { Alert } from '@/components/Alert';
 import { getErrorMessage } from '@/services/api';
 import { toast } from '@/store/toastStore';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 // Local-timezone day boundaries, shared with the sitter-link form.
 import { toStartOfDayIso, toEndOfDayIso } from './localDates';
 import { TripSitterOffer } from './TripSitterOffer';
@@ -92,6 +93,8 @@ export function MemberVacation({
     onError: (err) => toast.error(getErrorMessage(err)),
   });
 
+  const { ask: askToCancel, dialog: cancelDialog } = useConfirmAction();
+
   if (vacationWindow) {
     const nowIso = new Date().toISOString();
     const upcoming = vacationWindow.startDate > nowIso;
@@ -113,13 +116,25 @@ export function MemberVacation({
         {canManage && (
           <button
             type="button"
-            onClick={() => cancelMutation.mutate()}
+            onClick={() =>
+              askToCancel({
+                title: t('household.vacation.cancelConfirmTitle', { name: member.name }),
+                message: upcoming
+                  ? t('household.vacation.cancelConfirmUpcoming', { name: member.name })
+                  : t('household.vacation.cancelConfirmActive', { name: member.name }),
+                confirmLabel: t('household.vacation.cancelWindow'),
+                // Not "Cancel": beside "Cancel vacation" it would say the opposite.
+                cancelLabel: t('household.vacation.cancelConfirmKeep'),
+                action: () => cancelMutation.mutateAsync(),
+              })
+            }
             disabled={cancelMutation.isPending}
             className="inline-flex min-h-touch items-center text-xs font-medium text-accent-700 hover:underline disabled:opacity-50"
           >
             {t('household.vacation.cancelWindow')}
           </button>
         )}
+        {cancelDialog}
       </div>
     );
   }

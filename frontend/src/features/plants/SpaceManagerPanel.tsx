@@ -6,6 +6,7 @@ import { spaceService } from '@/services/spaceService';
 import { householdService } from '@/services/householdService';
 import { getErrorMessage } from '@/services/api';
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 import { useSpaces } from '@/hooks/useSpaces';
 import { Alert } from '@/components/Alert';
 import { Button } from '@/components/Button';
@@ -70,6 +71,8 @@ export function SpaceManagerPanel() {
     }) => spaceService.updateSpace(id, input),
     onSuccess: refresh,
   });
+
+  const { ask: askToDelete, dialog: deleteDialog } = useConfirmAction();
 
   const error = createMutation.error || updateMutation.error || deleteMutation.error;
 
@@ -278,7 +281,14 @@ export function SpaceManagerPanel() {
                   size="sm"
                   aria-label={t('spaces.deleteAria', { name: space.name })}
                   isLoading={deleteMutation.isPending && deleteMutation.variables === space.id}
-                  onClick={() => deleteMutation.mutate(space.id)}
+                  onClick={() =>
+                    askToDelete({
+                      title: t('spaces.deleteConfirmTitle', { name: space.name }),
+                      message: t('spaces.deleteConfirmBody'),
+                      confirmLabel: t('spaces.deleteAction'),
+                      action: () => deleteMutation.mutateAsync(space.id),
+                    })
+                  }
                   leftIcon={<TrashIcon className="h-4 w-4" aria-hidden="true" />}
                 >
                   {t('spaces.deleteAction')}
@@ -288,6 +298,8 @@ export function SpaceManagerPanel() {
           ))}
         </ul>
       )}
+
+      {deleteDialog}
     </Card>
   );
 }

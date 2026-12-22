@@ -103,6 +103,9 @@ describe('PreferencesSettings: product analytics opt-out', () => {
 
   it('links to the privacy page, which names this switch', () => {
     renderPanel();
-    expect(screen.getByRole('link', { name: /privacy page/i })).toHaveAttribute('href', '/privacy');
+    expect(screen.getByRole('link', { name: /privacy page/i })).toHaveAttribute(
+      'href',
+      '/legal/privacy'
+    );
   });
 });

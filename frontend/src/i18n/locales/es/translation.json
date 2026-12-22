@@ -176,7 +176,9 @@
     "seasonalMoveSummary": "{{plants}} → {{spaces}}",
     "taskFilterTitle": "Tareas de {{space}}",
     "taskFilterDescription": "El estado, la asignación y la finalización de tareas siguen funcionando igual.",
-    "showAllTaskSpaces": "Mostrar todos los espacios"
+    "showAllTaskSpaces": "Mostrar todos los espacios",
+    "deleteConfirmTitle": "¿Eliminar {{name}}?",
+    "deleteConfirmBody": "El espacio y sus datos guardados se eliminan para todo el hogar. No se puede deshacer. Un espacio que todavía usa alguna planta no se puede eliminar."
   },
   "seasonalHomes": {
     "title": "Hogares de temporada",
@@ -332,6 +334,14 @@
       "expires": "El enlace funciona hasta el {{date}}.",
       "solo": "De momento soy la única persona",
       "finish": "Ir a mi panel"
+    },
+    "native": {
+      "other": "Otra planta",
+      "otherHint": "Escribe su nombre",
+      "formTitle": "Ponle nombre a tu planta",
+      "back": "Plantas",
+      "commonGroup": "Plantas de interior comunes",
+      "reminder": "Recordatorio de riego"
     }
   },
   "dashboardEmpty": {
@@ -833,7 +843,8 @@
       "description": "Cualquiera con este enlace puede ver el nombre de la planta, su foto y la regla de la casa, y añadir una copia a su propio invernadero. Tus notas privadas se quedan en tu hogar. El enlace funciona durante 14 días.",
       "copy": "Copiar enlace",
       "copied": "Enlace copiado",
-      "copyFailed": "No se pudo copiar — selecciona el enlace y cópialo manualmente."
+      "copyFailed": "No se pudo copiar — selecciona el enlace y cópialo manualmente.",
+      "afterSheet": "Cualquiera con el enlace puede ver el nombre de esta planta, su foto y la regla de la casa, y añadir una copia a su propio invernadero. Funciona durante 14 días."
     },
     "leafHealth": {
       "action": "Revisar salud de la hoja",
@@ -1352,7 +1363,10 @@
       "explainer": "La tarea queda disponible y se avisa a todas las personas del hogar salvo a ti, a quien esté de viaje y a quien esté en sus horas de silencio.",
       "noteLabel": "Añadir una nota (opcional)",
       "notePlaceholder": "Estoy de viaje hasta el domingo",
-      "confirm": "Pedir ayuda"
+      "confirm": "Pedir ayuda",
+      "sheetTitle": "Ayuda con {{plant}}",
+      "sheetSubmit": "Pedir",
+      "sheetNote": "Nota opcional. Al pedir ayuda, la tarea queda disponible y se avisa a todas las personas del hogar salvo a ti, a quien esté de viaje y a quien esté en sus horas de silencio."
     },
     "coveringFor": "Cubriendo a {{name}}",
     "skipRain": "Se espera lluvia — ¿saltar este ciclo?",
@@ -1534,7 +1548,10 @@
     "revokeInvites": {
       "hint": "Al desactivar los enlaces de invitación dejan de funcionar todos los enlaces y las invitaciones por correo creados hasta ahora. También dejan de funcionar cuando alguien sale de este hogar o se le quita de él.",
       "button": "Desactivar enlaces de invitación",
-      "done": "Los enlaces de invitación están desactivados. Los creados antes de ahora ya no funcionan. Puedes crear uno nuevo."
+      "done": "Los enlaces de invitación están desactivados. Los creados antes de ahora ya no funcionan. Puedes crear uno nuevo.",
+      "confirmTitle": "¿Desactivar los enlaces de invitación?",
+      "confirmBody": "Todos los enlaces y las invitaciones por correo creados hasta ahora dejarán de funcionar de inmediato. Quienes ya se unieron siguen en el hogar.",
+      "confirmAction": "Desactivar"
     },
     "climateCheckFailed": "No se pudo comprobar la disponibilidad del clima. Los cambios de ubicación están pausados; inténtalo más tarde.",
     "climateUnavailable": "Los consejos según el clima no están disponibles ahora. La configuración de ubicación volverá cuando se active la integración meteorológica.",
@@ -1579,7 +1596,11 @@
         "capLine": "Son {{trip}} fuera, y un enlace de cuidador de tu plan cubre {{cap}}.",
         "setUp": "Crear un enlace de cuidador",
         "lockedBody": "Ventanas de cuidador más largas, una guía de traspaso imprimible, fotos mientras estás fuera y un resumen a la vuelta."
-      }
+      },
+      "cancelConfirmTitle": "¿Cancelar las vacaciones de {{name}}?",
+      "cancelConfirmActive": "Las tareas y los recordatorios asignados a {{name}} vuelven a {{name}} de inmediato.",
+      "cancelConfirmUpcoming": "Nadie cubrirá a {{name}} en esas fechas. Las tareas y los recordatorios asignados a {{name}} seguirán siendo de {{name}}.",
+      "cancelConfirmKeep": "Mantener vacaciones"
     },
     "sitterLinksLoadFailed": "No pudimos cargar tus enlaces de cuidador existentes en este momento. No ha cambiado nada: un enlace que funcionaba hace un momento sigue funcionando, hasta que caduque o alguien lo revoque.",
     "careLoad": {
@@ -1644,7 +1665,9 @@
       "readyBody": "Cópialo ahora: por seguridad, no volveremos a mostrar el enlace completo. Siempre puedes crear uno nuevo.",
       "labelPlaceholder": "p. ej., Las plantas de los García",
       "create": "Crear enlace de cuidador",
-      "revokeAria": "Revocar el enlace de cuidador {{label}}"
+      "revokeAria": "Revocar el enlace de cuidador {{label}}",
+      "revokeConfirmTitle": "¿Revocar «{{label}}»?",
+      "revokeConfirmBody": "Este enlace dejará de funcionar de inmediato y no se puede volver a activar. Los cuidados ya registrados con él se conservan."
     },
     "goingAway": {
       "titleEntry": "¿Te vas de viaje?",
@@ -1697,8 +1720,8 @@
     "timeZoneCurrent": "Configurada actualmente en",
     "timeZoneNotUsedYet": "Todavía no se usa. Las fechas de vencimiento, los recordatorios, el calendario y el resumen semanal siguen contando los días como hasta ahora; configurar una zona ahora es lo que permitirá cambiarlo más adelante sin adivinar.",
     "timeZoneLabel": "Zona horaria IANA",
-    "timeZoneBrowserHint": "Este navegador indica {{zone}}. No se guarda nada hasta que elijas.",
-    "timeZoneNoBrowserZone": "Este navegador no puede indicar su propia zona, así que no hay nada que sugerir.",
+    "timeZoneBrowserHint": "Este dispositivo indica {{zone}}. No se guarda nada hasta que elijas.",
+    "timeZoneNoBrowserZone": "Este dispositivo no puede indicar su propia zona, así que no hay nada que sugerir.",
     "timeZoneInvalid": "Ese no es un nombre de zona horaria que la aplicación reconozca. Usa un nombre IANA como America/New_York o Europe/Madrid.",
     "timeZoneSave": "Guardar zona horaria",
     "timeZoneClear": "Borrar zona horaria",
@@ -1747,7 +1770,9 @@
       "roleMember": "Miembro",
       "makeAdmin": "Hacer administrador",
       "makeMember": "Hacer miembro",
-      "removeMemberAria": "Quitar a {{name}}"
+      "removeMemberAria": "Quitar a {{name}}",
+      "clearLocationConfirmTitle": "¿Borrar la ubicación de este hogar?",
+      "clearLocationConfirmBody": "Los consejos según el clima y los cambios de cuidado por temporada necesitan una ubicación guardada, así que no funcionarán en este hogar hasta que se añada una."
     }
   },
   "householdAudit": {
@@ -1948,7 +1973,12 @@
         "300": "Cada 5 minutos (unos 0,01 $ al mes)",
         "900": "Cada 15 minutos (menos de un centavo al mes)",
         "3600": "Cada hora (menos de un centavo al mes)"
-      }
+      },
+      "revokeConfirmTitle": "¿Apagar la pantalla de pared?",
+      "revokeConfirmBody": "El enlace de la pantalla dejará de funcionar de inmediato. Para volver a usar una pantalla de pared, necesitarás un enlace nuevo.",
+      "reissueConfirmTitle": "¿Generar un enlace nuevo?",
+      "reissueConfirmBody": "El enlace anterior dejará de funcionar de inmediato. La pantalla no mostrará tus tareas hasta que abras en ella el enlace nuevo.",
+      "reissueConfirmAction": "Generar enlace"
     },
     "metaTitle": "Cuidado de plantas de hoy — Family Greenhouse",
     "metaDescription": "Una pantalla de pared del hogar con el cuidado de plantas que toca hoy."
@@ -2030,7 +2060,9 @@
       "wrong_path": "Eso no parece un webhook entrante del servicio de chat que elegiste.",
       "url_required": "Pega la dirección del webhook para conectar este canal.",
       "unresolvable": "No encontramos ese servidor. Revisa la dirección e inténtalo de nuevo."
-    }
+    },
+    "disconnectConfirmTitle": "¿Desconectar este canal de chat?",
+    "disconnectConfirmBody": "No se publicará nada más en ese chat. La dirección del webhook y los ajustes guardados se eliminan, así que tendrás que volver a introducirlos para reconectarlo."
   },
   "settings": {
     "title": "Ajustes",
@@ -2376,7 +2408,7 @@
     "browser": "Navegador",
     "email": "Correo",
     "emailDescription": "Un resumen diario en el correo de tu cuenta el día en que vencen tus tareas y cada día que sigan atrasadas.",
-    "quietHoursDescription": "Durante este horario no enviamos nada: ni correos, ni mensajes de texto, ni notificaciones del navegador. Tu recordatorio diario llega cuando termina. Si no tienes horas de silencio, llega a las 8:00 en la zona horaria de abajo.",
+    "quietHoursDescription": "Durante este horario no enviamos nada: ni correos, ni mensajes de texto, ni notificaciones. Tu recordatorio diario llega cuando termina. Si no tienes horas de silencio, llega a las 8:00 en la zona horaria de abajo.",
     "saveQuietHours": "Guardar horas de silencio",
     "sms": "Mensaje de texto",
     "deviceTitle": "Este dispositivo",
@@ -2412,7 +2444,7 @@
     "phoneVerifySuccess": "Número de teléfono verificado. Ya puedes activar los recordatorios por SMS.",
     "phoneUnverifiedHint": "Verifica tu número de teléfono para activar los recordatorios por SMS.",
     "smsUnavailableShort": "Los recordatorios por SMS no están disponibles temporalmente.",
-    "smsUnavailable": "El envío por SMS no está activado en este momento. Los recordatorios por correo y navegador siguen funcionando; la verificación del teléfono volverá cuando el envío esté disponible.",
+    "smsUnavailable": "El envío por SMS no está activado en este momento. Los recordatorios por correo y las notificaciones siguen funcionando; la verificación del teléfono volverá cuando el envío esté disponible.",
     "preferencesUnavailable": "Las preferencias de notificaciones aún no están disponibles.",
     "householdRequired": "Únete a un hogar o crea uno para configurar los recordatorios.",
     "loadFailed": "No se pudieron cargar las preferencias de notificaciones.",
@@ -2552,6 +2584,7 @@
       "details": "Detalles (opcional)",
       "sending": "Enviando…",
       "submit": "Enviar denuncia",
+      "sheetSubmit": "Enviar",
       "cancel": "Cancelar",
       "reasons": {
         "incorrect": "Incorrecta o engañosa",
@@ -2646,7 +2679,8 @@
       "backupConfirm": "Asignar",
       "backupAssigned": "La próxima tarea de {{task}} de {{plant}} ahora es de {{name}}.",
       "backupFailed": "No pudimos traspasar esa tarea.",
-      "noTasks": "No hay tareas activas que traspasar; añade una en la página de la planta."
+      "noTasks": "No hay tareas activas que traspasar; añade una en la página de la planta.",
+      "backupChoose": "¿Quién se encarga de la próxima tarea de {{task}} de {{plant}}?"
     },
     "page": {
       "eyebrow": "Ritmo de cuidados",
@@ -2948,7 +2982,9 @@
       "savedBody": "Se aplica a todas las etiquetas de la casa desde el próximo escaneo.",
       "help": "Cinco intentos fallidos bloquean esa etiqueta durante quince minutos. Tus etiquetas siguen funcionando: no hace falta reimprimir nada.",
       "adminOnly": "Solo un administrador del hogar puede cambiar el PIN de escaneo.",
-      "sheetLink": "Ir a tus etiquetas imprimibles"
+      "sheetLink": "Ir a tus etiquetas imprimibles",
+      "clearConfirmTitle": "¿Desactivar el PIN?",
+      "clearConfirmBody": "Quien vea una etiqueta podrá abrir su página sin PIN. Puedes poner un PIN nuevo cuando quieras."
     },
     "scan": {
       "metaTitle": "Cuidado de plantas — Family Greenhouse",
@@ -2985,7 +3021,10 @@
       "completeFailedTitle": "No pudimos registrarlo",
       "completeFailedBody": "No se guardó nada. Toca otra vez en un momento.",
       "footer": "Esta planta se cuida con <appLink>Family Greenhouse</appLink>, una lista compartida del cuidado de las plantas para todas las personas de un hogar."
-    }
+    },
+    "reissueConfirmTitle": "¿Crear un código nuevo para {{plant}}?",
+    "reissueConfirmBody": "La etiqueta actual dejará de funcionar de inmediato. Tendrás que imprimir la nueva y ponerla en la maceta.",
+    "reissueConfirmAction": "Crear código"
   },
   "identifyTopUp": {
     "title": "¿Necesitas más identificaciones?",
@@ -3136,7 +3175,9 @@
       "turnedOffNextEntitled": "Si sigue ayudando, crea una plaza nueva arriba y envíale el enlace nuevo.",
       "turnedOffNextLocked": "Una plaza de cuidador nueva requiere Greenhouse, y tu plan no lo incluye. Si sigue ayudando, puedes compartir un enlace de cuidador desde esta página, pero lo que haga no quedará registrado a su nombre.",
       "turnedOffNextUnknown": "No pudimos comprobar ahora mismo si tu plan permite crear una plaza nueva. Si sigue ayudando, necesitará un enlace nuevo.",
-      "reportLink": "Abrir el informe de visitas"
+      "reportLink": "Abrir el informe de visitas",
+      "revokeConfirmTitle": "¿Revocar el enlace de cuidador de {{name}}?",
+      "revokeConfirmBody": "El enlace dejará de funcionar de inmediato y no se puede volver a activar. Las visitas ya registradas se conservan."
     },
     "page": {
       "metaTitle": "Cuidado de plantas — Family Greenhouse",

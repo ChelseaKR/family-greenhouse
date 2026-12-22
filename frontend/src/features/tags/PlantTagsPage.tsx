@@ -12,6 +12,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { PageHeader } from '@/components/PageHeader';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 import { plantService } from '@/services/plantService';
 import {
   isPrintable,
@@ -92,6 +93,8 @@ export function PlantTagsPage() {
       setRevoking(null);
     },
   });
+
+  const { ask: askToReissue, dialog: reissueDialog } = useConfirmAction();
 
   // A settled read that FAILED must never render as "you have no labels":
   // the labels in the pots keep working, and this page is the only place to
@@ -208,7 +211,14 @@ export function PlantTagsPage() {
                         isLoading={
                           issueMutation.isPending && issueMutation.variables === tag.plantId
                         }
-                        onClick={() => issueMutation.mutate(tag.plantId)}
+                        onClick={() =>
+                          askToReissue({
+                            title: t('plantTags.reissueConfirmTitle', { plant: tag.plantName }),
+                            message: t('plantTags.reissueConfirmBody'),
+                            confirmLabel: t('plantTags.reissueConfirmAction'),
+                            action: () => issueMutation.mutateAsync(tag.plantId),
+                          })
+                        }
                         aria-label={t('plantTags.reissueAria', { plant: tag.plantName })}
                       >
                         {t('plantTags.reissue')}
@@ -304,6 +314,7 @@ export function PlantTagsPage() {
         </>
       )}
 
+      {reissueDialog}
       <ConfirmDialog
         isOpen={revoking !== null}
         title={t('plantTags.revokeConfirmTitle')}

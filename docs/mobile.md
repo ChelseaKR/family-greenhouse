@@ -431,7 +431,7 @@ With no stream URL, chat uses the supported synchronous API endpoint.
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Billing              | `BillingSettings.tsx` gates on `isNativeApp()`, so the billing screen is read-only, and since #804 so is every other purchase surface: `LockedFeature` shows what a paid feature is with no price and no ask, and `AskToUpgrade` renders only inside the web-only plan grid. Since 2026-10-02 `/pricing` and `/gift` open Settings → Plan status, and no screen links to them — see "Store payment rules" below, and do not add purchase links without reading it.                                                                                                                                                                                                                                                                                                                     |
 | Haptics              | Completing a task plays the system success pattern and snoozing one a light tick, fired from the mutation's `onSuccess`, so the tap means the server accepted it. The OS decides whether to play them (System Haptics on iOS).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| Share sheet          | Every link the app hands out (household invite, plant-sitter link, caretaker seat, cutting share, referral link) opens the system share sheet instead of copying, and the button reads "Share link". Copy is one of the sheet's actions. Closing the sheet does not copy behind the person's back. The website keeps its copy buttons.                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Share sheet          | Every link the app hands out (household invite, plant-sitter link, caretaker seat, cutting share, referral link) opens the system share sheet instead of copying, and the button reads "Share link". Making an invite, sitter, caretaker or cutting link opens the sheet by itself; a link shown only once stays on the page after it closes. Copy is one of the sheet's actions. Closing the sheet does not copy behind the person's back. The website keeps its copy buttons.                                                                                                                                                                                                                                                                                                        |
 | Push notifications   | Web push does not exist in the WebViews. Native push (APNs for iOS, FCM for Android) is built and OFF: the opt-in and the Settings row appear only when the build sets `VITE_NATIVE_PUSH_ENABLED` (Android also needs `VITE_NATIVE_PUSH_ANDROID_ENABLED`) and the deployment sets `native_push_enabled`. See "Push notifications" below.                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Back (Android)       | `nativeBackButton.ts` listens through `@capacitor/app`: back closes an open dialog, menu or the drawer first, then goes back in the app, and on the first screen moves the app to the background like any Android app. It was a no-op there before. Predictive back works: the handler is switched off whenever back would leave, so Android animates it. With the native frame, the web handles only the first step and the frame does the rest (see "The native frame (Android)").                                                                                                                                                                                                                                                                                                   |
 | Back (iOS)           | With the native frame showing, the back chevron and the edge swipe are the tab's navigation controller's, within the tab only (see "Navigation (iOS)"). On sign-in and setup, where there are no bars, the edge swipe from the left goes back through the app's own history, with WebKit's page-peel animation (`allowsBackForwardNavigationGestures`, set in `MainViewController.swift`). It is on only while `BackSwipePolicy` allows the page behind: never on the first screen, never onto `/` (which only redirects), another origin or nothing, and never across the line between sign-in or setup and the signed-in app, so it cannot go back into sign-in after signing in. `frontend/tests/unit/config/nativeBackSwipe.test.ts` keeps its route names in step with `App.tsx`. |
@@ -522,7 +522,7 @@ Rules worth knowing before changing it:
   A native list is never replaced by a web report, and back to it sends the
   web nothing.
 - **Switches.** The checkbox of a true on/off setting (email, the digests,
-  SMS, pest alerts, product analytics) gets `role="switch"` from
+  SMS, pest alerts, product analytics, what a plant passport prints) gets `role="switch"` from
   `nativeSwitchRole()` inside the frame, and `index.css` draws it as an iOS
   switch. It is the same checkbox with the same `onChange`, so it writes what
   it wrote before (`NativeSettingsSwitches.test.tsx` compares the app and the
@@ -538,15 +538,21 @@ tab bar still live under its scrim. So the app's confirmations and choices
 are Apple's own `UIAlertController`, presented over everything, through
 NativeChrome's `present`:
 
-- **Alerts** for every `ConfirmDialog` (twelve, in nine files): remove a
-  member, leave a household and its billing follow-up, delete the account,
+- **Alerts** for every `ConfirmDialog`: remove a member, leave a household and its billing follow-up, delete the account,
   remove a passkey, revoke an API key, a plant tag or the calendar feed,
   regenerate the calendar feed, purge from the trash, move a plant to the
-  trash, and "already done, log it anyway?". The confirm button is
-  `.destructive` (red) when the dialog is a danger one.
+  trash, and "already done, log it anyway?". The one-tap destructive actions
+  ask through `useConfirmAction` (`frontend/src/hooks/useConfirmAction.tsx`):
+  turn off invite links, clear the location, revoke a sitter link or a
+  caretaker seat, cancel a vacation, delete a space, turn off or replace the
+  wall display link, disconnect the chat channel, switch the scan PIN off and
+  replace a plant tag's code. The confirm button is `.destructive` (red) when
+  the dialog is a danger one. A plant's house rule, shown before its task is
+  marked done (`CareRuleDialog`), is an alert too, with a plain button.
 - **Action sheets** for choices: Remove plant (Archive, I gave it away, the
-  passport, It died, then Delete in red, which asks again in a red alert) and
-  the snooze durations on a plant's task. On iPad they are popovers at the
+  passport, It died, then Delete in red, which asks again in a red alert),
+  the snooze durations on a plant's task, and who backs up a plant on the
+  Coverage card (up to nine people; more keep the web form's list). On iPad they are popovers at the
   button that opened them.
 
 The rule both sides keep: **only a tap on a button that is not the cancel
@@ -559,8 +565,8 @@ names a non-cancel action of the request it sent (`chosenAction` in
 `frontend/src/config/nativePresent.ts`), and anything else calls the dialog's
 `onClose`, as the web dialog's Cancel, Escape and scrim do.
 
-The dialogs keep their props, so their callers do not change; `ConfirmDialog`
-and `RemovePlantDialog` render `NativeDialog` (a lazy chunk the website never
+The dialogs keep their props, so their callers do not change; `ConfirmDialog`,
+`CareRuleDialog` and `RemovePlantDialog` render `NativeDialog` (a lazy chunk the website never
 downloads) when `hasNativePresent()` is true, which needs the iOS app with the
 NativeChrome plugin listing `present`. Everywhere else, the web dialogs render
 exactly as before. Forms other than Add care task (Edit plant, Move plants
@@ -586,6 +592,13 @@ save the server refuses opens the sheet again with what was entered and the
 reason. Unlike an alert, a form sheet is not closed when the app goes to the
 background, so nothing typed is lost. An app built before `presentForm`, and
 the website, keep the web dialog.
+
+"Ask family" (`features/tasks/AskFamilyDialog.tsx`) and "Report response" in
+chat (`features/chat/ReportResponseControl.tsx`) are form sheets by the same
+rule. `message` is drawn as an error, and iOS shows no placeholder in a
+multiline field, so words the person needs before sending go in the field's
+label. If a sheet cannot be shown (`failed` in the answer), both open their
+web form instead.
 
 ### The signed-out intro (iOS)
 

@@ -105,6 +105,10 @@ describe('HouseholdPage', () => {
       // The admin-only caretaker-seats card lists existing seats regardless of
       // plan — revoking a live credential is never paywalled.
       http.get(`${API}/households/hh-1/caretakers`, () => HttpResponse.json([])),
+      // The sitter-links card. Unhandled, these two reach whatever is really
+      // listening on port 4000, and a dev server's 401 signs the test out.
+      http.get(`${API}/households/hh-1/sitter-links`, () => HttpResponse.json([])),
+      http.get(`${API}/plants`, () => HttpResponse.json([])),
       // The admin-only household audit log (#675).
       http.get(`${API}/households/hh-1/audit`, () => {
         auditRequests += 1;
@@ -313,6 +317,10 @@ describe('HouseholdPage', () => {
     expect(screen.getByText(/stops every link and emailed invitation made so far/i)).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Turn off invite links' }));
+    // Asked first: nothing has been sent yet.
+    const dialog = await screen.findByRole('dialog', { name: 'Turn off invite links?' });
+    expect(revokeRequests).toBe(0);
+    await user.click(within(dialog).getByRole('button', { name: 'Turn off' }));
 
     expect(
       await screen.findByText(
@@ -353,8 +361,12 @@ describe('HouseholdPage', () => {
     await user.click(await screen.findByRole('button', { name: /Generate invite link/i }));
     await screen.findByLabelText('Invite link');
     await user.click(screen.getByRole('button', { name: 'Turn off invite links' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Turn off invite links?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Turn off' }));
 
     expect(await screen.findByText('Admin access required')).toBeVisible();
+    // The dialog is gone, so the reason is not behind it.
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.queryByText(/Invite links are off/)).not.toBeInTheDocument();
     expect(screen.getByLabelText('Invite link')).toBeVisible();
   });

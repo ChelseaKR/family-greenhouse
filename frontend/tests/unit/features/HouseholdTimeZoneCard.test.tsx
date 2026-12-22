@@ -78,7 +78,7 @@ describe('HouseholdTimeZoneCard', () => {
       const input = screen.getByLabelText('IANA time zone');
       expect((input as HTMLInputElement).value).toBe('Europe/Madrid');
       expect(
-        screen.getByText('This browser reports Europe/Madrid. Nothing is saved until you choose.')
+        screen.getByText('This device reports Europe/Madrid. Nothing is saved until you choose.')
       ).toBeInTheDocument();
       // The suggestion is seeded and NOT persisted: the household is still in
       // the "never set" state until the button is pressed.
@@ -92,7 +92,7 @@ describe('HouseholdTimeZoneCard', () => {
     await withBrowserZone(undefined, async () => {
       renderCard(undefined);
       expect(
-        screen.getByText('This browser cannot report its own zone, so there is nothing to suggest.')
+        screen.getByText('This device cannot report its own zone, so there is nothing to suggest.')
       ).toBeInTheDocument();
       expect((screen.getByLabelText('IANA time zone') as HTMLInputElement).value).toBe('');
     });

@@ -54,6 +54,13 @@ export interface NativeFormSheetRequest {
 
 export interface NativeFormSheetResult {
   values: Record<string, unknown> | null;
+  /** The sheet could not be shown at all, so the caller can use its web form. */
+  failed?: boolean;
+}
+
+/** `text` cut to `max` UTF-16 units, as the server counts, never mid-emoji. */
+export function capText(text: string, max: number): string {
+  return text.length <= max ? text : text.slice(0, max).replace(/[\uD800-\uDBFF]$/, '');
 }
 
 export const ADD_TASK_TYPES = ['water', 'fertilize', 'prune', 'repot', 'custom'] as const;

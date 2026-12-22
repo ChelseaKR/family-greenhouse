@@ -18,6 +18,7 @@ import {
 } from '@/services/householdChannelService';
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { useIsHouseholdAdmin } from '@/hooks/useActiveHouseholdRole';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 import { getErrorMessage } from '@/services/api';
 import { formatDate } from '@/i18n/format';
 import { resolveBrowserTimeZone } from '@/utils/timeZone';
@@ -135,6 +136,8 @@ export function HouseholdChannelSettings() {
       setTestResult(null);
     },
   });
+
+  const { ask: askToDisconnect, dialog: disconnectDialog } = useConfirmAction();
 
   if (!isAdmin) {
     return (
@@ -359,7 +362,14 @@ export function HouseholdChannelSettings() {
                 type="button"
                 variant="secondary"
                 isLoading={removeMutation.isPending}
-                onClick={() => removeMutation.mutate()}
+                onClick={() =>
+                  askToDisconnect({
+                    title: t('householdChannel.disconnectConfirmTitle'),
+                    message: t('householdChannel.disconnectConfirmBody'),
+                    confirmLabel: t('householdChannel.disconnect'),
+                    action: () => removeMutation.mutateAsync(),
+                  })
+                }
                 leftIcon={<TrashIcon className="h-4 w-4 text-red-500" aria-hidden="true" />}
               >
                 {t('householdChannel.disconnect')}
@@ -368,6 +378,8 @@ export function HouseholdChannelSettings() {
           </div>
         </form>
       )}
+
+      {disconnectDialog}
 
       {notice === 'saved' && (
         <Alert variant="success" className="mt-4">

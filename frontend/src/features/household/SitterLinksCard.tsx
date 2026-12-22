@@ -20,6 +20,7 @@ import { getErrorMessage } from '@/services/api';
 import { formatDate } from '@/i18n/format';
 import { useAuthStore } from '@/store/authStore';
 import { useIsHouseholdAdmin } from '@/hooks/useActiveHouseholdRole';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 import {
   endingSoonNextStep,
   formatSitterLinkEnd,
@@ -153,10 +154,14 @@ export function SitterLinksCard({
 
   const revokeMutation = useMutation({
     mutationFn: (linkId: string) => householdService.revokeSitterLink(householdId, linkId),
-    onSuccess: () => {
+    onSuccess: (_data, linkId) => {
+      // A revoked link must not stay on screen as "ready" to share.
+      setCreated((current) => (current?.id === linkId ? null : current));
       queryClient.invalidateQueries({ queryKey: ['sitter-links', householdId] });
     },
   });
+
+  const { ask: askToRevoke, dialog: revokeDialog } = useConfirmAction();
 
   const handleCopy = async () => {
     if (created) {
@@ -334,7 +339,12 @@ export function SitterLinksCard({
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
-            createMutation.mutate();
+            createMutation.mutate(undefined, {
+              // In the apps the share sheet opens by itself. The link is shown only
+              // once, so it stays on the page after. Nothing on the website.
+              onSuccess: ({ url }) =>
+                void shareLinkNatively({ url, dialogTitle: t('common.shareLink') }),
+            });
           }}
         >
           <div className="grid gap-3 sm:grid-cols-2">
@@ -499,7 +509,16 @@ export function SitterLinksCard({
                         variant="secondary"
                         size="sm"
                         isLoading={revokeMutation.isPending && revokeMutation.variables === link.id}
-                        onClick={() => revokeMutation.mutate(link.id)}
+                        onClick={() =>
+                          askToRevoke({
+                            title: t('household.sitterLinks.revokeConfirmTitle', {
+                              label: link.label || t('household.sitterLinks.untitled'),
+                            }),
+                            message: t('household.sitterLinks.revokeConfirmBody'),
+                            confirmLabel: t('caretaker.seats.revoke'),
+                            action: () => revokeMutation.mutateAsync(link.id),
+                          })
+                        }
                         leftIcon={<TrashIcon className="h-4 w-4 text-red-500" aria-hidden="true" />}
                         aria-label={t('household.sitterLinks.revokeAria', {
                           label: link.label || '',
@@ -519,6 +538,8 @@ export function SitterLinksCard({
           </ul>
         </div>
       )}
+
+      {revokeDialog}
 
       {endedLinks.length > 0 && (
         // Reassurance, not an action list: these windows closed on their own,

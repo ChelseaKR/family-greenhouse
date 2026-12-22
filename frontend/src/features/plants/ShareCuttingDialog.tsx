@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,8 @@ import { Button } from '@/components/Button';
 import { Alert } from '@/components/Alert';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { getErrorMessage } from '@/services/api';
+import { failFastSave, saveErrorMessage } from '@/services/failFastSave';
+import { toast } from '@/store/toastStore';
 
 interface ShareCuttingDialogProps {
   plantId: string;
@@ -27,6 +29,11 @@ interface ShareCuttingDialogProps {
  * presents it for copying. The link is minted once per dialog lifetime (the
  * mutation result is reused on re-open) — codes are cheap but rate-limited,
  * and one stable link is less confusing to paste around a group chat.
+ *
+ * In the apps there is no dialog: the link is minted and the system share
+ * sheet opens with it. What the link shows is said in a toast afterwards,
+ * which can open the sheet again; so does choosing "Share cutting" again.
+ * The dialog appears there only if the sheet itself cannot open.
  */
 export function ShareCuttingDialog({ plantId, isOpen, onClose }: ShareCuttingDialogProps) {
   const { t } = useTranslation();
@@ -35,13 +42,18 @@ export function ShareCuttingDialog({ plantId, isOpen, onClose }: ShareCuttingDia
   const native = isNativeApp();
   const [copyError, setCopyError] = useState(false);
 
+  const [sheetFailed, setSheetFailed] = useState(false);
+
+  const mint = () => plantService.sharePlant(plantId);
   const shareMutation = useMutation({
-    mutationFn: () => plantService.sharePlant(plantId),
+    // The app shows nothing but a spinner while this runs, so offline it must
+    // refuse at once instead of pausing (services/failFastSave.ts).
+    ...(native ? failFastSave(mint) : { mutationFn: mint }),
   });
   const { mutate: mintShare, data: share } = shareMutation;
 
   useEffect(() => {
-    if (isOpen && !share && !shareMutation.isPending) {
+    if (!native && isOpen && !share && !shareMutation.isPending) {
       mintShare();
     }
     if (!isOpen) {
@@ -50,6 +62,44 @@ export function ShareCuttingDialog({ plantId, isOpen, onClose }: ShareCuttingDia
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
+
+  const latest = useRef({ onClose, share, mutateAsync: shareMutation.mutateAsync, t });
+  latest.current = { onClose, share, mutateAsync: shareMutation.mutateAsync, t };
+  useEffect(() => {
+    if (!isOpen || !native) return;
+    let gone = false;
+    const run = async () => {
+      let url = latest.current.share?.url;
+      if (!url) {
+        try {
+          url = (await latest.current.mutateAsync()).url;
+        } catch (err) {
+          if (gone) return;
+          toast.error(saveErrorMessage(err));
+          latest.current.onClose();
+          return;
+        }
+      }
+      if (gone) return;
+      const link = { url, dialogTitle: latest.current.t('common.shareLink') };
+      const shown = await shareLinkNatively(link);
+      if (gone) return;
+      if (!shown) {
+        setSheetFailed(true);
+        return;
+      }
+      const { onClose: close, t: tr } = latest.current;
+      close();
+      toast.info(tr('plants.share.afterSheet'), {
+        action: { label: link.dialogTitle, onAction: () => void shareLinkNatively(link) },
+      });
+    };
+    void run();
+    return () => {
+      gone = true;
+      setSheetFailed(false);
+    };
+  }, [isOpen, native]);
 
   const handleCopy = async () => {
     if (!share) return;
@@ -64,6 +114,20 @@ export function ShareCuttingDialog({ plantId, isOpen, onClose }: ShareCuttingDia
       setCopyError(true);
     }
   };
+
+  if (native && !sheetFailed) {
+    return isOpen && shareMutation.isPending ? (
+      <div
+        role="status"
+        className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center"
+      >
+        <span className="sr-only">{t('common.loading')}</span>
+        <div className="rounded-lg border border-primary-100/70 bg-paper p-4 shadow-xl">
+          <LoadingSpinner />
+        </div>
+      </div>
+    ) : null;
+  }
 
   return (
     <Transition.Root show={isOpen} as={Fragment}>

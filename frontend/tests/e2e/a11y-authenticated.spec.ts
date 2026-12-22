@@ -149,7 +149,10 @@ test.describe('A11y — authenticated routes', () => {
   // results showing, the highlighted row's secondary text was white at 75%
   // opacity on the brand green: 4.3:1.
   test('command palette, with results and a highlighted row', async ({ page }) => {
-    await page.waitForLoadState('networkidle');
+    // The shortcut works only once the signed-in page has mounted. Sign-in
+    // changes the URL without a page load, so 'networkidle' returns at once.
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible();
     await page.keyboard.press('ControlOrMeta+k');
     const search = page.getByRole('combobox');
     await expect(search).toBeFocused();

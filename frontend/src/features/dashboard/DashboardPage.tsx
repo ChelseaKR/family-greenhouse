@@ -60,6 +60,7 @@ import { TaskLocation } from '@/components/TaskLocation';
 import { getErrorMessage } from '@/services/api';
 import clsx from 'clsx';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { hasNativeFrame } from '@/lib/platform';
 import { completedTaskName, taskTypeLabels, taskTypeStyles } from '@/utils/taskTypeConfig';
 import { formatDate, formatDueDate, isOverdue, isToday } from '@/utils/date';
 import { filterActivity, type ActivityFilter } from './activityFeed';
@@ -234,16 +235,21 @@ export function DashboardPage() {
   // language can say it naturally instead of filling in a stand-in name.
   const firstName = user?.name?.split(' ')[0] || undefined;
 
+  const welcome = firstName
+    ? t('dashboard.welcomeBack', { name: firstName })
+    : t('dashboard.welcomeBackNoName');
+  // In the apps the bar already titles this screen "Home". The page's own h1
+  // says the same, so it is not drawn a second time, and the welcome is a line.
+  const native = hasNativeFrame();
+
   return (
-    <div className="space-y-10">
+    <div className={native ? 'space-y-8' : 'space-y-10'}>
       <PageHeader
         eyebrow={t('dashboard.eyebrow')}
-        title={
-          firstName
-            ? t('dashboard.welcomeBack', { name: firstName })
-            : t('dashboard.welcomeBackNoName')
+        title={native ? t('nav.home') : welcome}
+        description={
+          native ? `${welcome}. ${t('dashboard.description')}` : t('dashboard.description')
         }
-        description={t('dashboard.description')}
         art={<DashboardHeaderArt className="w-full h-auto" />}
       />
 
@@ -259,7 +265,12 @@ export function DashboardPage() {
           `-mt-4` take effect and pulled the row up 24px. Stating the 40px
           directly keeps the shipped spacing and no longer depends on which
           side of the gap the space-y utility happens to own. */}
-      <dl className="flex flex-wrap items-baseline gap-x-4 sm:gap-x-8 gap-y-3 mt-10 text-sm">
+      <dl
+        className={clsx(
+          'flex flex-wrap items-baseline gap-x-4 sm:gap-x-8 gap-y-3 text-sm',
+          !native && 'mt-10'
+        )}
+      >
         <Metric label={t('nav.plants')} value={plantCount} />
         <Metric label={t('today.dueToday')} value={todayCount} />
         <Metric
@@ -410,6 +421,7 @@ export function DashboardPage() {
               householdId={householdId}
               onAdded={() => undefined}
               method="dashboard_empty"
+              native={native}
               headingAs="h3"
             />
             <p className="mt-5 text-sm text-gray-600">

@@ -16,6 +16,7 @@
  * this does nothing.
  */
 import { markNativeFrame, markNativePlatform } from './lib/platform';
+import { initTouchTargets } from './lib/touchTargets';
 import {
   armNativeSplashFallback,
   initNativeKeyboardScroll,
@@ -29,6 +30,7 @@ markNativePlatform();
 // Same moment, same reason: with the iOS app's native tab and navigation bars
 // there, the web header and drawer must not paint even once.
 markNativeFrame();
+initTouchTargets();
 // Not order-sensitive like the line above; they live here because this is the
 // one native-shell entry point main.tsx already has.
 initNativeKeyboardScroll();

@@ -109,6 +109,8 @@ final class FormSheetController: UINavigationController, UIAdaptivePresentationC
             title: request.cancel, style: .plain, target: self, action: #selector(cancelTapped))
         let submit = UIBarButtonItem(
             title: request.submit, style: .done, target: self, action: #selector(submitTapped))
+        // iOS 26 fills this button, and does not take the color from the view.
+        submit.tintColor = FrameColors.tint
         form.navigationItem.rightBarButtonItem = submit
         submit.isEnabled = request.canSubmit(state.values)
         // The submit button follows the form: off while a required field shows

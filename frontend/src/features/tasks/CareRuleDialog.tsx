@@ -2,6 +2,8 @@ import { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
+import { NativeDialog } from '@/components/NativeDialog';
+import { hasNativePresent } from '@/lib/platform';
 
 interface CareRuleDialogProps {
   isOpen: boolean;
@@ -31,6 +33,26 @@ export function CareRuleDialog({
   onConfirm,
 }: CareRuleDialogProps) {
   const { t } = useTranslation();
+
+  // In the apps: the platform's own alert. Marking a task done is not
+  // destructive, so its button is not red. Only a tap on it completes the
+  // task; Cancel, or the app going to the background, calls `onClose`.
+  if (hasNativePresent()) {
+    return (
+      <NativeDialog
+        kind="confirm"
+        isOpen={isOpen}
+        onClose={onClose}
+        onConfirm={onConfirm}
+        title={t('tasks.careRule.title', { plant: plantName })}
+        message={`${taskLabel} · ${t('plants.careRule.label')}\n${careRule}`}
+        confirmLabel={t('tasks.careRule.confirm')}
+        cancelLabel={t('common.cancel')}
+        variant="primary"
+        isLoading={false}
+      />
+    );
+  }
 
   return (
     <Transition.Root show={isOpen} as={Fragment}>

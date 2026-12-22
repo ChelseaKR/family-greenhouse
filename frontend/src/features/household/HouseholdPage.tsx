@@ -28,6 +28,7 @@ import { toast } from '@/store/toastStore';
 import clsx from 'clsx';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useActiveHousehold } from '@/hooks/useActiveHousehold';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 import { useIsHouseholdAdmin } from '@/hooks/useActiveHouseholdRole';
 import { MemberVacation } from './MemberVacation';
 import { useVacationWindows } from './useVacationWindows';
@@ -185,6 +186,22 @@ export function HouseholdPage() {
     },
   });
   const [locationDraft, setLocationDraft] = useState('');
+
+  const { ask, dialog: confirmActionDialog } = useConfirmAction();
+  const askToTurnOffInvites = () =>
+    ask({
+      title: t('household.revokeInvites.confirmTitle'),
+      message: t('household.revokeInvites.confirmBody'),
+      confirmLabel: t('household.revokeInvites.confirmAction'),
+      action: () => revokeInvitesMutation.mutateAsync(),
+    });
+  const askToClearLocation = () =>
+    ask({
+      title: t('household.page.clearLocationConfirmTitle'),
+      message: t('household.page.clearLocationConfirmBody'),
+      confirmLabel: t('household.page.clearLocation'),
+      action: () => setLocationMutation.mutateAsync(null),
+    });
 
   const handleCopyInvite = async () => {
     if (inviteLink) {
@@ -362,7 +379,14 @@ export function HouseholdPage() {
             </div>
           ) : (
             <Button
-              onClick={() => createInviteMutation.mutate()}
+              onClick={() =>
+                createInviteMutation.mutate(undefined, {
+                  // In the apps the share sheet opens by itself; the link and
+                  // its Share button stay below it. Nothing on the website.
+                  onSuccess: ({ url }) =>
+                    void shareLinkNatively({ url, dialogTitle: t('common.shareLink') }),
+                })
+              }
               isLoading={createInviteMutation.isPending}
               leftIcon={<UserPlusIcon className="h-4 w-4" aria-hidden="true" />}
             >
@@ -384,7 +408,7 @@ export function HouseholdPage() {
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => revokeInvitesMutation.mutate()}
+              onClick={askToTurnOffInvites}
               isLoading={revokeInvitesMutation.isPending}
             >
               {t('household.revokeInvites.button')}
@@ -480,7 +504,7 @@ export function HouseholdPage() {
                   </p>
                   <Button
                     variant="secondary"
-                    onClick={() => setLocationMutation.mutate(null)}
+                    onClick={askToClearLocation}
                     isLoading={setLocationMutation.isPending}
                   >
                     {t('household.clearSavedLocation')}
@@ -500,7 +524,7 @@ export function HouseholdPage() {
               <div className="flex gap-2">
                 <Button
                   variant="secondary"
-                  onClick={() => setLocationMutation.mutate(null)}
+                  onClick={askToClearLocation}
                   isLoading={setLocationMutation.isPending}
                 >
                   {t('household.page.clearLocation')}
@@ -662,6 +686,9 @@ export function HouseholdPage() {
           members={household.members}
         />
       )}
+
+      {/* Turn off invite links, and clear location */}
+      {confirmActionDialog}
 
       {/* Remove member confirmation */}
       <ConfirmDialog

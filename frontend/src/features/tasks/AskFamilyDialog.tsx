@@ -1,7 +1,9 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
+import { capText } from '@/config/nativeFormSheet';
+import { hasNativeFormSheet } from '@/lib/platform';
 
 /** Mirrors the server's cap (models/schemas.ts ASK_HELP_NOTE_MAX_LENGTH). */
 export const ASK_NOTE_MAX_LENGTH = 200;
@@ -23,6 +25,10 @@ interface AskFamilyDialogProps {
  * people skip. Sending puts the occurrence up for grabs and tells the
  * household — the confirm copy states that, because the button has a real
  * side effect on other people's phones.
+ *
+ * In the apps it is a native form sheet. The field's label carries the same
+ * explanation, because the sheet draws `message` as an error and iOS shows no
+ * placeholder in a multiline field. Only its Ask button sends anything.
  */
 export function AskFamilyDialog({
   isOpen,
@@ -39,6 +45,65 @@ export function AskFamilyDialog({
   useEffect(() => {
     if (isOpen) setNote('');
   }, [isOpen]);
+
+  const native = hasNativeFormSheet();
+  // The sheet could not be shown: the web dialog takes over.
+  const [sheetFailed, setSheetFailed] = useState(false);
+  const latest = useRef({ plantName, onClose, onConfirm, t });
+  latest.current = { plantName, onClose, onConfirm, t };
+  useEffect(() => {
+    if (!isOpen || !native) return;
+    let gone = false;
+    let token: string | null = null;
+    const ask = async () => {
+      const { presentFormSheet } = await import('@/services/nativeFormSheet');
+      if (gone) return;
+      const { plantName: plant, t: tr } = latest.current;
+      const answer = await presentFormSheet(
+        {
+          title: tr('tasks.askFamily.sheetTitle', { plant }),
+          cancel: tr('common.cancel'),
+          submit: tr('tasks.askFamily.sheetSubmit'),
+          fields: [
+            {
+              kind: 'text',
+              id: 'note',
+              label: tr('tasks.askFamily.sheetNote'),
+              value: '',
+              placeholder: tr('tasks.askFamily.notePlaceholder'),
+              multiline: true,
+              maxLength: ASK_NOTE_MAX_LENGTH,
+            },
+          ],
+        },
+        (tk) => {
+          token = tk;
+        }
+      );
+      token = null;
+      if (gone) return;
+      if (answer.failed) {
+        setSheetFailed(true);
+        return;
+      }
+      const sent = answer.values?.note;
+      if (typeof sent === 'string') latest.current.onConfirm(capText(sent, ASK_NOTE_MAX_LENGTH));
+      else latest.current.onClose();
+    };
+    void ask();
+    return () => {
+      gone = true;
+      setSheetFailed(false);
+      if (token) {
+        const closing = token;
+        void import('@/services/nativeFormSheet').then(({ dismissFormSheet }) =>
+          dismissFormSheet(closing)
+        );
+      }
+    };
+  }, [isOpen, native]);
+
+  if (native && !sheetFailed) return null;
 
   return (
     <Transition.Root show={isOpen} as={Fragment}>

@@ -13,6 +13,7 @@ import { listMyHouseholds } from '@/services/householdService';
 import { useActiveHousehold } from '@/hooks/useActiveHousehold';
 import { useIsHouseholdAdmin } from '@/hooks/useActiveHouseholdRole';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { hasNativeFrame } from '@/lib/platform';
 import {
   decideFirstRun,
   firstRunStepsFor,
@@ -161,6 +162,41 @@ export function WelcomeFlow() {
   // would silently become wrong if the rule ever changed.
   if (householdId == null) return <Navigate to="/onboarding" replace />;
 
+  const progress =
+    steps.length > 1
+      ? t('firstRun.progress', { current: stepIndex + 1, total: steps.length })
+      : undefined;
+  const plantStep = (
+    <FirstPlantStep
+      headingId={headingId}
+      headingRef={headingRef}
+      householdId={householdId}
+      variant={decision.variant}
+      onAdded={afterPlant}
+      onSkip={afterPlant}
+      onWantsFullForm={goToFullPlantForm}
+      progress={progress}
+    />
+  );
+  const inviteStep = (
+    <InviteStep
+      headingId={headingId}
+      headingRef={headingRef}
+      householdId={householdId}
+      onSkip={finish}
+      onFinish={finish}
+      progress={progress}
+    />
+  );
+
+  // In the apps each step is a full screen of its own (a bar and a large
+  // title), not a card on a page.
+  if (hasNativeFrame()) {
+    return (
+      <main className="min-h-screen bg-paper">{step === 'plant' ? plantStep : inviteStep}</main>
+    );
+  }
+
   return (
     // <main>: the first-run screen had no landmark to jump to.
     <main className="greenhouse-grid flex min-h-screen flex-col items-center justify-center bg-paper p-6">
@@ -175,25 +211,7 @@ export function WelcomeFlow() {
           </p>
         </div>
 
-        {step === 'plant' ? (
-          <FirstPlantStep
-            headingId={headingId}
-            headingRef={headingRef}
-            householdId={householdId}
-            variant={decision.variant}
-            onAdded={afterPlant}
-            onSkip={afterPlant}
-            onWantsFullForm={goToFullPlantForm}
-          />
-        ) : (
-          <InviteStep
-            headingId={headingId}
-            headingRef={headingRef}
-            householdId={householdId}
-            onSkip={finish}
-            onFinish={finish}
-          />
-        )}
+        {step === 'plant' ? plantStep : inviteStep}
 
         {steps.length > 1 && (
           <div className="mt-8 border-t border-dew/50 pt-5">

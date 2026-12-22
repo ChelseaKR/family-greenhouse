@@ -9,6 +9,7 @@ import { Alert } from '@/components/Alert';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { useIsHouseholdAdmin } from '@/hooks/useActiveHouseholdRole';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 import { plantTagService } from '@/services/plantTagService';
 import { getErrorMessage } from '@/services/api';
 
@@ -51,6 +52,8 @@ export function TagPinSettings() {
     },
     onError: (err) => setFormError(getErrorMessage(err)),
   });
+
+  const { ask: askToClear, dialog: clearDialog } = useConfirmAction();
 
   const digits = (value: string) => value.replace(/\D/g, '').slice(0, 4);
 
@@ -138,11 +141,18 @@ export function TagPinSettings() {
                     type="button"
                     variant="secondary"
                     isLoading={mutation.isPending}
-                    onClick={() => {
-                      setSaved(null);
-                      setFormError(null);
-                      mutation.mutate(null);
-                    }}
+                    onClick={() =>
+                      askToClear({
+                        title: t('plantTags.pin.clearConfirmTitle'),
+                        message: t('plantTags.pin.clearConfirmBody'),
+                        confirmLabel: t('plantTags.pin.clearCta'),
+                        action: () => {
+                          setSaved(null);
+                          setFormError(null);
+                          return mutation.mutateAsync(null);
+                        },
+                      })
+                    }
                   >
                     {t('plantTags.pin.clearCta')}
                   </Button>
@@ -161,6 +171,8 @@ export function TagPinSettings() {
           </p>
         </>
       )}
+
+      {clearDialog}
     </Card>
   );
 }
