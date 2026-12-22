@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
@@ -252,6 +252,42 @@ describe.each(screens)('$name', ({ ui, create, path, url }) => {
     expect(screen.getByRole('button', { name: /^copy/i })).toBeVisible();
     await settle();
     expect(share).not.toHaveBeenCalled();
+  });
+});
+
+describe.each([
+  {
+    name: 'plant-sitter link',
+    ui: () => <SitterLinksCard householdId="hh-1" members={[]} />,
+    path: 'sitter-links',
+    list: { id: 'l1', label: 'Neighbor', status: 'active', createdBy: 'u1' },
+    url: 'https://familygreenhouse.net/sit/s1',
+  },
+  {
+    name: 'caretaker seat',
+    ui: () => <CaretakerSeatsCard householdId="hh-1" />,
+    path: 'caretakers',
+    list: { id: 'c1', name: 'Dana', status: 'active' },
+    url: 'https://familygreenhouse.net/caretaker/c1',
+  },
+])('a revoked $name', ({ name, ui, path, list, url }) => {
+  it('is no longer shown as ready to share', async () => {
+    server.use(
+      http.get(`${API}/households/hh-1/${path}`, () =>
+        HttpResponse.json([{ ...list, startsAt: inDays(0), expiresAt: inDays(7) }])
+      ),
+      http.delete(`${API}/households/hh-1/${path}/${list.id}`, () => HttpResponse.json({}))
+    );
+    const user = userEvent.setup();
+    render(wrap(ui()));
+    await screens.find((entry) => entry.name === name)!.create(user);
+    expect(await screen.findByDisplayValue(url)).toBeVisible();
+
+    await user.click(await screen.findByRole('button', { name: /^revoke/i }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: /^revoke/i }));
+
+    await waitFor(() => expect(screen.queryByDisplayValue(url)).not.toBeInTheDocument());
   });
 });
 

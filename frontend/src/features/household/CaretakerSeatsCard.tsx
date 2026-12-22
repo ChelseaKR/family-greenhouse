@@ -122,7 +122,9 @@ export function CaretakerSeatsCard({ householdId }: { householdId: string }) {
 
   const revokeMutation = useMutation({
     mutationFn: (caretakerId: string) => caretakerSeatsService.revoke(householdId, caretakerId),
-    onSuccess: () => {
+    onSuccess: (_data, caretakerId) => {
+      // A revoked link must not stay on screen as "ready" to share.
+      setCreated((current) => (current?.id === caretakerId ? null : current));
       queryClient.invalidateQueries({ queryKey: ['caretaker-seats', householdId] });
     },
   });

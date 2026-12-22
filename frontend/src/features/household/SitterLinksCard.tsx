@@ -154,7 +154,9 @@ export function SitterLinksCard({
 
   const revokeMutation = useMutation({
     mutationFn: (linkId: string) => householdService.revokeSitterLink(householdId, linkId),
-    onSuccess: () => {
+    onSuccess: (_data, linkId) => {
+      // A revoked link must not stay on screen as "ready" to share.
+      setCreated((current) => (current?.id === linkId ? null : current));
       queryClient.invalidateQueries({ queryKey: ['sitter-links', householdId] });
     },
   });

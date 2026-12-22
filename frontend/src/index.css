@@ -708,6 +708,21 @@ html[data-text-size='large'] .whitespace-nowrap {
     font-size: max(1.0625rem, 16px);
   }
 
+  /* iOS sizes a date or time field to its own text, so with padding it ran
+     past the side of its card. Dropping the system look lets width: 100% hold;
+     tapping still opens the iOS date picker. */
+  html[data-native='ios'][data-native-frame]
+    input.input:where([type='date'], [type='time'], [type='datetime-local']) {
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  html[data-native='ios'][data-native-frame] input.input::-webkit-date-and-time-value {
+    text-align: left;
+  }
+
   html[data-native='ios'][data-native-frame]
     :where(button, a).min-h-touch:where(.bg-primary-700, .bg-red-600, .bg-paper\/85) {
     border-radius: 0.875rem;
