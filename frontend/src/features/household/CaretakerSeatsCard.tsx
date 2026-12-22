@@ -254,7 +254,12 @@ export function CaretakerSeatsCard({ householdId }: { householdId: string }) {
             className="mt-4 space-y-3"
             onSubmit={(e) => {
               e.preventDefault();
-              createMutation.mutate();
+              createMutation.mutate(undefined, {
+                // In the apps the share sheet opens by itself. The link is shown only
+                // once, so it stays on the page after. Nothing on the website.
+                onSuccess: ({ url }) =>
+                  void shareLinkNatively({ url, dialogTitle: t('common.shareLink') }),
+              });
             }}
           >
             <div className="grid gap-3 sm:grid-cols-2">

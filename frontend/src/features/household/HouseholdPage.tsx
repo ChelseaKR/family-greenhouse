@@ -362,7 +362,14 @@ export function HouseholdPage() {
             </div>
           ) : (
             <Button
-              onClick={() => createInviteMutation.mutate()}
+              onClick={() =>
+                createInviteMutation.mutate(undefined, {
+                  // In the apps the share sheet opens by itself; the link and
+                  // its Share button stay below it. Nothing on the website.
+                  onSuccess: ({ url }) =>
+                    void shareLinkNatively({ url, dialogTitle: t('common.shareLink') }),
+                })
+              }
               isLoading={createInviteMutation.isPending}
               leftIcon={<UserPlusIcon className="h-4 w-4" aria-hidden="true" />}
             >

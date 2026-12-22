@@ -841,7 +841,8 @@
       "description": "Cualquiera con este enlace puede ver el nombre de la planta, su foto y la regla de la casa, y añadir una copia a su propio invernadero. Tus notas privadas se quedan en tu hogar. El enlace funciona durante 14 días.",
       "copy": "Copiar enlace",
       "copied": "Enlace copiado",
-      "copyFailed": "No se pudo copiar — selecciona el enlace y cópialo manualmente."
+      "copyFailed": "No se pudo copiar — selecciona el enlace y cópialo manualmente.",
+      "afterSheet": "Cualquiera con el enlace puede ver el nombre de esta planta, su foto y la regla de la casa, y añadir una copia a su propio invernadero. Funciona durante 14 días."
     },
     "leafHealth": {
       "action": "Revisar salud de la hoja",
@@ -1360,7 +1361,10 @@
       "explainer": "La tarea queda disponible y se avisa a todas las personas del hogar salvo a ti, a quien esté de viaje y a quien esté en sus horas de silencio.",
       "noteLabel": "Añadir una nota (opcional)",
       "notePlaceholder": "Estoy de viaje hasta el domingo",
-      "confirm": "Pedir ayuda"
+      "confirm": "Pedir ayuda",
+      "sheetTitle": "Ayuda con {{plant}}",
+      "sheetSubmit": "Pedir",
+      "sheetNote": "Nota opcional. Al pedir ayuda, la tarea queda disponible y se avisa a todas las personas del hogar salvo a ti, a quien esté de viaje y a quien esté en sus horas de silencio."
     },
     "coveringFor": "Cubriendo a {{name}}",
     "skipRain": "Se espera lluvia — ¿saltar este ciclo?",
@@ -2560,6 +2564,7 @@
       "details": "Detalles (opcional)",
       "sending": "Enviando…",
       "submit": "Enviar denuncia",
+      "sheetSubmit": "Enviar",
       "cancel": "Cancelar",
       "reasons": {
         "incorrect": "Incorrecta o engañosa",
