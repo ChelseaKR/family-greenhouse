@@ -167,7 +167,10 @@ describe('Plants in the iOS app with bar tools', () => {
       ['group:name', false],
     ]);
 
-    expect(screen.queryByLabelText('Search plants')).not.toBeInTheDocument();
+    // The web row goes once the bar has answered that it has them.
+    await waitFor(() => expect(screen.queryByLabelText('Search plants')).not.toBeInTheDocument(), {
+      timeout: 10000,
+    });
     expect(screen.queryByLabelText('Filter plants')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('More plant actions')).not.toBeInTheDocument();
   });

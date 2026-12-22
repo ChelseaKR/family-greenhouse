@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PlantsPage } from '@/features/plants/PlantsPage';
@@ -124,7 +124,8 @@ describe('row actions in the iOS app', () => {
   it('opens the row menu as an action sheet, and a dismissed sheet writes nothing', async () => {
     renderPlants();
     fireEvent.contextMenu(await screen.findByRole('link', { name: /^Peace Lily/ }));
-    await pass(10);
+    // The menu's code loads on first use, which can take longer than a tick.
+    await waitFor(() => expect(native.asked).toHaveLength(1), { timeout: 10000 });
     expect(native.asked[0].title).toBe('Peace Lily');
     expect(native.asked[0].options.map((o) => o.id)).toEqual([
       'done',
