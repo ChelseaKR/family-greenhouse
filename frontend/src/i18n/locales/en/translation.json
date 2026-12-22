@@ -829,7 +829,8 @@
       "description": "Anyone with this link can see the plant’s name, photo and house rule, and add a copy to their own greenhouse. Your private notes stay in your household. The link works for 14 days.",
       "copy": "Copy link",
       "copied": "Link copied",
-      "copyFailed": "Could not copy — select the link and copy it manually."
+      "copyFailed": "Could not copy — select the link and copy it manually.",
+      "afterSheet": "Anyone with the link can see this plant’s name, photo and house rule, and add a copy to their own greenhouse. It works for 14 days."
     },
     "leafHealth": {
       "action": "Check leaf health",
@@ -1321,7 +1322,10 @@
       "explainer": "This puts the task up for grabs and tells everyone at home except you, anyone away, and anyone inside their quiet hours.",
       "noteLabel": "Add a note (optional)",
       "notePlaceholder": "I’m traveling until Sunday",
-      "confirm": "Ask the family"
+      "confirm": "Ask the family",
+      "sheetTitle": "Ask about {{plant}}",
+      "sheetSubmit": "Ask",
+      "sheetNote": "Optional note. Asking puts the task up for grabs and tells everyone at home except you, anyone away, and anyone inside their quiet hours."
     },
     "coveringFor": "Covering for {{name}}",
     "skipRain": "Rain expected — skip this cycle?",
@@ -2517,6 +2521,7 @@
       "details": "Details (optional)",
       "sending": "Sending…",
       "submit": "Submit report",
+      "sheetSubmit": "Send",
       "cancel": "Cancel",
       "reasons": {
         "incorrect": "Incorrect or misleading",

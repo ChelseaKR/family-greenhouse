@@ -146,7 +146,14 @@ export function InviteStep({
           <Button
             size="lg"
             className="w-full sm:w-auto"
-            onClick={() => inviteMutation.mutate()}
+            onClick={() =>
+              inviteMutation.mutate(undefined, {
+                // In the apps the share sheet opens by itself; the link and
+                // its Share button stay on screen. Nothing on the website.
+                onSuccess: ({ url }) =>
+                  void shareLinkNatively({ url, dialogTitle: t('common.shareLink') }),
+              })
+            }
             isLoading={inviteMutation.isPending}
             leftIcon={<UserPlusIcon className="h-5 w-5" aria-hidden="true" />}
           >
