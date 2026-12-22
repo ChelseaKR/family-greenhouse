@@ -197,7 +197,7 @@ export function HouseholdOnboarding() {
     // <main> and <h1>: this screen had neither a landmark nor a top-level
     // heading (its title was an h2), so there was nothing to jump to and the
     // heading outline started at level two (WCAG 1.3.1, 2.4.1).
-    <main className="greenhouse-grid min-h-screen flex flex-col justify-center bg-paper py-12 sm:px-6 lg:px-8">
+    <main className="greenhouse-grid min-h-screen flex flex-col justify-center bg-paper px-4 py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md flex flex-col items-center">
         <BrandMark variant="wordmark" />
         <h1
