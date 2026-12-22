@@ -264,9 +264,7 @@ export function TaskRow({
           </button>
         </div>
       </div>
-      {extra && (
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5 pb-2 pl-14 pr-3">{extra}</div>
-      )}
+      {extra && <div className="flex flex-wrap items-center gap-1.5 py-1 pl-14 pr-3">{extra}</div>}
     </li>
   );
 }

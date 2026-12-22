@@ -83,7 +83,7 @@ export function InviteStep({
   };
 
   return (
-    <div className={native ? 'px-4 pb-[max(2rem,env(safe-area-inset-bottom))]' : undefined}>
+    <div className={native ? 'px-4 pb-8' : undefined}>
       {native && (
         <div className="-mx-4">
           <NativeBar

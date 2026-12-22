@@ -5,6 +5,11 @@ import { server } from './msw/server';
 // Initialize i18next so components rendered in tests resolve real strings
 // (e.g. zod validation messages built from `t(...)`) instead of raw keys.
 import '@/i18n';
+// Loaded before any test sets `window.Capacitor`: on its first load the library
+// rewrites that global's `getPlatform` to 'web' (jsdom has no iOS bridge), so
+// loading it lazily in the middle of a test ended the pretend app, and only on
+// a machine slow enough for the load to land there.
+import '@capacitor/core';
 
 // Testing Library's async utilities (`findBy*`, `waitFor`) keep their own
 // timeout, separate from vitest's `testTimeout`, and it defaults to 1s. On a

@@ -10,7 +10,7 @@ import { LoadingSpinner } from '@/components/LoadingSpinner';
 
 /** A screen's large title, left-aligned under its bar. */
 export const NATIVE_TITLE_CLASS =
-  'px-4 pt-1 font-serif text-[2.125rem] leading-tight tracking-tight text-ink focus:outline-hidden';
+  'px-4 font-serif text-4xl leading-tight tracking-tight text-ink focus:outline-hidden';
 
 /** Stays at the top while the list scrolls, so Skip and Back always show. */
 export function NativeBar({ leading, trailing }: { leading?: ReactNode; trailing?: ReactNode }) {
@@ -39,7 +39,7 @@ export function NativeBarButton({
       type="button"
       onClick={onPress}
       disabled={disabled}
-      className="flex min-h-touch items-center text-[1.0625rem] text-primary-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 active:opacity-50 disabled:opacity-50"
+      className="flex min-h-touch items-center rounded-lg text-[1.0625rem] text-primary-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 active:bg-primary-100 disabled:opacity-50"
     >
       {children}
     </button>
@@ -64,7 +64,9 @@ export function NativeList({
           {heading}
         </Heading>
       )}
-      <ul className="divide-y divide-dew/50 overflow-hidden rounded-2xl bg-white">{children}</ul>
+      <ul className="divide-y divide-primary-100/80 overflow-hidden rounded-2xl bg-white">
+        {children}
+      </ul>
     </div>
   );
 }
@@ -94,7 +96,7 @@ export function NativeListRow({
         onClick={(event) => onPress(event.currentTarget)}
         disabled={disabled}
         aria-busy={isLoading || undefined}
-        className="flex min-h-[3.25rem] w-full items-center justify-between gap-3 px-4 py-2 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 active:bg-primary-100"
+        className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-2 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 active:bg-primary-100"
       >
         <span className="min-w-0">
           <span className="block text-[1.0625rem] leading-snug text-gray-900">{title}</span>

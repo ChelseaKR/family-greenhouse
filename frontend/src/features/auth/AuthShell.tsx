@@ -61,7 +61,7 @@ export function AuthShell({ title, subtitle, children, footer, contentLang }: Au
       </div>
 
       <div className="relative mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="glass-surface rounded-2xl border border-dew/60 bg-paper/90 px-4 py-8 shadow-journal backdrop-blur-xs sm:px-10 native-frame:border-0 native-frame:bg-transparent native-frame:p-0 native-frame:shadow-none">
+        <div className="glass-surface rounded-2xl border border-dew/60 bg-paper/90 px-4 py-8 shadow-journal backdrop-blur-xs sm:px-10 native-plain">
           {children}
         </div>
         {footer && <p className="mt-6 text-center text-sm text-gray-700">{footer}</p>}

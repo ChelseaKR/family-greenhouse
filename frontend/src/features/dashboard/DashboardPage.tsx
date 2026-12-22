@@ -243,9 +243,8 @@ export function DashboardPage() {
   const native = hasNativeFrame();
 
   return (
-    <div className={native ? 'space-y-7' : 'space-y-10'}>
+    <div className={native ? 'space-y-8' : 'space-y-10'}>
       <PageHeader
-        className={native ? 'mb-0' : undefined}
         eyebrow={t('dashboard.eyebrow')}
         title={native ? t('nav.home') : welcome}
         description={
@@ -266,7 +265,12 @@ export function DashboardPage() {
           `-mt-4` take effect and pulled the row up 24px. Stating the 40px
           directly keeps the shipped spacing and no longer depends on which
           side of the gap the space-y utility happens to own. */}
-      <dl className="flex flex-wrap items-baseline gap-x-4 sm:gap-x-8 gap-y-3 mt-10 text-sm native-frame:mt-0">
+      <dl
+        className={clsx(
+          'flex flex-wrap items-baseline gap-x-4 sm:gap-x-8 gap-y-3 text-sm',
+          !native && 'mt-10'
+        )}
+      >
         <Metric label={t('nav.plants')} value={plantCount} />
         <Metric label={t('today.dueToday')} value={todayCount} />
         <Metric

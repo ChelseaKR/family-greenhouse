@@ -291,7 +291,7 @@ export function FirstPlantStep({
       const back = () =>
         location.key === 'default' ? navigate('/welcome', { replace: true }) : navigate(-1);
       return (
-        <form onSubmit={submit} noValidate className="mx-auto max-w-xl pb-10">
+        <form onSubmit={submit} noValidate className="mx-auto max-w-xl pb-8">
           <NativeBar
             leading={
               <NativeBarButton onPress={back} disabled={busy}>
@@ -307,7 +307,7 @@ export function FirstPlantStep({
           <h1 id={headingId} ref={nativeTitleRef} tabIndex={-1} className={NATIVE_TITLE_CLASS}>
             {t('firstRun.native.formTitle')}
           </h1>
-          <div className="mt-5 space-y-7 px-4">
+          <div className="mt-5 space-y-8 px-4">
             {error && <Alert variant="error">{error}</Alert>}
             <div className="space-y-5">
               <Input
@@ -356,7 +356,7 @@ export function FirstPlantStep({
       );
     }
     return (
-      <div className="mx-auto max-w-xl pb-10">
+      <div className="mx-auto max-w-xl pb-8">
         <NativeBar
           leading={progress && <span className="text-[0.9375rem] text-gray-600">{progress}</span>}
           trailing={
@@ -380,7 +380,7 @@ export function FirstPlantStep({
         <p className="mt-2 px-4 text-[1.0625rem] leading-snug text-gray-700">
           {variant === 'joiner' ? t('firstRun.plant.joinedDescription') : t('firstRun.picker.hint')}
         </p>
-        <div className="mt-6 space-y-7 px-4">
+        <div className="mt-6 space-y-8 px-4">
           <CommonPlantPicker
             native
             householdId={householdId}
@@ -647,11 +647,11 @@ function WaterStartingPoint({ value, onPick, native }: WaterStartingPointProps) 
         <legend className="px-4 pb-2 text-[0.9375rem] font-semibold text-gray-700">
           {t('firstRun.native.reminder')}
         </legend>
-        <div className="divide-y divide-dew/50 overflow-hidden rounded-2xl bg-white">
+        <div className="divide-y divide-primary-100/80 overflow-hidden rounded-2xl bg-white">
           {choices.map(({ days, label }) => (
             <label
               key={String(days)}
-              className="flex min-h-[3.25rem] items-center justify-between gap-3 px-4 py-2 text-[1.0625rem] text-gray-900 active:bg-primary-100 has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-primary-500"
+              className="relative flex min-h-[52px] items-center justify-between gap-3 px-4 py-2 text-[1.0625rem] text-gray-900 active:bg-primary-100"
             >
               <input
                 type="radio"
@@ -661,7 +661,11 @@ function WaterStartingPoint({ value, onPick, native }: WaterStartingPointProps) 
                   playHaptic('selection');
                   onPick(days);
                 }}
-                className="sr-only"
+                className="peer sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 ring-inset peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500"
               />
               <span>{label}</span>
               {value === days && (

@@ -211,7 +211,7 @@ export function HouseholdOnboarding() {
     <main
       className={
         native
-          ? 'mx-auto min-h-screen max-w-xl bg-paper pb-10'
+          ? 'mx-auto min-h-screen max-w-xl bg-paper pb-8'
           : 'greenhouse-grid min-h-screen flex flex-col justify-center bg-paper px-4 py-12 sm:px-6 lg:px-8'
       }
     >
@@ -334,7 +334,7 @@ export function HouseholdOnboarding() {
         )}
 
         {step === 'create' && (
-          <Card className="native-frame:border-0 native-frame:bg-transparent native-frame:p-0">
+          <Card className="native-plain">
             {error && (
               <Alert variant="error" className="mb-6">
                 {error}
@@ -379,7 +379,7 @@ export function HouseholdOnboarding() {
             registered first and opened the app rather than the email had no
             way forward from here at all. */}
         {step === 'join' && (
-          <Card className="native-frame:border-0 native-frame:bg-transparent native-frame:p-0">
+          <Card className="native-plain">
             <form onSubmit={openInvite} className="space-y-4" noValidate>
               <p className="text-sm text-gray-600">{t('household.onboarding.joinLede')}</p>
               <Input
