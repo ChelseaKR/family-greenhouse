@@ -200,7 +200,11 @@ export function CommonPlantPicker({
             })}
           </p>
         )}
-        <NativeList heading={t('firstRun.native.commonGroup')} headingId={headingId}>
+        <NativeList
+          heading={t('firstRun.native.commonGroup')}
+          headingId={headingId}
+          headingAs={Heading}
+        >
           {picks.map((pick) => {
             const name = t(`firstRun.picker.plants.${pick.slug}`);
             return (

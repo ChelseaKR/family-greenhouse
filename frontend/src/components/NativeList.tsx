@@ -49,18 +49,20 @@ export function NativeBarButton({
 export function NativeList({
   heading,
   headingId,
+  headingAs: Heading = 'h2',
   children,
 }: {
   heading?: string;
   headingId?: string;
+  headingAs?: 'h2' | 'h3';
   children: ReactNode;
 }) {
   return (
     <div>
       {heading && (
-        <h2 id={headingId} className="px-4 pb-2 text-[0.9375rem] font-semibold text-gray-700">
+        <Heading id={headingId} className="px-4 pb-2 text-[0.9375rem] font-semibold text-gray-700">
           {heading}
-        </h2>
+        </Heading>
       )}
       <ul className="divide-y divide-dew/50 overflow-hidden rounded-2xl bg-white">{children}</ul>
     </div>

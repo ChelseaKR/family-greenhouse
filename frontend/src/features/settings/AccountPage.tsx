@@ -1,9 +1,13 @@
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { AccountSettings } from './AccountSettings';
 import { BrandMark } from '@/components/BrandMark';
 import { PageHeader } from '@/components/PageHeader';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useTranslation } from 'react-i18next';
+import { ChevronLeftIcon } from '@heroicons/react/24/outline';
+import { NativeBar, NativeBarButton } from '@/components/NativeList';
+import { hasNativeFrame } from '@/lib/platform';
+import { useAuthStore } from '@/store/authStore';
 
 /**
  * Account-only surface that does not require a household. A newly registered
@@ -14,6 +18,12 @@ import { useTranslation } from 'react-i18next';
 export function AccountPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('settings.tabs.account'));
+  const navigate = useNavigate();
+  // Before there is a household the apps show no bar, so nothing kept this
+  // page clear of the clock or led back to setup. With one, the app's own
+  // navigation bar does both.
+  const hasHousehold = useAuthStore((state) => Boolean(state.user?.householdId));
+  const ownBar = hasNativeFrame() && !hasHousehold;
   return (
     <div className="min-h-screen bg-paper">
       <header className="border-b border-dew/60 bg-paper/95 native-frame:hidden!">
@@ -29,7 +39,23 @@ export function AccountPage() {
           </Link>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+      {ownBar && (
+        <NativeBar
+          leading={
+            <NativeBarButton onPress={() => navigate('/onboarding')}>
+              <ChevronLeftIcon className="-ml-1.5 h-6 w-6" strokeWidth={2.25} aria-hidden="true" />
+              {t('mobile.backToSetup')}
+            </NativeBarButton>
+          }
+        />
+      )}
+      <main
+        className={
+          ownBar
+            ? 'mx-auto max-w-3xl space-y-6 px-4 pb-8 pt-2'
+            : 'mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-12'
+        }
+      >
         <PageHeader
           eyebrow={t('settings.page.eyebrow')}
           title={t('settings.account.pageTitle')}

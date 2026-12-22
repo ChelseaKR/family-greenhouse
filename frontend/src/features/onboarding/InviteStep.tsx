@@ -2,7 +2,9 @@ import { useRef, useState, type Ref } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { UserPlusIcon } from '@heroicons/react/24/outline';
-import { isNativeApp } from '@/lib/platform';
+import clsx from 'clsx';
+import { hasNativeFrame, isNativeApp } from '@/lib/platform';
+import { NATIVE_TITLE_CLASS, NativeBar } from '@/components/NativeList';
 import { shareLinkNatively } from '@/services/nativeShare';
 import { householdService } from '@/services/householdService';
 import { getErrorMessage } from '@/services/api';
@@ -18,6 +20,8 @@ interface InviteStepProps {
   /** "It's just me for now" — no invite, no guilt, straight to the app. */
   onSkip: () => void;
   onFinish: () => void;
+  /** "Step 2 of 2", shown in the apps' own bar. */
+  progress?: string;
 }
 
 /**
@@ -43,8 +47,11 @@ export function InviteStep({
   householdId,
   onSkip,
   onFinish,
+  progress,
 }: InviteStepProps) {
   const { t } = useTranslation();
+  // In the apps this is a full screen of its own, like the plant step.
+  const native = hasNativeFrame();
   const linkRef = useRef<HTMLInputElement>(null);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
@@ -76,20 +83,32 @@ export function InviteStep({
   };
 
   return (
-    <div>
-      <div className="text-center">
-        <EmptyMembers className="mx-auto h-28 w-auto" />
+    <div className={native ? 'px-4 pb-[max(2rem,env(safe-area-inset-bottom))]' : undefined}>
+      {native && (
+        <div className="-mx-4">
+          <NativeBar
+            leading={progress && <span className="text-[0.9375rem] text-gray-600">{progress}</span>}
+          />
+        </div>
+      )}
+      <div className={native ? undefined : 'text-center'}>
+        {!native && <EmptyMembers className="mx-auto h-28 w-auto" />}
         <h1
           id={headingId}
           ref={headingRef}
           tabIndex={-1}
-          className="mt-4 font-serif text-3xl tracking-tight text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+          className={
+            native
+              ? clsx(NATIVE_TITLE_CLASS, '-mx-4')
+              : 'mt-4 font-serif text-3xl tracking-tight text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2'
+          }
         >
           {t('firstRun.invite.title')}
         </h1>
         <p className="mt-3 text-base leading-relaxed text-gray-700">
           {t('firstRun.invite.description')}
         </p>
+        {native && <EmptyMembers className="mx-auto mt-4 h-28 w-auto" />}
         <p className="mt-2 text-sm text-gray-600">{t('firstRun.invite.free')}</p>
       </div>
 
@@ -136,12 +155,20 @@ export function InviteStep({
         )}
       </div>
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-start">
-        <Button size="lg" onClick={onFinish} className="sm:min-w-44">
-          {t('firstRun.invite.finish')}
-        </Button>
+      <div
+        className={clsx(
+          native ? 'mt-3' : 'mt-8',
+          'flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-start'
+        )}
+      >
+        {/* In the apps "It's just me" already says this until there is a link. */}
+        {(!native || invite) && (
+          <Button size="lg" onClick={onFinish} className="sm:min-w-44">
+            {t('firstRun.invite.finish')}
+          </Button>
+        )}
         {!invite && (
-          <Button variant="secondary" onClick={onSkip}>
+          <Button variant="secondary" size={native ? 'lg' : undefined} onClick={onSkip}>
             {t('firstRun.invite.solo')}
           </Button>
         )}

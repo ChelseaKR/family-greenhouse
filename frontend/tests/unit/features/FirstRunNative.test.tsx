@@ -157,6 +157,24 @@ describe('the first plant step in the apps', () => {
     expect(tasks[0]).toMatchObject({ type: 'water', frequency: 4 });
   });
 
+  it('shows the invite step as a screen too, with one way on until there is a link', async () => {
+    native.answers.push('recent');
+    const user = userEvent.setup();
+    const { container } = renderFirstRun();
+    await user.click(await screen.findByRole('button', { name: /^snake plant/i }));
+
+    const title = await screen.findByRole('heading', { name: /share the care/i });
+    await waitFor(() => expect(title).toHaveFocus());
+    expect(screen.getByText('Step 2 of 2')).toBeVisible();
+    expect(screen.queryByText(/sidebar|^welcome, /i)).toBeNull();
+    expect(screen.getByRole('button', { name: /create an invite link/i })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: /go to my dashboard/i })).toBeNull();
+    expect((await axe(container)).violations).toEqual([]);
+
+    await user.click(screen.getByRole('button', { name: /just me/i }));
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  });
+
   it('has no structural accessibility violations on either screen', async () => {
     const user = userEvent.setup();
     const { container } = renderFirstRun();

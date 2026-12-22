@@ -687,6 +687,11 @@ html[data-text-size='large'] .whitespace-nowrap {
     background-image: none;
   }
 
+  /* The small-caps line and drawn underline are the website's headline. */
+  html[data-native='ios'][data-native-frame] [data-title-decor] {
+    display: none;
+  }
+
   html[data-native='ios'][data-native-frame]
     :where(.shadow-card, .shadow-journal, .glass-surface, .input:not(:focus)) {
     box-shadow: none !important;

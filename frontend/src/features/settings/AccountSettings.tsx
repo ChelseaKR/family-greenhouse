@@ -19,7 +19,8 @@ import {
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { useAuthStore } from '@/store/authStore';
 import { getErrorMessage } from '@/services/api';
-import { downloadCsv, toCsv } from '@/utils/csv';
+import { toCsv } from '@/utils/csv';
+import { saveFiles } from '@/services/saveFiles';
 import { todayLocalDateValue } from '@/features/household/localDates';
 import { track } from '@/services/analytics';
 import { appStorePurchasesAvailable } from '@/services/appStoreAvailability';
@@ -90,47 +91,51 @@ export function AccountSettings() {
       // The person's own calendar day. `toISOString()` is UTC, so an export
       // taken on a US evening was stamped with tomorrow's date.
       const stamp = todayLocalDateValue();
-      downloadCsv(
-        `family-greenhouse-plants-${stamp}.csv`,
-        toCsv(
-          ['id', 'name', 'species', 'location', 'notes', 'tags', 'createdAt', 'updatedAt'],
-          plants.map((p) => [
-            p.id,
-            p.name,
-            p.species ?? '',
-            p.location ?? '',
-            p.notes ?? '',
-            (p.tags ?? []).join('|'),
-            p.createdAt,
-            p.updatedAt,
-          ])
-        )
-      );
-      downloadCsv(
-        `family-greenhouse-tasks-${stamp}.csv`,
-        toCsv(
-          [
-            'id',
-            'plantName',
-            'type',
-            'frequencyDays',
-            'nextDue',
-            'lastCompleted',
-            'assignedTo',
-            'notes',
-          ],
-          tasks.map((t) => [
-            t.id,
-            t.plantName,
-            t.customType ?? t.type,
-            t.frequency,
-            t.nextDue,
-            t.lastCompleted ?? '',
-            t.assignedToName ?? '',
-            t.notes ?? '',
-          ])
-        )
-      );
+      await saveFiles([
+        {
+          name: `family-greenhouse-plants-${stamp}.csv`,
+          type: 'text/csv',
+          content: toCsv(
+            ['id', 'name', 'species', 'location', 'notes', 'tags', 'createdAt', 'updatedAt'],
+            plants.map((p) => [
+              p.id,
+              p.name,
+              p.species ?? '',
+              p.location ?? '',
+              p.notes ?? '',
+              (p.tags ?? []).join('|'),
+              p.createdAt,
+              p.updatedAt,
+            ])
+          ),
+        },
+        {
+          name: `family-greenhouse-tasks-${stamp}.csv`,
+          type: 'text/csv',
+          content: toCsv(
+            [
+              'id',
+              'plantName',
+              'type',
+              'frequencyDays',
+              'nextDue',
+              'lastCompleted',
+              'assignedTo',
+              'notes',
+            ],
+            tasks.map((t) => [
+              t.id,
+              t.plantName,
+              t.customType ?? t.type,
+              t.frequency,
+              t.nextDue,
+              t.lastCompleted ?? '',
+              t.assignedToName ?? '',
+              t.notes ?? '',
+            ])
+          ),
+        },
+      ]);
     },
   });
 
@@ -139,14 +144,13 @@ export function AccountSettings() {
       track('data_exported', { context: 'json' });
       const blob = await authService.exportMyData();
       const stamp = todayLocalDateValue();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `family-greenhouse-export-${stamp}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      await saveFiles([
+        {
+          name: `family-greenhouse-export-${stamp}.json`,
+          type: 'application/json',
+          content: await blob.text(),
+        },
+      ]);
     },
   });
 

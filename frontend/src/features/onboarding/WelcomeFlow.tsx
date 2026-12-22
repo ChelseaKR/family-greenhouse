@@ -162,6 +162,10 @@ export function WelcomeFlow() {
   // would silently become wrong if the rule ever changed.
   if (householdId == null) return <Navigate to="/onboarding" replace />;
 
+  const progress =
+    steps.length > 1
+      ? t('firstRun.progress', { current: stepIndex + 1, total: steps.length })
+      : undefined;
   const plantStep = (
     <FirstPlantStep
       headingId={headingId}
@@ -171,18 +175,26 @@ export function WelcomeFlow() {
       onAdded={afterPlant}
       onSkip={afterPlant}
       onWantsFullForm={goToFullPlantForm}
-      progress={
-        steps.length > 1
-          ? t('firstRun.progress', { current: stepIndex + 1, total: steps.length })
-          : undefined
-      }
+      progress={progress}
+    />
+  );
+  const inviteStep = (
+    <InviteStep
+      headingId={headingId}
+      headingRef={headingRef}
+      householdId={householdId}
+      onSkip={finish}
+      onFinish={finish}
+      progress={progress}
     />
   );
 
-  // In the apps the plant step is a full screen of its own (a bar, a large
-  // title and lists), not a card on a page.
-  if (hasNativeFrame() && step === 'plant') {
-    return <main className="min-h-screen bg-paper">{plantStep}</main>;
+  // In the apps each step is a full screen of its own (a bar and a large
+  // title), not a card on a page.
+  if (hasNativeFrame()) {
+    return (
+      <main className="min-h-screen bg-paper">{step === 'plant' ? plantStep : inviteStep}</main>
+    );
   }
 
   return (
@@ -199,17 +211,7 @@ export function WelcomeFlow() {
           </p>
         </div>
 
-        {step === 'plant' ? (
-          plantStep
-        ) : (
-          <InviteStep
-            headingId={headingId}
-            headingRef={headingRef}
-            householdId={householdId}
-            onSkip={finish}
-            onFinish={finish}
-          />
-        )}
+        {step === 'plant' ? plantStep : inviteStep}
 
         {steps.length > 1 && (
           <div className="mt-8 border-t border-dew/50 pt-5">
