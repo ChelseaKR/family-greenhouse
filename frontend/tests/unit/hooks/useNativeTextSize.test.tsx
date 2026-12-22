@@ -50,6 +50,37 @@ describe('useNativeTextSize', () => {
   });
 });
 
+describe('focus zoom', () => {
+  const WEB = 'width=device-width, initial-scale=1.0, viewport-fit=cover';
+  let meta: HTMLMetaElement;
+
+  beforeEach(() => {
+    meta = document.createElement('meta');
+    meta.name = 'viewport';
+    meta.content = WEB;
+    document.head.append(meta);
+  });
+
+  afterEach(() => {
+    meta.remove();
+    delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+  });
+
+  it('is off in the iOS shell, once however often the hook mounts', () => {
+    enterShell('ios');
+    renderHook(() => useNativeTextSize()).unmount();
+    renderHook(() => useNativeTextSize());
+    expect(meta.content).toBe(`${WEB}, maximum-scale=1`);
+  });
+
+  it('leaves the viewport of the website and of Android alone', () => {
+    renderHook(() => useNativeTextSize());
+    enterShell('android');
+    renderHook(() => useNativeTextSize());
+    expect(meta.content).toBe(WEB);
+  });
+});
+
 describe('textScaleFor', () => {
   it('applies every size the person chose, with no ceiling, the accessibility sizes included', () => {
     expect(textScaleFor(0.82)).toBe(0.82);

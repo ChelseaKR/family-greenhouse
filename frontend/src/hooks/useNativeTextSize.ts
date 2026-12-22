@@ -37,6 +37,23 @@ export function markTextScale(scale: number, root: HTMLElement = document.docume
 }
 
 /**
+ * Stop WebKit zooming the page in when a field takes focus.
+ *
+ * It does that for any field whose text renders under 16px, and at every iOS
+ * text size below the default ours do (16px at 82% is 13px). The zoom cut the
+ * sign-in page off at both sides and could stay on the next page, and the
+ * shell turns pinching off, so nobody could undo it. With pinching already
+ * off, this limit takes nothing away: the iOS text size setting still applies
+ * in full. iOS shell only; the website's viewport is unchanged, so pinching
+ * there still works (WCAG 1.4.4).
+ */
+export function preventFocusZoom(): void {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+  if (!meta || /maximum-scale/.test(meta.content)) return;
+  meta.content = `${meta.content}, maximum-scale=1`;
+}
+
+/**
  * iOS Dynamic Type inside the shell.
  *
  * WKWebView ignores the iOS text size setting: a person who has set larger
@@ -56,6 +73,7 @@ export function markTextScale(scale: number, root: HTMLElement = document.docume
 export function useNativeTextSize(): void {
   useEffect(() => {
     if (getNativePlatform() !== 'ios') return;
+    preventFocusZoom();
 
     const apply = () =>
       import('@capacitor/text-zoom')

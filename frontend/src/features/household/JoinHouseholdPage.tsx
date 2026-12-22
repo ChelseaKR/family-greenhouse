@@ -109,7 +109,7 @@ export function JoinHouseholdPage() {
 
   return (
     // <main> and <h1>: the page had no landmark and its title was an h2.
-    <main className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-paper">
+    <main className="min-h-screen flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8 bg-paper">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="flex justify-center">
           <BrandMark variant="wordmark" />

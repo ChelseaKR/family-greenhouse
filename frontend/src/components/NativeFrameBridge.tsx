@@ -119,7 +119,10 @@ export default function NativeFrameBridge() {
         t,
       });
       if (h1) {
-        if (sameTitle(h1.textContent ?? '', update.title)) h1.dataset.nativeTitle = 'bar';
+        // Only while a bar is there to show it: sign-in and setup have none,
+        // and hiding the h1 there left "Set up your household" untitled.
+        const inBar = update.chrome === 'tabs' && sameTitle(h1.textContent ?? '', update.title);
+        if (inBar) h1.dataset.nativeTitle = 'bar';
         else delete h1.dataset.nativeTitle;
       }
       const message = JSON.stringify(update);
