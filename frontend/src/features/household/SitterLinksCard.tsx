@@ -20,6 +20,7 @@ import { getErrorMessage } from '@/services/api';
 import { formatDate } from '@/i18n/format';
 import { useAuthStore } from '@/store/authStore';
 import { useIsHouseholdAdmin } from '@/hooks/useActiveHouseholdRole';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 import {
   endingSoonNextStep,
   formatSitterLinkEnd,
@@ -157,6 +158,8 @@ export function SitterLinksCard({
       queryClient.invalidateQueries({ queryKey: ['sitter-links', householdId] });
     },
   });
+
+  const { ask: askToRevoke, dialog: revokeDialog } = useConfirmAction();
 
   const handleCopy = async () => {
     if (created) {
@@ -499,7 +502,16 @@ export function SitterLinksCard({
                         variant="secondary"
                         size="sm"
                         isLoading={revokeMutation.isPending && revokeMutation.variables === link.id}
-                        onClick={() => revokeMutation.mutate(link.id)}
+                        onClick={() =>
+                          askToRevoke({
+                            title: t('household.sitterLinks.revokeConfirmTitle', {
+                              label: link.label || t('household.sitterLinks.untitled'),
+                            }),
+                            message: t('household.sitterLinks.revokeConfirmBody'),
+                            confirmLabel: t('caretaker.seats.revoke'),
+                            action: () => revokeMutation.mutateAsync(link.id),
+                          })
+                        }
                         leftIcon={<TrashIcon className="h-4 w-4 text-red-500" aria-hidden="true" />}
                         aria-label={t('household.sitterLinks.revokeAria', {
                           label: link.label || '',
@@ -519,6 +531,8 @@ export function SitterLinksCard({
           </ul>
         </div>
       )}
+
+      {revokeDialog}
 
       {endedLinks.length > 0 && (
         // Reassurance, not an action list: these windows closed on their own,

@@ -164,7 +164,9 @@
     "seasonalMoveSummary": "{{plants}} → {{spaces}}",
     "taskFilterTitle": "Showing tasks in {{space}}",
     "taskFilterDescription": "Task status, assignment, and completion still work as usual.",
-    "showAllTaskSpaces": "Show all spaces"
+    "showAllTaskSpaces": "Show all spaces",
+    "deleteConfirmTitle": "Delete {{name}}?",
+    "deleteConfirmBody": "The space and its saved details are deleted for everyone in this household. This can’t be undone. A space that plants still use can’t be deleted."
   },
   "seasonalHomes": {
     "title": "Seasonal homes",
@@ -1494,7 +1496,10 @@
     "revokeInvites": {
       "hint": "Turning invite links off stops every link and emailed invitation made so far. They also stop working when anyone leaves or is removed from this household.",
       "button": "Turn off invite links",
-      "done": "Invite links are off. Links made before now no longer work. You can make a new one."
+      "done": "Invite links are off. Links made before now no longer work. You can make a new one.",
+      "confirmTitle": "Turn off invite links?",
+      "confirmBody": "Every link and emailed invitation made so far stops working right away. People who already joined stay in the household.",
+      "confirmAction": "Turn off"
     },
     "climateCheckFailed": "Climate availability could not be checked. Location changes are paused; try again later.",
     "climateUnavailable": "Climate-aware tips are unavailable right now. Location setup will return when the weather integration is enabled.",
@@ -1536,7 +1541,11 @@
         "capLine": "That’s {{trip}} away, and one sitter link on your plan covers {{cap}}.",
         "setUp": "Set up a sitter link",
         "lockedBody": "Longer sitter windows, a printable handoff brief, photos back while you’re away, and a recap when you return."
-      }
+      },
+      "cancelConfirmTitle": "Cancel {{name}}’s vacation?",
+      "cancelConfirmActive": "Tasks and reminders assigned to {{name}} go back to {{name}} right away.",
+      "cancelConfirmUpcoming": "Nobody will cover for {{name}} on those dates. Tasks and reminders assigned to {{name}} stay with {{name}}.",
+      "cancelConfirmKeep": "Keep vacation"
     },
     "sitterLinksLoadFailed": "We couldn’t load your existing sitter links just now. Nothing changed: a link that was working a moment ago still is, until it expires or someone revokes it.",
     "careLoad": {
@@ -1600,7 +1609,9 @@
       "readyBody": "Copy it now — for security, we won’t show the full link again. You can always create a new one.",
       "labelPlaceholder": "e.g. The Smiths’ plants",
       "create": "Create sitter link",
-      "revokeAria": "Revoke sitter link {{label}}"
+      "revokeAria": "Revoke sitter link {{label}}",
+      "revokeConfirmTitle": "Revoke “{{label}}”?",
+      "revokeConfirmBody": "This link stops working right away and can’t be turned back on. Care already logged with it stays."
     },
     "goingAway": {
       "titleEntry": "Going away?",
@@ -1694,7 +1705,9 @@
       "roleMember": "Member",
       "makeAdmin": "Make admin",
       "makeMember": "Make member",
-      "removeMemberAria": "Remove {{name}}"
+      "removeMemberAria": "Remove {{name}}",
+      "clearLocationConfirmTitle": "Clear this household’s location?",
+      "clearLocationConfirmBody": "Weather tips and seasonal care changes need a saved location, so they won’t work for this household until one is added."
     }
   },
   "householdAudit": {
@@ -1893,7 +1906,12 @@
         "300": "Every 5 minutes (about $0.01 per month)",
         "900": "Every 15 minutes (under a cent per month)",
         "3600": "Every hour (under a cent per month)"
-      }
+      },
+      "revokeConfirmTitle": "Turn the wall display off?",
+      "revokeConfirmBody": "The link on the display stops working right away. To use a wall display again, you’ll need a new link.",
+      "reissueConfirmTitle": "Issue a new link?",
+      "reissueConfirmBody": "The old link stops working right away. The display won’t show your tasks until you open the new link on it.",
+      "reissueConfirmAction": "Issue new link"
     },
     "metaTitle": "Plant care today — Family Greenhouse",
     "metaDescription": "A household wall display of the plant care due today."
@@ -1975,7 +1993,9 @@
       "wrong_path": "That doesn’t look like an incoming webhook for the chat service you chose.",
       "url_required": "Paste the webhook address to connect this channel.",
       "unresolvable": "We couldn’t find that server. Check the address and try again."
-    }
+    },
+    "disconnectConfirmTitle": "Disconnect this chat channel?",
+    "disconnectConfirmBody": "Nothing more will be posted to that chat. The saved webhook address and settings are deleted, so you’ll need to enter them again to reconnect."
   },
   "settings": {
     "title": "Settings",
@@ -2586,7 +2606,8 @@
       "backupConfirm": "Assign",
       "backupAssigned": "The next {{task}} on {{plant}} is now {{name}}’s.",
       "backupFailed": "We couldn’t hand that task over.",
-      "noTasks": "No active tasks to hand over — add one on the plant page."
+      "noTasks": "No active tasks to hand over — add one on the plant page.",
+      "backupChoose": "Who takes the next {{task}} for {{plant}}?"
     },
     "page": {
       "eyebrow": "Care rhythm",
@@ -2874,7 +2895,9 @@
       "savedBody": "It applies to every label in the house from the next scan.",
       "help": "Five wrong tries lock that one label for fifteen minutes. Your labels keep working — you don’t need to reprint anything.",
       "adminOnly": "Only a household admin can change the scan PIN.",
-      "sheetLink": "Go to your printable labels"
+      "sheetLink": "Go to your printable labels",
+      "clearConfirmTitle": "Switch the PIN off?",
+      "clearConfirmBody": "Anyone who can see a label will be able to open its page without a PIN. You can set a new PIN at any time."
     },
     "scan": {
       "metaTitle": "Plant care — Family Greenhouse",
@@ -2911,7 +2934,10 @@
       "completeFailedTitle": "We couldn’t record that",
       "completeFailedBody": "Nothing was logged. Please tap again in a moment.",
       "footer": "This plant is looked after with <appLink>Family Greenhouse</appLink>, a shared plant-care list for everyone in a home."
-    }
+    },
+    "reissueConfirmTitle": "Make a new code for {{plant}}?",
+    "reissueConfirmBody": "The current label stops working right away. You’ll need to print the new one and put it on the pot.",
+    "reissueConfirmAction": "Make new code"
   },
   "identifyTopUp": {
     "title": "Need more identifications?",
@@ -3062,7 +3088,9 @@
       "turnedOffNextEntitled": "If they’re still helping, create a new seat above and send them the new link.",
       "turnedOffNextLocked": "A new caretaker seat needs Greenhouse, and your plan doesn’t include it. If they’re still helping, you can share a sitter link from this page instead, but what they do won’t be logged under their name.",
       "turnedOffNextUnknown": "We couldn’t check whether your plan can create a new seat just now. If they’re still helping, they’ll need a new link.",
-      "reportLink": "Open the visit report"
+      "reportLink": "Open the visit report",
+      "revokeConfirmTitle": "Revoke {{name}}’s caretaker link?",
+      "revokeConfirmBody": "The link stops working right away and can’t be turned back on. Visits already recorded are kept."
     },
     "page": {
       "metaTitle": "Plant care — Family Greenhouse",

@@ -1,7 +1,21 @@
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { careRuleFor, useCareRuleGate } from '@/features/tasks/useCareRuleGate';
 import type { Task } from '@/services/plantService';
+
+const native = vi.hoisted(() => ({
+  pending: [] as Array<{ request: unknown; answer: (result: unknown) => void }>,
+}));
+vi.mock('@/services/nativeChrome', () => ({
+  NativeChrome: {
+    present: (request: unknown) =>
+      new Promise((resolve) => {
+        native.pending.push({ request, answer: resolve });
+      }),
+    updatePresented: () => Promise.resolve(),
+    dismissPresented: () => Promise.resolve(),
+  },
+}));
 
 const task: Task = {
   id: 't1',
@@ -103,5 +117,59 @@ describe('useCareRuleGate', () => {
     render(<CustomHarness />);
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     expect(await screen.findByText('Dust · House rule')).toBeInTheDocument();
+  });
+});
+
+describe('the house rule in the iOS app', () => {
+  beforeEach(() => {
+    native.pending.length = 0;
+    (window as unknown as { Capacitor?: unknown }).Capacitor = {
+      isNativePlatform: () => true,
+      getPlatform: () => 'ios',
+      PluginHeaders: [{ name: 'NativeChrome', methods: [{ name: 'present' }] }],
+    };
+  });
+  afterEach(() => {
+    delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+  });
+
+  async function openRule(onConfirm: (t: Task) => void) {
+    render(<Harness rule="Bottom-water only" onConfirm={onConfirm} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(native.pending).toHaveLength(1));
+    return native.pending[0]!;
+  }
+
+  it('is a native alert with the rule in it, and its button is not red', async () => {
+    const onConfirm = vi.fn();
+    const { request, answer } = await openRule(onConfirm);
+    expect(request).toMatchObject({
+      kind: 'alert',
+      title: 'Before you mark Calathea done',
+      message: 'Water · House rule\nBottom-water only',
+      actions: [
+        { id: 'confirm', title: 'Mark done', style: 'default' },
+        { id: 'cancel', title: 'Cancel', style: 'cancel' },
+      ],
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(onConfirm).not.toHaveBeenCalled();
+
+    await act(async () => answer({ id: 'confirm' }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onConfirm).toHaveBeenCalledWith(task);
+  });
+
+  it.each([
+    ['Cancel', 'cancel'],
+    ['the app going to the background', null],
+  ])('%s does not complete the task, and Done asks again', async (_how, id) => {
+    const onConfirm = vi.fn();
+    const { answer } = await openRule(onConfirm);
+    await act(async () => answer({ id }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(native.pending).toHaveLength(2));
+    expect(onConfirm).not.toHaveBeenCalled();
   });
 });
