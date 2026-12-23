@@ -118,3 +118,10 @@ describe('a refresh that fails after the page has loaded', () => {
     expect(screen.getByRole('link', { name: /Peace Lily/ })).toBeInTheDocument();
   });
 });
+describe('the plant page on a phone', () => {
+  it('shows the photo timeline', async () => {
+    phone();
+    show('/plants/p1');
+    expect(await screen.findByRole('heading', { name: 'Photo timeline' })).toBeInTheDocument();
+  });
+});

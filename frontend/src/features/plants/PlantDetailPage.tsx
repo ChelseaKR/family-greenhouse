@@ -438,6 +438,7 @@ export function PlantDetailPage() {
               }
             }}
           />
+          <PhotoTimeline plantId={plant.id} />
         </>
       )}
 
