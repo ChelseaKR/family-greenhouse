@@ -77,6 +77,9 @@ export function AccountSettings() {
       logout();
       navigate('/');
     },
+    // The reason is on the page under the dialog, so close it: the only admin
+    // of a shared household was left looking at the same question.
+    onError: () => setDeleteConfirm(false),
   });
 
   const exportData = useMutation({
@@ -241,7 +244,9 @@ export function AccountSettings() {
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (canSubmit) changePassword.mutate();
+            if (!canSubmit) return;
+            setPwSuccess(false);
+            changePassword.mutate();
           }}
         >
           <Input

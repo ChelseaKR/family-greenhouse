@@ -365,3 +365,57 @@ describe('AccountSettings — deletion and App Store subscriptions', () => {
     expect(screen.queryByText(/App Store/)).not.toBeInTheDocument();
   });
 });
+
+describe('AccountSettings: a refused request', () => {
+  beforeEach(() => {
+    useAuthStore.setState({
+      user: { id: 'u-1', email: 'a@b.com', name: 'Alice', householdId: null, householdRole: null },
+    } as never);
+  });
+
+  it('closes the delete dialog and says why the only admin cannot delete', async () => {
+    server.use(
+      http.delete(`${API}/me`, () =>
+        HttpResponse.json(
+          { message: 'Promote another member to admin before deleting your account' },
+          { status: 400 }
+        )
+      )
+    );
+    renderSettings();
+    await userEvent.click(screen.getByRole('button', { name: 'Delete my account' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getAllByRole('button')[0]);
+
+    // By role: while the dialog is open the page behind it is hidden from
+    // assistive technology, so this finds the reason only once it can be read.
+    expect(await screen.findByRole('alert')).toHaveTextContent(/promote another member/i);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(useAuthStore.getState().user?.id).toBe('u-1');
+  });
+
+  it('does not leave "updated" on screen when a second password change is refused', async () => {
+    let calls = 0;
+    server.use(
+      http.post(`${API}/auth/change-password`, () => {
+        calls += 1;
+        return calls === 1
+          ? HttpResponse.json({ message: 'Password updated.' })
+          : HttpResponse.json({ message: 'Current password is incorrect' }, { status: 401 });
+      })
+    );
+    const user = userEvent.setup();
+    renderSettings();
+    const change = async () => {
+      await user.type(screen.getByLabelText(/current password/i), 'old-password');
+      await user.type(screen.getByLabelText(/^new password/i), 'Password1234');
+      await user.type(screen.getByLabelText(/confirm new password/i), 'Password1234');
+      await user.click(screen.getByRole('button', { name: /update password/i }));
+    };
+    await change();
+    expect(await screen.findByRole('status')).toHaveTextContent(/password/i);
+    await change();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/current password is incorrect/i);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+});

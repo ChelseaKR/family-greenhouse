@@ -19,6 +19,7 @@ import { Alert } from '@/components/Alert';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { PUBLIC_REGISTRATION_AVAILABLE } from '@/config/commercialStatus';
 import { AuthShell } from './AuthShell';
+import { setPendingConfirmation } from './pendingConfirmation';
 import { safeAppRedirect } from './safeRedirect';
 import { readMfaErrorCode, submitCode, submitCredentials, type SignInState } from './signInFlow';
 import { TotpChallengeForm } from './TotpChallengeForm';
@@ -155,6 +156,14 @@ export function LoginPage() {
         setCodeStep(outcome.state);
       }
     } catch (err) {
+      if (readMfaErrorCode(err) === 'EMAIL_NOT_CONFIRMED') {
+        // Closing the app to read the emailed code reopens it here, and
+        // nothing else on this screen leads to the code entry.
+        const pending = { email: data.email, redirect: from !== '/dashboard' ? from : null };
+        setPendingConfirmation(pending);
+        navigate('/confirm-email', { state: pending });
+        return;
+      }
       setError(signInErrorMessage(err, t));
     } finally {
       setIsLoading(false);

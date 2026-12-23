@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { ChevronLeftIcon, HomeIcon, UserGroupIcon } from '@heroicons/react/24/outline';
 import { BrandMark } from '@/components/BrandMark';
 import { useAuthStore } from '@/store/authStore';
+import { usePrefsStore } from '@/store/prefsStore';
 import { householdService } from '@/services/householdService';
 import { authService } from '@/services/authService';
 import { getErrorMessage } from '@/services/api';
@@ -143,6 +144,10 @@ export function HouseholdOnboarding() {
             // fall through — the 401-refresh interceptor will catch up.
           }
         }
+        // "Seen" is kept per device, so a first run watched under another
+        // account on this phone hid it from this one. Before `setHousehold`,
+        // which opens /welcome on the same render.
+        usePrefsStore.getState().setWelcomeSeen(false);
         setHousehold(household.id, 'admin');
         // If this signup began on a shared cutting card, bring the new member
         // back to it so they can graft it into the household they just made —

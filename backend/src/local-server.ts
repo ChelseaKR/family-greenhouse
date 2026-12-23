@@ -1373,7 +1373,10 @@ app.post('/auth/login', validateBody(loginSchema), (req, res) => {
   }
 
   if (!user.confirmed) {
-    return res.status(401).json({ message: 'Please confirm your email first' });
+    return res.status(401).json({
+      message: 'Please confirm your email first',
+      details: { code: 'EMAIL_NOT_CONFIRMED' },
+    });
   }
 
   // An authenticator app on the account (#671): Cognito answers with a

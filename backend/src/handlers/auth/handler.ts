@@ -54,6 +54,18 @@ import { publicRegistrationIsAvailable } from '../../config/commercialStatus.js'
 import type { LoggedEvent } from '../../middleware/logging.js';
 import { hashEmail, reportAdConversion } from '../../utils/adConversions.js';
 
+/**
+ * Cognito's two "too many tries" answers, for the steps that take a code or a
+ * password. Unhandled, they reached the person as "Internal Server Error",
+ * which reads as "try again" and extends the wait.
+ */
+function throwIfTooManyAttempts(error: unknown): void {
+  const name = (error as Error).name;
+  if (name === 'LimitExceededException' || name === 'TooManyFailedAttemptsException') {
+    throw createHttpError(429, 'Too many requests. Please wait before trying again.');
+  }
+}
+
 // POST /auth/signup
 export const signup = createHandler(
   async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
@@ -182,6 +194,14 @@ export const confirmEmail = createHandler(
       if ((error as Error).name === 'ExpiredCodeException') {
         throw createHttpError(400, 'Confirmation code has expired');
       }
+      // A second submit after the first one worked but its answer was lost.
+      if (
+        (error as Error).name === 'NotAuthorizedException' &&
+        /current status is confirmed/i.test((error as Error).message)
+      ) {
+        throw createHttpError(400, 'User is already confirmed');
+      }
+      throwIfTooManyAttempts(error);
       throw error;
     }
   }
@@ -225,7 +245,11 @@ export const login = createHandler(
           actorEmail: validatedBody.email,
           metadata: { reason: 'unconfirmed' },
         });
-        throw createHttpError(401, 'Please confirm your email first');
+        // The code lets the sign-in page open the code entry, which is otherwise
+        // out of reach once the app has been closed.
+        throw createHttpError(401, 'Please confirm your email first', {
+          details: { code: 'EMAIL_NOT_CONFIRMED' },
+        });
       }
       throw error;
     }
@@ -333,6 +357,7 @@ export const resetPassword = createHandler(
       if ((error as Error).name === 'InvalidPasswordException') {
         throw createHttpError(400, 'Password does not meet requirements');
       }
+      throwIfTooManyAttempts(error);
       throw error;
     }
   }
@@ -437,6 +462,7 @@ export const changePassword = createHandler(
       if (name === 'InvalidPasswordException') {
         throw createHttpError(400, 'New password does not meet requirements');
       }
+      throwIfTooManyAttempts(err);
       throw err;
     }
   }

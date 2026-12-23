@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { useAuthStore } from '@/store/authStore';
 import { server, handlers } from '../../msw/server';
@@ -99,6 +99,41 @@ describe('LoginPage', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(/invalid credentials/i);
     });
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  // The app was closed while its owner read the emailed code, so it reopened
+  // on sign-in. Signing up again says the account exists; this is the way back.
+  it('takes an account that never confirmed its email to the code entry', async () => {
+    server.use(
+      http.post('http://localhost:4000/auth/login', () =>
+        HttpResponse.json(
+          {
+            message: 'Please confirm your email first',
+            details: { code: 'EMAIL_NOT_CONFIRMED' },
+          },
+          { status: 401 }
+        )
+      )
+    );
+    function ConfirmLanding() {
+      return <div>Confirm Page {JSON.stringify(useLocation().state)}</div>;
+    }
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/login?redirect=/join/code-1']}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/confirm-email" element={<ConfirmLanding />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    await user.type(screen.getByLabelText(/email/i), 'new@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'Password1234');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    expect(await screen.findByText(/confirm page/i)).toHaveTextContent(
+      '{"email":"new@example.com","redirect":"/join/code-1"}'
+    );
   });
 });
 
