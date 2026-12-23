@@ -41,7 +41,17 @@ import { LeaveHouseholdCard } from './LeaveHouseholdCard';
 import { HouseholdAuditCard } from './HouseholdAuditCard';
 import { PlanCapPrompt } from '@/features/billing/PlanCapPrompt';
 
+/**
+ * A fresh page per household. Switching with this page open kept its state: an
+ * invite or sitter link made for one home stayed on screen under the next
+ * home's name, ready to share with the wrong people.
+ */
 export function HouseholdPage() {
+  const { householdId } = useActiveHousehold();
+  return <HouseholdPageContent key={householdId ?? 'none'} />;
+}
+
+function HouseholdPageContent() {
   const { t, i18n } = useTranslation();
   useDocumentTitle(t('nav.household'));
   const user = useAuthStore((state) => state.user);

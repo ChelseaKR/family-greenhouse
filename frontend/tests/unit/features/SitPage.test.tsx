@@ -291,3 +291,16 @@ describe('SitPage completion hands the sitter something to hold on to', () => {
     });
   });
 });
+
+describe('SitPage after a failed load', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('can be tried again without leaving the page', async () => {
+    // The link opens inside the iPhone app, which has no reload button.
+    getView.mockRejectedValueOnce(new TypeError('Load failed')).mockResolvedValue(view);
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText(/Water the Monstera/)).toBeInTheDocument();
+    expect(getView).toHaveBeenCalledTimes(2);
+  });
+});

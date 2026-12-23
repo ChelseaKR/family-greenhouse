@@ -103,6 +103,9 @@ export function SitPage() {
   // a settled `true` offers the link — an older backend that omits the field,
   // or a plan without it, must not send the sitter to a page that 404s.
   const [briefAvailable, setBriefAvailable] = useState(false);
+  // Bumped by "Try again". The link opens inside the iPhone app, which has no
+  // reload button, so a failed load needs its own way out.
+  const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'inactive' | 'error'>('loading');
   // taskIds currently being completed (optimistic in-flight), and ones done.
   const [pending, setPending] = useState<Set<string>>(new Set());
@@ -135,7 +138,7 @@ export function SitPage() {
         setStatus(err instanceof SitterLinkInactiveError ? 'inactive' : 'error');
       });
     return () => controller.abort();
-  }, [token]);
+  }, [token, attempt]);
 
   const handleComplete = useCallback(
     async (taskId: string) => {
@@ -226,6 +229,9 @@ export function SitPage() {
           <Alert variant="error" title={t('common.error')}>
             {t('sitter.page.loadFailed')}
           </Alert>
+          <Button className="mt-4" onClick={() => setAttempt((n) => n + 1)}>
+            {t('common.retry')}
+          </Button>
         </div>
       )}
 
