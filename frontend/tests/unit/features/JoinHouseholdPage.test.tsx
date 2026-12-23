@@ -3,21 +3,24 @@ import { http, HttpResponse } from 'msw';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import { listMyHouseholds } from '@/services/householdService';
+import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { JoinHouseholdPage } from '@/features/household/JoinHouseholdPage';
 import { useAuthStore } from '@/store/authStore';
 import { server } from '../../msw/server';
 
 const API = 'http://localhost:4000';
 
-function renderJoin(code: string) {
+function renderJoin(code: string, home: ReactNode = <div>Home</div>) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[`/join/${code}`]}>
         <Routes>
           <Route path="/join/:inviteCode" element={<JoinHouseholdPage />} />
-          <Route path="/" element={<div>Home</div>} />
+          <Route path="/" element={home} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>
@@ -257,5 +260,59 @@ describe('JoinHouseholdPage', () => {
       expect(await screen.findByText(/already a member/i)).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /join household/i })).not.toBeInTheDocument();
     });
+  });
+
+  it('lands in the joined household, and lists it, for someone who already had one', async () => {
+    let joined = false;
+    let listReads = 0;
+    useAuthStore.setState({
+      activeHouseholdId: 'hh-2',
+      user: {
+        id: 'u-briki',
+        email: 'briki@example.com',
+        householdId: 'hh-1',
+        householdRole: 'admin',
+      },
+    } as never);
+    server.use(
+      http.get(`${API}/me/households`, () => {
+        listReads += 1;
+        return HttpResponse.json(
+          ['hh-1', 'hh-2', ...(joined ? ['hh-9'] : [])].map((householdId) => ({
+            householdId,
+            name: householdId,
+            role: 'member',
+          }))
+        );
+      }),
+      http.get(`${API}/households/invites/code-2`, () =>
+        HttpResponse.json({ valid: true, household: { id: 'hh-9', name: 'The Brikis' } })
+      ),
+      http.post(`${API}/households/join/code-2`, () => {
+        joined = true;
+        return HttpResponse.json({ id: 'hh-9', name: 'The Brikis' });
+      }),
+      http.post(`${API}/auth/refresh`, () =>
+        HttpResponse.json({ idToken: 'i2', accessToken: 'a2', refreshToken: 'r2' })
+      )
+    );
+    function Home() {
+      const { data } = useQuery({
+        queryKey: ['me', 'households'],
+        queryFn: listMyHouseholds,
+        staleTime: 60_000,
+      });
+      return (
+        <div>
+          in {useActiveHouseholdId()}; homes {data?.map((m) => m.householdId).join(' ')}
+        </div>
+      );
+    }
+    renderJoin('code-2', <Home />);
+    await userEvent.click(await screen.findByRole('button', { name: /join household/i }));
+
+    expect(await screen.findByText('in hh-9; homes hh-1 hh-2 hh-9')).toBeInTheDocument();
+    expect(listReads).toBe(2);
+    useAuthStore.setState({ activeHouseholdId: null });
   });
 });
