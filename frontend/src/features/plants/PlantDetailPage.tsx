@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import axios from 'axios';
 import { useParams, useNavigate, useLocation, Link } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
@@ -350,7 +351,10 @@ export function PlantDetailPage() {
 
   if (isLoading) return <PlantPageSkeleton />;
 
-  if (error || !plant) {
+  // A refresh that fails keeps the loaded page, and any form open over it,
+  // under a notice. A plant the server says is gone does not stay.
+  const gone = axios.isAxiosError(error) && [403, 404, 410].includes(error.response?.status ?? 0);
+  if (!plant || gone) {
     return (
       <div className="space-y-6">
         <Link
@@ -379,6 +383,8 @@ export function PlantDetailPage() {
         <ArrowLeftIcon className="h-4 w-4 mr-1" aria-hidden="true" />
         {t('plants.backToPlants')}
       </Link>
+
+      {error && <Alert variant="error">{getErrorMessage(error)}</Alert>}
 
       {photoUploadNeedsRetry && (
         <Alert variant="info" title={t('plants.photoRecovery.title')}>

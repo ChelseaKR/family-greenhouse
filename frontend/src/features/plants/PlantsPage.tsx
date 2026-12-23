@@ -89,12 +89,16 @@ export function PlantsPage() {
   const {
     data: plants,
     isLoading,
-    error,
+    error: readError,
   } = useQuery({
     queryKey: view === 'active' ? ['plants', householdId] : ['plants', householdId, 'past'],
     queryFn: () => plantService.getPlants(view),
     enabled: Boolean(householdId),
   });
+
+  // A refresh that fails leaves the loaded list on screen, under a notice.
+  const error = plants === undefined ? readError : null;
+  const refreshError = plants === undefined ? null : readError;
 
   const { spaces, byId: spacesById, unavailable: spacesUnavailable } = useSpaces();
   const showsCare = view === 'active' && (compact || viewMode === 'spaces');
@@ -186,10 +190,11 @@ export function PlantsPage() {
     [plants]
   );
 
-  const dialogs = (
+  const dialogsAndNotice = (
     <>
       <BulkApplyTemplateDialog isOpen={bulkOpen} onClose={() => setBulkOpen(false)} />
       <MovePlantsDialog isOpen={moveOpen} onClose={() => setMoveOpen(false)} />
+      {refreshError && <Alert variant="error">{getErrorMessage(refreshError)}</Alert>}
     </>
   );
 
@@ -445,7 +450,7 @@ export function PlantsPage() {
             {t('plants.addPlant')}
           </Link>
         </div>
-        {dialogs}
+        {dialogsAndNotice}
         {rowActions.elements}
 
         {emptyHousehold && !nativeBar && (
@@ -588,7 +593,7 @@ export function PlantsPage() {
         }
       />
 
-      {dialogs}
+      {dialogsAndNotice}
 
       {/* Active vs past (archived / died / gave away) collection.
           Toggle buttons, NOT a tablist: there is no tab panel here — the same
