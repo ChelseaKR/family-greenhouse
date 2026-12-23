@@ -217,8 +217,29 @@ describe('buyPlan', () => {
       signedTransaction: 'jws.tx.sig',
       transactionId: '42',
     });
-    expect((await buyPlan('garden')).kind).toBe('failed');
+    // Apple has charged by now, so this is not "the purchase didn't finish".
+    expect((await buyPlan('garden')).kind).toBe('unconfirmed');
     expect(plugin.finish).not.toHaveBeenCalled();
+  });
+
+  it('is not a purchase when the server granted nothing for it (ADR 0045)', async () => {
+    server.use(
+      http.post(`${API}/billing/app-store/purchase-intent`, () =>
+        HttpResponse.json({
+          productId: APP_STORE_PRODUCT_IDS.garden,
+          appAccountToken: householdUuid,
+        })
+      ),
+      http.post(`${API}/billing/app-store/transactions`, () =>
+        HttpResponse.json({ results: [{ outcome: 'ignored' }], appStore: null })
+      )
+    );
+    plugin.purchase.mockResolvedValue({
+      status: 'purchased',
+      signedTransaction: 'jws.tx.sig',
+      transactionId: '42',
+    });
+    expect((await buyPlan('garden')).kind).toBe('failed');
   });
 
   it('passes a cancelled sheet and Ask to Buy through without posting', async () => {
@@ -241,6 +262,44 @@ describe('restorePurchases', () => {
   it('says so when this Apple ID holds nothing', async () => {
     plugin.restore.mockResolvedValue([]);
     expect(await restorePurchases()).toEqual({ kind: 'nothing' });
+  });
+
+  it('does not claim a restore when the server applied nothing', async () => {
+    plugin.restore.mockResolvedValue([{ signedTransaction: 'jws', transactionId: '7' }]);
+    const old = { planId: 'garden', expiresAt: '2026-01-01T00:00:00.000Z' };
+    server.use(
+      http.post(`${API}/billing/app-store/transactions`, () =>
+        HttpResponse.json({ results: [{ outcome: 'ignored' }], appStore: old })
+      )
+    );
+    expect(await restorePurchases()).toEqual({ kind: 'nothing' });
+  });
+
+  it('says whose subscription it is when another Apple ID already pays for this home', async () => {
+    plugin.restore.mockResolvedValue([{ signedTransaction: 'jws', transactionId: '7' }]);
+    server.use(
+      http.post(`${API}/billing/app-store/transactions`, () =>
+        HttpResponse.json({
+          results: [{ outcome: 'other_subscription', code: 'APP_STORE_OTHER_SUBSCRIPTION' }],
+          appStore: { planId: 'garden', expiresAt: '2999-01-01T00:00:00.000Z' },
+        })
+      )
+    );
+    expect(await restorePurchases()).toEqual({
+      kind: 'refused',
+      code: 'APP_STORE_OTHER_SUBSCRIPTION',
+    });
+  });
+
+  it('treats closing Apple’s sign-in as a cancel, not as an App Store failure', async () => {
+    plugin.restore.mockRejectedValue(
+      Object.assign(new Error('cancelled'), { code: 'RESTORE_CANCELLED' })
+    );
+    expect(await restorePurchases()).toEqual({ kind: 'cancelled' });
+    plugin.restore.mockRejectedValue(
+      Object.assign(new Error('offline'), { code: 'RESTORE_FAILED' })
+    );
+    expect(await restorePurchases()).toEqual({ kind: 'failed' });
   });
 
   it('reports a subscription that belongs to another household', async () => {

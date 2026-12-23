@@ -87,6 +87,8 @@ function refusalKey(code: PurchaseRefusalCode): string {
 interface Message {
   variant: 'success' | 'error' | 'info';
   text: string;
+  /** Only true until the plan is on, so it goes away once it is. */
+  untilActive?: boolean;
 }
 
 interface AppStorePlansProps {
@@ -149,7 +151,10 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
           void refresh();
           return;
         case 'pending':
-          setMessage({ variant: 'info', text: t('appStore.pending') });
+          setMessage({ variant: 'info', text: t('appStore.pending'), untilActive: true });
+          return;
+        case 'unconfirmed':
+          setMessage({ variant: 'info', text: t('appStore.unconfirmed'), untilActive: true });
           return;
         case 'cancelled':
           return;
@@ -182,6 +187,8 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
           return;
         case 'nothing':
           setMessage({ variant: 'info', text: t('appStore.nothingToRestore') });
+          return;
+        case 'cancelled':
           return;
         case 'refused':
           setMessage({ variant: 'info', text: t(refusalKey(outcome.code)) });
@@ -303,7 +310,7 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
   return (
     <Card>
       <CardHeader title={t('appStore.title')} description={t('appStore.description')} />
-      {message && (
+      {message && !(message.untilActive && appStoreActive) && (
         <Alert variant={message.variant} className="mt-4">
           <p>{message.text}</p>
         </Alert>

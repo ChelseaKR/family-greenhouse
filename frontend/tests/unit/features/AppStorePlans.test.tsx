@@ -255,6 +255,58 @@ describe('AppStorePlans', () => {
     renderUi(<AppStorePlans subscription={seedling} isAdmin planNames={NAMES} />);
     expect(await screen.findByTestId('app-store-products-unavailable')).toBeInTheDocument();
   });
+
+  const active = {
+    planId: 'seedling',
+    appStore: {
+      planId: 'garden',
+      productId: 'net.familygreenhouse.app.garden.monthly',
+      expiresAt: '2999-01-01T00:00:00.000Z',
+      environment: 'Production',
+      state: 'active',
+    },
+  } as SubscriptionState;
+
+  it('drops "waiting for approval" once the plan is on', async () => {
+    server.use(
+      http.post(`${API}/billing/app-store/purchase-intent`, () =>
+        HttpResponse.json({ productId: STORE_PRODUCTS[0].id, appAccountToken: 't' })
+      )
+    );
+    plugin.purchase.mockResolvedValue({ status: 'pending' });
+    const queryClient = new QueryClient();
+    const card = (subscription: SubscriptionState) => (
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <AppStorePlans subscription={subscription} isAdmin planNames={NAMES} />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+    const view = render(card(seedling));
+    await userEvent.click(await screen.findByRole('button', { name: 'Subscribe to Garden' }));
+    expect(await screen.findByText(/waiting for approval/)).toBeInTheDocument();
+    view.rerender(card(active));
+    expect(screen.getByTestId('app-store-active')).toBeInTheDocument();
+    expect(screen.queryByText(/waiting for approval/)).not.toBeInTheDocument();
+  });
+
+  it('says the payment went through when only the server could not be reached', async () => {
+    server.use(
+      http.post(`${API}/billing/app-store/purchase-intent`, () =>
+        HttpResponse.json({ productId: STORE_PRODUCTS[0].id, appAccountToken: 't' })
+      ),
+      http.post(`${API}/billing/app-store/transactions`, () => HttpResponse.error())
+    );
+    plugin.purchase.mockResolvedValue({
+      status: 'purchased',
+      signedTransaction: 'jws',
+      transactionId: '9',
+    });
+    renderUi(<AppStorePlans subscription={seedling} isAdmin planNames={NAMES} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Subscribe to Garden' }));
+    expect(await screen.findByText(/Your purchase went through/)).toBeInTheDocument();
+    expect(screen.queryByText(/The purchase didn’t finish/)).not.toBeInTheDocument();
+  });
 });
 
 describe('LockedFeature in the iPhone app with App Store purchases on', () => {

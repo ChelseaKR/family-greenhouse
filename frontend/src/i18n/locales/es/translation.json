@@ -3676,6 +3676,7 @@
     "purchased": "Gracias. {{plan}} está activo en este hogar.",
     "pending": "La compra está esperando aprobación. El plan se activa cuando el App Store la confirme.",
     "failed": "La compra no se completó. Inténtalo de nuevo en un momento.",
+    "unconfirmed": "Tu compra se realizó, pero todavía no pudimos activar el plan. No hace falta que compres de nuevo. Toca Restaurar compras en un momento.",
     "unavailable": "Las compras no están disponibles en la app ahora mismo.",
     "restored": "Restaurado. {{plan}} está activo en este hogar.",
     "nothingToRestore": "No se encontró ninguna suscripción del App Store para este Apple ID.",

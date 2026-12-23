@@ -2,7 +2,7 @@ import { isAxiosError } from 'axios';
 import { api } from './api';
 import { appStorePurchasesAvailable } from './appStoreAvailability';
 import type { AppStoreSubscriptionView, PlanId } from './billingService';
-import type { SignedTransaction, StoreProduct } from './appStorePurchasesPlugin';
+import type { PurchaseResult, SignedTransaction, StoreProduct } from './appStorePurchasesPlugin';
 import { AGE_ASSURANCE_POLICY } from '@/config/ageAssurance';
 import { checkoutGate } from '@/lib/ageSignal';
 import { loadAgeSignal } from '@/services/nativeAgeRange';
@@ -93,11 +93,14 @@ export type BuyOutcome =
   | { kind: 'cancelled' }
   | { kind: 'refused'; code: PurchaseRefusalCode }
   | { kind: 'unavailable' }
+  /** Apple took the payment, but the server could not be told yet. */
+  | { kind: 'unconfirmed' }
   | { kind: 'failed' };
 
 export type RestoreOutcome =
   | { kind: 'restored'; appStore: AppStoreSubscriptionView | null }
   | { kind: 'nothing' }
+  | { kind: 'cancelled' }
   | { kind: 'refused'; code: PurchaseRefusalCode }
   | { kind: 'failed' };
 
@@ -140,6 +143,15 @@ export const appStoreApi = {
     return data;
   },
 };
+
+/**
+ * Whether the server recorded any of these on the household. `ignored` (a
+ * Sandbox purchase where only Production counts, ADR 0045) is an answer, but
+ * it grants nothing, so it must never read as a purchase or a restore.
+ */
+function landed(posted: PostResult): boolean {
+  return posted.results.some((r) => r.outcome === 'applied' || r.outcome === 'stale');
+}
 
 /** Post to the server, then finish each transaction the server answered for. */
 async function deliver(transactions: SignedTransaction[]): Promise<PostResult> {
@@ -195,17 +207,24 @@ export async function buyPlan(
     if (isAxiosError(err) && err.response?.status === 404) return { kind: 'unavailable' };
     return { kind: 'failed' };
   }
+  let result: PurchaseResult;
   try {
     const plugin = await loadPlugin();
-    const result = await plugin.purchase(intent.productId, intent.appAccountToken);
-    if (result.status === 'cancelled') return { kind: 'cancelled' };
-    if (result.status === 'pending') return { kind: 'pending' };
+    result = await plugin.purchase(intent.productId, intent.appAccountToken);
+  } catch {
+    return { kind: 'failed' };
+  }
+  if (result.status === 'cancelled') return { kind: 'cancelled' };
+  if (result.status === 'pending') return { kind: 'pending' };
+  try {
     const posted = await deliver([result]);
     const refusal = posted.results.map((r) => r.code).find(isRefusal);
     if (refusal) return { kind: 'refused', code: refusal };
-    return { kind: 'purchased', appStore: posted.appStore };
+    return landed(posted) ? { kind: 'purchased', appStore: posted.appStore } : { kind: 'failed' };
   } catch {
-    return { kind: 'failed' };
+    // Apple has already charged. The transaction stays unfinished, so Restore
+    // purchases or the next launch posts it again.
+    return { kind: 'unconfirmed' };
   }
 }
 
@@ -217,9 +236,13 @@ export async function restorePurchases(): Promise<RestoreOutcome> {
     if (transactions.length === 0) return { kind: 'nothing' };
     const posted = await deliver(transactions);
     const refusal = posted.results.map((r) => r.code).find(isRefusal);
-    if (refusal && !posted.appStore) return { kind: 'refused', code: refusal };
-    return posted.appStore ? { kind: 'restored', appStore: posted.appStore } : { kind: 'nothing' };
-  } catch {
+    if (landed(posted) && posted.appStore) return { kind: 'restored', appStore: posted.appStore };
+    return refusal ? { kind: 'refused', code: refusal } : { kind: 'nothing' };
+  } catch (err) {
+    // NativePurchasesPlugin.swift: Apple's sign-in sheet was closed.
+    if ((err as { code?: unknown } | null)?.code === 'RESTORE_CANCELLED') {
+      return { kind: 'cancelled' };
+    }
     return { kind: 'failed' };
   }
 }
