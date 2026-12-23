@@ -244,7 +244,9 @@ export function AccountSettings() {
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (canSubmit) changePassword.mutate();
+            if (!canSubmit) return;
+            setPwSuccess(false);
+            changePassword.mutate();
           }}
         >
           <Input
