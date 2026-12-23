@@ -75,6 +75,7 @@ import clsx from 'clsx';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { taskTypeLabels, taskTypeStyles } from '@/utils/taskTypeConfig';
 import { calendarDaysBetween, isOverdue, isToday } from '@/utils/date';
+import { useLocalDay } from '@/hooks/useLocalDay';
 import { useActiveHousehold } from '@/hooks/useActiveHousehold';
 import { useSpaces } from '@/hooks/useSpaces';
 import { buildCareRoundGroups, filterTasksForSpace, mostOverdueFirst } from './careRounds';
@@ -117,6 +118,8 @@ export function TasksPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('tasks.title'));
   const user = useAuthStore((state) => state.user);
+  // Overdue, Today and Upcoming move when the date does.
+  const today = useLocalDay();
   const { householdId, householdQuery } = useActiveHousehold();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedSpaceFilter = searchParams.get('space');
@@ -437,8 +440,8 @@ export function TasksPage() {
             (task) => plantsById.get(task.plantId)?.name ?? task.plantName
           )
         : [],
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- isMine reads user?.id only
-    [compact, tasks, plants, spaces, phoneSpace, who, user?.id, plantsById]
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- isMine reads user?.id only; `today` is the clock checklistItems reads
+    [compact, today, tasks, plants, spaces, phoneSpace, who, user?.id, plantsById]
   );
   const segmentItems = checklist.filter((item) => inSegment(item, segment));
   // The care round: the segment's tasks only (on Today, what is due now, never

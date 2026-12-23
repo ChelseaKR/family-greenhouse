@@ -34,6 +34,7 @@ import {
 import { careRuleFor, useCareRuleGate } from '@/features/tasks/useCareRuleGate';
 import { useDeferredCompletion } from '@/features/plants/useDeferredCompletion';
 import { useOverdueAlerts } from '@/hooks/useOverdueAlerts';
+import { useLocalDay } from '@/hooks/useLocalDay';
 import { useActiveHousehold } from '@/hooks/useActiveHousehold';
 import { useActiveHouseholdRole } from '@/hooks/useActiveHouseholdRole';
 import { CommonPlantPicker } from '@/features/onboarding/CommonPlantPicker';
@@ -68,6 +69,9 @@ import { filterActivity, type ActivityFilter } from './activityFeed';
 export function DashboardPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('nav.dashboard'));
+  // Overdue and due today are read off the clock below: render again when the
+  // date changes.
+  useLocalDay();
   const user = useAuthStore((state) => state.user);
   const { householdId, householdQuery } = useActiveHousehold();
   // Who may add a plant: any member of the active household, admin or not
@@ -616,7 +620,10 @@ function ActivityRow({ event }: ActivityRowProps) {
         <>
           <Trans
             i18nKey="activity.taskSnoozed"
-            values={{ actor: actorName, task: p.taskType ?? t('activity.aTask') }}
+            values={{
+              actor: actorName,
+              task: p.taskType ?? t('activity.aTask'),
+            }}
             components={bold}
           />
           {p.plantName && <> {t('activity.forPlant', { plant: p.plantName })}</>}
@@ -634,7 +641,10 @@ function ActivityRow({ event }: ActivityRowProps) {
             i18nKey={
               event.type === 'task.claimed' ? 'activity.taskClaimed' : 'activity.taskReleased'
             }
-            values={{ actor: actorName, task: p.taskType ?? t('activity.aTask') }}
+            values={{
+              actor: actorName,
+              task: p.taskType ?? t('activity.aTask'),
+            }}
             components={bold}
           />
           {p.plantName && <> {t('activity.forPlant', { plant: p.plantName })}</>}
