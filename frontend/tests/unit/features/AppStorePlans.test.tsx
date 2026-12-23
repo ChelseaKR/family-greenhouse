@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { http, HttpResponse } from 'msw';
 import { server } from '../../msw/server';
@@ -297,6 +297,28 @@ describe('AppStorePlans', () => {
     const lifetime = { planId: 'garden', lifetimePlanId: 'garden' } as SubscriptionState;
     renderUi(<AppStorePlans subscription={lifetime} isAdmin planNames={NAMES} />);
     expect(await screen.findByTestId('app-store-products-unavailable')).toBeInTheDocument();
+  });
+
+  it('never waits forever for prices or a purchase while offline', async () => {
+    onlineManager.setOnline(false);
+    try {
+      plugin.getProducts.mockRejectedValue(new Error('offline'));
+      renderUi(<AppStorePlans subscription={seedling} isAdmin planNames={NAMES} />);
+      // One automatic retry comes first, a second later.
+      expect(
+        await screen.findByTestId('app-store-products-unavailable', {}, { timeout: 4000 })
+      ).toBeInTheDocument();
+      plugin.getProducts.mockResolvedValue(STORE_PRODUCTS);
+      plugin.restore.mockRejectedValue(new Error('offline'));
+      await userEvent.click(screen.getByRole('button', { name: 'Restore purchases' }));
+      expect(await screen.findByText(/Couldn’t reach the App Store/)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      server.use(http.post(`${API}/billing/app-store/purchase-intent`, () => HttpResponse.error()));
+      await userEvent.click(await screen.findByRole('button', { name: 'Subscribe to Garden' }));
+      expect(await screen.findByText(/The purchase didn’t finish/)).toBeInTheDocument();
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   const active = {

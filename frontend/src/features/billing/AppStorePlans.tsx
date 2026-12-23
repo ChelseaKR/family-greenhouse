@@ -144,11 +144,15 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
     queryFn: loadStoreProducts,
     staleTime: (query) => (isComplete(query.state.data) ? 10 * 60_000 : 0),
     retry: 1,
+    // StoreKit answers for itself. The default would hold the query and the
+    // two mutations below, spinning, until the device is back online.
+    networkMode: 'always',
   });
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['subscription'] });
 
   const buy = useMutation({
+    networkMode: 'always',
     mutationFn: ({ plan, interval }: Purchase) => buyPlan(plan, interval),
     onMutate: () => setMessage(null),
     onSuccess: (outcome: BuyOutcome, { plan }) => {
@@ -179,6 +183,7 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
   });
 
   const restore = useMutation({
+    networkMode: 'always',
     mutationFn: restorePurchases,
     onMutate: () => setMessage(null),
     onSuccess: (outcome: RestoreOutcome) => {
