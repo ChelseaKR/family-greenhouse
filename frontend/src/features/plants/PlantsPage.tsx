@@ -126,7 +126,8 @@ export function PlantsPage() {
   const activeTag = tagFilter && allTags.includes(tagFilter) ? tagFilter : null;
 
   const filteredPlants = useMemo(() => {
-    const q = searchQuery.toLowerCase();
+    // Trimmed: the iPhone keyboard adds a space after a suggested word.
+    const q = searchQuery.trim().toLowerCase();
     return plants?.filter((plant) => {
       const matchesQuery =
         plant.name.toLowerCase().includes(q) ||

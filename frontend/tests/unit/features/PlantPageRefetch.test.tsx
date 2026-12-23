@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { act, render, screen } from '@testing-library/react';
 
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/Toaster';
@@ -123,5 +124,14 @@ describe('the plant page on a phone', () => {
     phone();
     show('/plants/p1');
     expect(await screen.findByRole('heading', { name: 'Photo timeline' })).toBeInTheDocument();
+  });
+});
+describe('the Plants search', () => {
+  it('ignores the space the iPhone keyboard adds after a suggested word', async () => {
+    phone();
+    show('/plants');
+    await screen.findByRole('link', { name: /Peace Lily/ });
+    await userEvent.type(screen.getByRole('searchbox'), 'lily ');
+    expect(screen.getByRole('link', { name: /Peace Lily/ })).toBeInTheDocument();
   });
 });
