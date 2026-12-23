@@ -29,6 +29,7 @@ import { useDoubleCareStore } from '@/store/doubleCareStore';
 import { readDuplicateCare } from './doubleCare';
 import { playHaptic } from '@/services/nativeHaptics';
 import { noteCareDoneInBackground } from '@/services/nativeReview';
+import { failFastSave, saveErrorMessage } from '@/services/failFastSave';
 import { isNoAnswer } from '@/services/connectionStatus';
 import { newIdempotencyKey, offlineQueue, readCompletionConflict } from '@/offline/queue';
 import { describeWhen } from '@/offline/describe';
@@ -469,6 +470,21 @@ export function useCompleteTaskMutation(householdId: string | null) {
   });
 }
 
+/**
+ * After a claim, release, ask or skip: refetch the task lists, and mark the
+ * plant pages and the activity feed stale so the next one opened reads fresh.
+ * A plant page kept its cached task for up to five minutes, and still offered
+ * a claim the member had already made, which the server then refused.
+ */
+function refreshAfterTaskChange(queryClient: QueryClient, householdId: string | null): void {
+  void queryClient.invalidateQueries({ queryKey: ['tasks', householdId] });
+  void queryClient.invalidateQueries({ queryKey: ['plants', householdId], refetchType: 'none' });
+  void queryClient.invalidateQueries({
+    queryKey: ['household', householdId, 'activity'],
+    refetchType: 'none',
+  });
+}
+
 function useOptimisticTasksMutation(
   householdId: string | null,
   mutationFn: (taskId: string) => Promise<Task>,
@@ -477,7 +493,9 @@ function useOptimisticTasksMutation(
 ) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn,
+    // Offline this waited in memory with the row already changed and nothing
+    // said. Now it refuses at once and the row goes back.
+    ...failFastSave(mutationFn),
     onMutate: async (taskId: string) => {
       await queryClient.cancelQueries({ queryKey: ['tasks', householdId] });
       const previous = queryClient.getQueriesData<TaskWithCoverage[]>({
@@ -493,10 +511,10 @@ function useOptimisticTasksMutation(
       // Roll the optimistic patch back before surfacing the error (e.g. the
       // 409 "Already claimed" race loss).
       context?.previous.forEach(([key, data]) => queryClient.setQueryData(key, data));
-      toast.error(getErrorMessage(err));
+      toast.error(saveErrorMessage(err));
     },
     onSuccess: () => toast.success(successMessage),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['tasks', householdId] }),
+    onSettled: () => refreshAfterTaskChange(queryClient, householdId),
   });
 }
 
@@ -555,8 +573,9 @@ export function useAskFamilyMutation(householdId: string | null) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ task, note }: AskFamilyVariables) =>
-      taskService.askFamily(task.id, note?.trim() || undefined, task.nextDue),
+    ...failFastSave(({ task, note }: AskFamilyVariables) =>
+      taskService.askFamily(task.id, note?.trim() || undefined, task.nextDue)
+    ),
     onSuccess: (result: AskFamilyResult) => {
       if (result.recipients.length === 0) {
         toast.info(t('tasks.askNobodyReachable'));
@@ -566,14 +585,8 @@ export function useAskFamilyMutation(householdId: string | null) {
         toast.success(t('tasks.askedToast', { count: result.delivered }));
       }
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['tasks', householdId] });
-      queryClient.invalidateQueries({
-        queryKey: ['household', householdId, 'activity'],
-        refetchType: 'none',
-      });
-    },
+    onError: (err) => toast.error(saveErrorMessage(err)),
+    onSettled: () => refreshAfterTaskChange(queryClient, householdId),
   });
 }
 
@@ -582,16 +595,17 @@ export function useSkipCycleMutation(householdId: string | null) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ task, reason }: { task: Task; reason: SnoozeReason }) =>
+    ...failFastSave(({ task, reason }: { task: Task; reason: SnoozeReason }) =>
       taskService.snoozeTask(task.id, task.frequency, {
         reason,
         expectedNextDue: task.nextDue,
-      }),
+      })
+    ),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tasks', householdId] });
+      refreshAfterTaskChange(queryClient, householdId);
       playHaptic('snoozed');
       toast.success(t('tasks.skippedToast'));
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
+    onError: (err) => toast.error(saveErrorMessage(err)),
   });
 }
