@@ -622,7 +622,7 @@ function ActivityRow({ event }: ActivityRowProps) {
             i18nKey="activity.taskSnoozed"
             values={{
               actor: actorName,
-              task: p.taskType ?? t('activity.aTask'),
+              task: p.taskType ? completedTaskName(t, p.taskType) : t('activity.aTask'),
             }}
             components={bold}
           />
@@ -643,7 +643,7 @@ function ActivityRow({ event }: ActivityRowProps) {
             }
             values={{
               actor: actorName,
-              task: p.taskType ?? t('activity.aTask'),
+              task: p.taskType ? completedTaskName(t, p.taskType) : t('activity.aTask'),
             }}
             components={bold}
           />

@@ -525,3 +525,42 @@ describe('the activity filter with nothing to show', () => {
     expect('No tasks activity in the last 50 events.'.startsWith('No tasks ')).toBe(true);
   });
 });
+
+describe('claimed, released and snoozed rows', () => {
+  const rows = () => [
+    event('task.claimed', { taskId: 't', plantId: 'p', plantName: 'Fern', taskType: 'water' }),
+    event('task.unclaimed', { taskId: 't', plantId: 'p', plantName: 'Fern', taskType: 'prune' }),
+    event('task.snoozed', {
+      taskId: 't',
+      plantId: 'p',
+      plantName: 'Fern',
+      taskType: 'Mist',
+    } as never),
+  ];
+  const lines = () =>
+    screen.getAllByRole('listitem').map((li) => li.querySelector('p')?.textContent ?? '');
+
+  it('name the care as a word, not the stored type', async () => {
+    renderDashboardActivity(rows());
+    await screen.findByText('watering');
+    expect(lines()).toEqual(
+      expect.arrayContaining([
+        'Chelsea claimed watering for Fern',
+        'Chelsea released pruning for Fern',
+        // A custom name is the household's own words.
+        'Chelsea snoozed Mist for Fern',
+      ])
+    );
+  });
+
+  it('name it in Spanish on a Spanish screen', async () => {
+    await ensureLocaleCatalog(i18n, 'es');
+    await i18n.changeLanguage('es');
+    renderDashboardActivity(rows());
+    await screen.findByText('el riego');
+    expect(lines()).toEqual(
+      expect.arrayContaining(['Chelsea tomó el riego para Fern', 'Chelsea soltó la poda para Fern'])
+    );
+    await i18n.changeLanguage('en');
+  });
+});
