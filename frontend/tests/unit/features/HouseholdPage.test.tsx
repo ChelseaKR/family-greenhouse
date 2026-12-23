@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { http, HttpResponse } from 'msw';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -619,5 +619,65 @@ describe('HouseholdPage', () => {
     expect(await screen.findByText('Alice')).toBeInTheDocument();
     expect(screen.queryByText('Household audit log')).not.toBeInTheDocument();
     expect(auditRequests).toBe(0);
+  });
+});
+
+describe('switching household with the page open', () => {
+  it('drops the other household’s invite link and drafts', async () => {
+    const home = (id: string, name: string) =>
+      HttpResponse.json({
+        id,
+        name,
+        createdAt: '',
+        createdBy: 'user-1',
+        members: [{ userId: 'user-1', name: 'Alice', role: 'admin', joinedAt: '' }],
+      });
+    useAuthStore.setState({
+      isAuthenticated: true,
+      idToken: 'id-token-1',
+      activeHouseholdId: null,
+      user: {
+        id: 'user-1',
+        email: 'alice@example.com',
+        name: 'Alice',
+        householdId: 'hh-1',
+        householdRole: 'admin',
+      },
+    } as never);
+    server.use(
+      http.get(`${API}/me/households`, () =>
+        HttpResponse.json(
+          ['hh-1', 'hh-2'].map((householdId) => ({ householdId, name: householdId, role: 'admin' }))
+        )
+      ),
+      http.get(`${API}/households/hh-1`, () => home('hh-1', 'First Home')),
+      http.get(`${API}/households/hh-2`, () => home('hh-2', 'Second Home')),
+      http.get(`${API}/households/:hh/sitter-links`, () => HttpResponse.json([])),
+      http.get(`${API}/households/:hh/caretakers`, () => HttpResponse.json([])),
+      http.get(`${API}/households/:hh/audit`, () =>
+        HttpResponse.json({ retentionDays: 30, items: [], nextCursor: null })
+      ),
+      http.get(`${API}/households/:hh/climate`, () =>
+        HttpResponse.json({ status: 'no_location', configured: true })
+      ),
+      http.get(`${API}/tasks/vacation`, () => HttpResponse.json([])),
+      http.get(`${API}/tasks`, () => HttpResponse.json([])),
+      http.get(`${API}/plants`, () => HttpResponse.json([])),
+      http.get(`${API}/billing/plans`, () => HttpResponse.json({ plans: [] })),
+      http.get(`${API}/billing/me`, () => HttpResponse.json({ planId: 'seedling' })),
+      http.post(`${API}/households/hh-1/invites`, () =>
+        HttpResponse.json({ code: 'c', url: 'https://example.test/join/first-home' })
+      )
+    );
+    renderPage();
+    await screen.findByRole('heading', { name: 'First Home' });
+    await userEvent.click(screen.getByRole('button', { name: /generate invite link/i }));
+    await screen.findByDisplayValue('https://example.test/join/first-home');
+
+    act(() => useAuthStore.getState().setActiveHouseholdId('hh-2'));
+
+    await screen.findByRole('heading', { name: 'Second Home' });
+    expect(screen.queryByDisplayValue('https://example.test/join/first-home')).toBeNull();
+    useAuthStore.setState({ activeHouseholdId: null });
   });
 });
