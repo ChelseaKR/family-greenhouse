@@ -17,6 +17,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { useThirdPartyConsent } from '@/hooks/useThirdPartyConsent';
 import { isNativeApp } from '@/lib/platform';
+import { AssistantText } from './AssistantText';
 import { ProposalCard } from './ProposalCard';
 import { historyToDisplayMessages, type DisplayMessage } from './chatHistory';
 import { ReportResponseControl } from './ReportResponseControl';
@@ -322,7 +323,7 @@ export function ChatPage() {
               <div className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className="max-w-xl">
                   <div
-                    className={`rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap ${
+                    className={`rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap break-words ${
                       m.role === 'user' ? 'bg-primary-700 text-white' : 'bg-parchment text-gray-900'
                     }`}
                   >
@@ -334,7 +335,7 @@ export function ChatPage() {
                       {m.role === 'user' ? t('chat.speakerYou') : t('chat.speakerAssistant')}
                       {': '}
                     </span>
-                    {m.text}
+                    {m.role === 'assistant' ? <AssistantText text={m.text} /> : m.text}
                   </div>
                   {m.role === 'assistant' && conversationId && (
                     <ReportResponseControl conversationId={conversationId} responseText={m.text} />
@@ -398,7 +399,7 @@ export function ChatPage() {
         {isSending && streamingText && (
           <div className="flex justify-start" aria-hidden="true">
             <div className="max-w-xl rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap bg-parchment text-gray-900">
-              {streamingText}
+              <AssistantText text={streamingText} streaming />
             </div>
           </div>
         )}
