@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HouseholdOnboarding } from '@/features/household/HouseholdOnboarding';
 import { useAuthStore } from '@/store/authStore';
+import { usePrefsStore } from '@/store/prefsStore';
 import { server } from '../../msw/server';
 
 const API = 'http://localhost:4000';
@@ -110,5 +111,28 @@ describe('HouseholdOnboarding — first-household claim race', () => {
     // onboarding form. The 401 interceptor recovers the token later.
     await waitFor(() => expect(useAuthStore.getState().user?.householdId).toBe('hh-2'));
     expect(useAuthStore.getState().idToken).toBe('stale-id-token');
+  });
+
+  // "Seen" is stored per device. Someone who tried one account and then made
+  // another on the same phone landed on an empty dashboard with no first run.
+  it('gives a new account its first run on a device where another account had one', async () => {
+    usePrefsStore.setState({ welcomeSeen: true });
+    let seenWhenAdopted: boolean | null = null;
+    const stop = useAuthStore.subscribe((state) => {
+      if (state.user?.householdId === 'hh-3') {
+        seenWhenAdopted ??= usePrefsStore.getState().welcomeSeen;
+      }
+    });
+    server.use(
+      http.post(`${API}/households`, () =>
+        HttpResponse.json({ id: 'hh-3', name: 'The Greenhouse' }, { status: 201 })
+      ),
+      http.post(`${API}/auth/refresh`, () => HttpResponse.json({}, { status: 500 }))
+    );
+    await createAHousehold();
+    await waitFor(() => expect(useAuthStore.getState().user?.householdId).toBe('hh-3'));
+    stop();
+    // Before the household lands: /welcome decides on that same render.
+    expect(seenWhenAdopted).toBe(false);
   });
 });

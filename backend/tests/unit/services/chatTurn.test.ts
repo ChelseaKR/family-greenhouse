@@ -811,6 +811,14 @@ describe('runChatTurn', () => {
         inputTokens: 120,
         outputTokens: 15,
         costUsd: 0.0004,
+      })
+      // The one guarded rewrite (groundingRecovery.ts), still unsupported.
+      .mockResolvedValueOnce({
+        content: [{ type: 'text', text: 'Aim for 91% humidity.' }],
+        stopReason: 'end_turn',
+        inputTokens: 80,
+        outputTokens: 10,
+        costUsd: 0.0002,
       });
 
     const result = await runChatTurn({
@@ -822,7 +830,7 @@ describe('runChatTurn', () => {
     expect(result.assistantText).toBe(GROUNDING_BLOCK_MESSAGE);
     const persistedAnswer = vi.mocked(appendMessage).mock.calls.at(-1)?.[1];
     expect(persistedAnswer?.content).toEqual([{ type: 'text', text: GROUNDING_BLOCK_MESSAGE }]);
-    expect(JSON.stringify(persistedAnswer)).not.toContain('92%');
+    expect(JSON.stringify(persistedAnswer)).not.toMatch(/9[12]%/);
   });
 
   it('logs a zero-claim answer as unverified, never as a checked pass', async () => {

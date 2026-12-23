@@ -9,7 +9,7 @@ import clsx from 'clsx';
 import { plantService, LeafHealthResult, LeafHealthObservation } from '@/services/plantService';
 import { Button } from '@/components/Button';
 import { Alert } from '@/components/Alert';
-import { getErrorMessage } from '@/services/api';
+import { failFastSave, saveErrorMessage } from '@/services/failFastSave';
 import { prepareImageForUpload } from '@/utils/image';
 import { useThirdPartyConsent } from '@/hooks/useThirdPartyConsent';
 
@@ -24,6 +24,9 @@ interface LeafHealthCardProps {
 // for "is this yellowing?".
 const LEAF_PHOTO_MAX_EDGE = 1024;
 const MAX_BASE64_CHARS = 350_000;
+// WebKit cannot encode WebP from a canvas, so on an iPhone the photo is a
+// JPEG, and a detailed close-up at the first quality can pass the cap.
+const LEAF_PHOTO_QUALITIES = [0.8, 0.6, 0.45];
 
 async function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -124,7 +127,7 @@ export function LeafHealthCard({ plantId, isOpen, onClose }: LeafHealthCardProps
   const [pickError, setPickError] = useState<string | null>(null);
 
   const checkMutation = useMutation({
-    mutationFn: (imageBase64: string) => plantService.checkLeafHealth(plantId, imageBase64),
+    ...failFastSave((imageBase64: string) => plantService.checkLeafHealth(plantId, imageBase64)),
   });
   // In the apps, the photo goes to Bedrock only after a yes on this device
   // (Guideline 5.1.2(i)).
@@ -149,8 +152,12 @@ export function LeafHealthCard({ plantId, isOpen, onClose }: LeafHealthCardProps
       // Downscale BEFORE encoding; fall back to the original only when the
       // canvas pipeline is unavailable AND the original is small enough.
       // Either way the photo's metadata, GPS included, is removed first.
-      const blob = await prepareImageForUpload(file, LEAF_PHOTO_MAX_EDGE);
-      const dataUrl = await blobToDataUrl(blob);
+      let dataUrl = '';
+      for (const quality of LEAF_PHOTO_QUALITIES) {
+        const blob = await prepareImageForUpload(file, LEAF_PHOTO_MAX_EDGE, quality);
+        dataUrl = await blobToDataUrl(blob);
+        if (dataUrl.length <= MAX_BASE64_CHARS) break;
+      }
       if (dataUrl.length > MAX_BASE64_CHARS) {
         setPickError(t('plants.leafHealth.tooLarge'));
         return;
@@ -267,7 +274,7 @@ export function LeafHealthCard({ plantId, isOpen, onClose }: LeafHealthCardProps
 
                       {pickError && <Alert variant="error">{pickError}</Alert>}
                       {checkMutation.isError && (
-                        <Alert variant="error">{getErrorMessage(checkMutation.error)}</Alert>
+                        <Alert variant="error">{saveErrorMessage(checkMutation.error)}</Alert>
                       )}
                       {checkMutation.data && <LeafHealthResults result={checkMutation.data} />}
                       {bedrockConsent.dialog}

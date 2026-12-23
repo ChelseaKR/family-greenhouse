@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { CareReportCard } from '@/features/plants/CareReportCard';
 import { RECENT_COMPLETIONS_LIMIT } from '@/services/plantService';
@@ -61,6 +61,22 @@ function plantWith(completions: TaskCompletion[]): PlantWithTasks {
 }
 
 describe('CareReportCard', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('counts days by the calendar, as the care history beside it does', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 4, 2, 8, 0));
+    const lastNight = {
+      ...completion(0),
+      completedAt: new Date(2026, 4, 1, 21, 0).toISOString(),
+    };
+    render(<CareReportCard plant={plantWith([lastNight])} />);
+
+    // 11 hours ago, but yesterday evening.
+    expect(screen.getByText('yesterday')).toBeInTheDocument();
+    expect(screen.queryByText('today')).not.toBeInTheDocument();
+  });
+
   it('labels the completion count with the window it can actually see', () => {
     render(<CareReportCard plant={plantWith([completion(0), completion(7)])} />);
 

@@ -63,6 +63,8 @@ export type MfaErrorCode =
   | 'TOTP_ALREADY_ENABLED'
   | 'TOTP_SETUP_NOT_STARTED'
   | 'UNSUPPORTED_CHALLENGE'
+  // The right password for an account whose email was never confirmed.
+  | 'EMAIL_NOT_CONFIRMED'
   // Passkeys (backend/src/models/passkeys.ts).
   | 'PASSKEYS_DISABLED'
   | 'NO_PASSKEY'
@@ -77,6 +79,7 @@ const MFA_ERROR_CODES: ReadonlySet<string> = new Set<MfaErrorCode>([
   'TOTP_ALREADY_ENABLED',
   'TOTP_SETUP_NOT_STARTED',
   'UNSUPPORTED_CHALLENGE',
+  'EMAIL_NOT_CONFIRMED',
   'PASSKEYS_DISABLED',
   'NO_PASSKEY',
   'PASSKEY_REJECTED',

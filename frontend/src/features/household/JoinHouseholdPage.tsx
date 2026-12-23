@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import { householdService, listMyHouseholds } from '@/services/householdService';
 import { authService } from '@/services/authService';
@@ -29,7 +29,8 @@ export function JoinHouseholdPage() {
   useDocumentTitle(t('joinInvite.documentTitle'));
   const { inviteCode } = useParams<{ inviteCode: string }>();
   const navigate = useNavigate();
-  const { isAuthenticated, setHousehold } = useAuthStore();
+  const queryClient = useQueryClient();
+  const { isAuthenticated, setHousehold, setActiveHouseholdId } = useAuthStore();
   const [error, setError] = useState<string | null>(null);
 
   const {
@@ -82,6 +83,11 @@ export function JoinHouseholdPage() {
           // fall through — the interceptor's on-demand refresh catches up.
         }
       }
+      // Open on the household just joined: one picked earlier in the switcher
+      // would otherwise still be the active one. The switcher's list was read
+      // on this page a moment ago, before the join, so read it again.
+      setActiveHouseholdId(null);
+      void queryClient.invalidateQueries({ queryKey: ['me', 'households'] });
       navigate('/');
     },
     onError: (err) => {

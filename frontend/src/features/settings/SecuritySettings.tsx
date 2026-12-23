@@ -141,6 +141,9 @@ export function SecuritySettings() {
 
             {mode === 'enrolling' && (
               <TotpEnrollment
+                onVerified={() =>
+                  queryClient.setQueryData<MfaStatus>(STATUS_KEY, { totp: { enabled: true } })
+                }
                 onDone={() => settle({ totp: { enabled: true } }, 'enabled')}
                 onCancel={() => setMode('idle')}
               />
@@ -210,7 +213,16 @@ type EnrollStep = 'password' | 'scan' | 'done';
  * Setup, in three steps. The secret lives only in this component's state, from
  * the setup response until the flow closes; it is never written to storage.
  */
-function TotpEnrollment({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+function TotpEnrollment({
+  onVerified,
+  onDone,
+  onCancel,
+}: {
+  /** The code was accepted: it is on now, whether or not Done is ever tapped. */
+  onVerified: () => void;
+  onDone: () => void;
+  onCancel: () => void;
+}) {
   const { t } = useTranslation();
   const email = useAuthStore((s) => s.user?.email ?? '');
   const [step, setStep] = useState<EnrollStep>('password');
@@ -250,6 +262,7 @@ function TotpEnrollment({ onDone, onCancel }: { onDone: () => void; onCancel: ()
       setSecret(null);
       setCode('');
       setStep('done');
+      onVerified();
     },
     onError: (error) => {
       setCode('');

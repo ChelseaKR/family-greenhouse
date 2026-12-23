@@ -193,7 +193,7 @@ export class ChatTurnDeadlineError extends Error {
  * schemas serialize to 5,061, together roughly 2,050 tokens — barely half the
  * minimum. (The date rule added for #889 takes the system prompt to 2,916
  * bytes, about 100 tokens more, and the treatment-strength rule for #892 to
- * about 3,175; the conclusion is unchanged.) A breakpoint
+ * about 3,175, and the how-often rule to about 3,620; the conclusion is unchanged.) A breakpoint
  * there would have looked like a fix, changed nothing, and reported nothing.
  *
  * So the breakpoint goes on the LAST content block of the LAST message. The
@@ -250,11 +250,16 @@ function buildPayload(args: InvokeChatModelArgs): Record<string, unknown> {
     max_tokens: args.maxOutputTokens ?? 1024,
     system: args.system,
     messages: withCacheBreakpoint(args.messages, args.uncachedContext),
-    tools: args.tools.map((t) => ({
-      name: t.name,
-      description: t.description,
-      input_schema: t.input_schema,
-    })),
+    // Left out rather than sent empty: the guard's rewrite call offers none.
+    ...(args.tools.length > 0
+      ? {
+          tools: args.tools.map((t) => ({
+            name: t.name,
+            description: t.description,
+            input_schema: t.input_schema,
+          })),
+        }
+      : {}),
   };
 }
 

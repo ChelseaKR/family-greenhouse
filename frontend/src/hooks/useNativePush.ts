@@ -54,7 +54,16 @@ export function useNativePush() {
       .then(setPermission)
       .catch(() => setPermission(null));
   }, [offered]);
-  useEffect(refreshPermission, [refreshPermission]);
+  useEffect(() => {
+    refreshPermission();
+    // A person who said no is sent to the phone's own Settings; read the
+    // answer again when they come back, or Turn on stays disabled.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refreshPermission();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [refreshPermission]);
 
   const scope = { id: `notification-preferences:${householdId ?? 'none'}` };
 

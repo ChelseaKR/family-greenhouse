@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
@@ -33,8 +33,25 @@ function matchPerenual(results: PerenualSpeciesSummary[] | undefined, val: strin
 }
 
 /**
+ * iPhone and iPad WebKit (the app, Safari, and every other browser there),
+ * which alone knows this property.
+ *
+ * Its datalist is a system menu that opens over the page on focus, and it gets
+ * in the way of typing. Measured in the iPhone app in the simulator (iOS 26.5):
+ * three taps on the on-screen keyboard while it was open entered no letter at
+ * all (all three without it), and each change of its options could stop the
+ * page from painting for seconds. So there the suggestions are a list in the
+ * page instead.
+ */
+function datalistBlocksTyping(): boolean {
+  return typeof CSS !== 'undefined' && CSS.supports?.('-webkit-touch-callout', 'none') === true;
+}
+
+/**
  * Free-text species input backed by the native <datalist> element. Browsers
- * render their own dropdown UI and handle keyboard nav + a11y.
+ * render their own dropdown UI and handle keyboard nav + a11y. On iPhone and
+ * iPad the same suggestions are an ARIA combobox list under the field (see
+ * datalistBlocksTyping), shown once there is something typed.
  *
  * Suggestions come from two sources:
  *  - The static catalog (`utils/species`) — instant, offline, ~245 entries.
@@ -129,14 +146,76 @@ export function SpeciesCombobox({
     return out;
   }, [value, perenual, debouncedQuery]);
 
+  const [inPage] = useState(datalistBlocksTyping);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const suggestions = inPage && open && value.trim() ? merged : [];
+  const listOpen = suggestions.length > 0;
+  const optionId = (index: number) => `${listId}-${index}`;
+
+  /** `picked`: the row that was chosen, when it was (two can share a species). */
+  const change = (next: string, picked?: SpeciesEntry) => {
+    onChange(next);
+    if (onPick) {
+      const isExact = (entry: SpeciesEntry) =>
+        entry.scientific.toLowerCase() === next.toLowerCase() ||
+        entry.common.toLowerCase() === next.toLowerCase();
+      const exact =
+        picked && speciesCatalog.includes(picked) ? picked : speciesCatalog.find(isExact);
+      if (exact) onPick(exact);
+    }
+    if (onPerenualPick) {
+      // Pass the id when we recognize the value, otherwise null so a
+      // user backspacing away from a known species clears the link.
+      // `perenual` here is almost always stale (debounced 300ms behind
+      // `next`) — the effect above re-checks once fresh results land.
+      onPerenualPick(matchPerenual(perenual?.results, next));
+    }
+  };
+
+  const close = () => {
+    setOpen(false);
+    setActive(-1);
+  };
+
+  const choose = (entry: SpeciesEntry) => {
+    change(entry.scientific, entry);
+    close();
+  };
+
+  const moveTo = (index: number) => {
+    setActive(index);
+    document.getElementById(optionId(index))?.scrollIntoView?.({ block: 'nearest' });
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (!listOpen) {
+      if (e.key !== 'ArrowDown') return;
+      setOpen(true);
+    } else if (e.key === 'ArrowDown') {
+      moveTo((active + 1) % suggestions.length);
+    } else if (e.key === 'ArrowUp') {
+      moveTo(active <= 0 ? suggestions.length - 1 : active - 1);
+    } else if (e.key === 'Enter' && suggestions[active]) {
+      choose(suggestions[active]);
+    } else if (e.key === 'Escape') {
+      // Closes the list only, not the dialog the field may be in.
+      e.stopPropagation();
+      close();
+    } else {
+      return;
+    }
+    e.preventDefault();
+  };
+
   return (
-    <div>
+    <div className={inPage ? 'relative' : undefined}>
       <label htmlFor={id} className="label">
         {label}
       </label>
       <input
         id={id}
-        list={listId}
+        list={inPage ? undefined : listId}
         type="text"
         autoComplete="off"
         spellCheck={false}
@@ -144,42 +223,76 @@ export function SpeciesCombobox({
         placeholder={placeholder}
         value={value}
         onChange={(e) => {
-          const next = e.target.value;
-          onChange(next);
-          if (onPick) {
-            const exact = speciesCatalog.find(
-              (entry) =>
-                entry.scientific.toLowerCase() === next.toLowerCase() ||
-                entry.common.toLowerCase() === next.toLowerCase()
-            );
-            if (exact) onPick(exact);
-          }
-          if (onPerenualPick) {
-            // Pass the id when we recognize the value, otherwise null so a
-            // user backspacing away from a known species clears the link.
-            // `perenual` here is almost always stale (debounced 300ms behind
-            // `next`) — the effect above re-checks once fresh results land.
-            onPerenualPick(matchPerenual(perenual?.results, next));
-          }
+          setOpen(true);
+          setActive(-1);
+          change(e.target.value);
         }}
+        {...(inPage && {
+          role: 'combobox',
+          'aria-autocomplete': 'list' as const,
+          'aria-expanded': listOpen,
+          'aria-controls': listOpen ? listId : undefined,
+          'aria-activedescendant': suggestions[active] ? optionId(active) : undefined,
+          onKeyDown: handleKeyDown,
+          onBlur: close,
+        })}
         aria-invalid={!!error}
         aria-describedby={error ? errorId : helperText ? helperId : undefined}
       />
-      <datalist id={listId}>
-        {merged.map((entry) => (
-          // The visible label is the scientific name (the canonical value we
-          // store); the `label` attribute lets browsers like Firefox render
-          // the common name beside it.
-          // The catalog can hold two entries with the same scientific name
-          // (e.g. "Bell pepper" / "Hot pepper" are both Capsicum annuum), so
-          // the key needs the common name too to stay unique.
-          <option
-            key={`${entry.scientific}|${entry.common}`}
-            value={entry.scientific}
-            label={entry.common}
-          />
-        ))}
-      </datalist>
+      {inPage ? (
+        <>
+          <p className="sr-only" role="status">
+            {listOpen ? t('plants.speciesSuggestions', { count: suggestions.length }) : ''}
+          </p>
+          {listOpen && (
+            <div
+              id={listId}
+              role="listbox"
+              aria-label={label}
+              className="absolute inset-x-0 z-10 mt-1 max-h-60 overflow-y-auto rounded-lg border border-primary-200 bg-white py-1 shadow-lg"
+            >
+              {suggestions.map((entry, index) => (
+                // The keyboard is the input's (aria-activedescendant), so an
+                // option takes no focus of its own.
+                // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+                <div
+                  tabIndex={-1}
+                  key={`${entry.scientific}|${entry.common}`}
+                  id={optionId(index)}
+                  role="option"
+                  aria-selected={index === active}
+                  className={clsx(
+                    'flex min-h-touch cursor-pointer flex-col justify-center px-3 py-1.5',
+                    index === active && 'bg-primary-100'
+                  )}
+                  // Keeps focus, and so the keyboard, in the field.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => choose(entry)}
+                >
+                  <span className="text-base text-gray-900">{entry.scientific}</span>
+                  <span className="text-xs text-gray-600">{entry.common}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <datalist id={listId}>
+          {merged.map((entry) => (
+            // The visible label is the scientific name (the canonical value we
+            // store); the `label` attribute lets browsers like Firefox render
+            // the common name beside it.
+            // The catalog can hold two entries with the same scientific name
+            // (e.g. "Bell pepper" / "Hot pepper" are both Capsicum annuum), so
+            // the key needs the common name too to stay unique.
+            <option
+              key={`${entry.scientific}|${entry.common}`}
+              value={entry.scientific}
+              label={entry.common}
+            />
+          ))}
+        </datalist>
+      )}
       {error ? (
         <p id={errorId} className="error-message">
           {error}

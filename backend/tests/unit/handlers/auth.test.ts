@@ -56,8 +56,8 @@ function buildEvent(overrides: Partial<APIGatewayProxyEvent> = {}): APIGatewayPr
 const ctx = {} as Context;
 
 class CognitoError extends Error {
-  constructor(name: string) {
-    super(name);
+  constructor(name: string, message = name) {
+    super(message);
     this.name = name;
   }
 }
@@ -268,6 +268,63 @@ describe('auth handler', () => {
     });
   });
 
+  describe('answers Cognito gives that used to read "Internal Server Error"', () => {
+    const confirmBody = JSON.stringify({ email: 'a@b.com', code: '123456' });
+
+    it('says an account is already confirmed when the first answer was lost', async () => {
+      const { cognito } = await import('../../../src/utils/cognito.js');
+      const { confirmEmail } = await import('../../../src/handlers/auth/handler.js');
+      vi.mocked(cognito.send).mockRejectedValueOnce(
+        new CognitoError(
+          'NotAuthorizedException',
+          'User cannot be confirmed. Current status is CONFIRMED'
+        )
+      );
+      const res = (await confirmEmail(
+        buildEvent({ body: confirmBody }),
+        ctx,
+        () => {}
+      )) as APIGatewayProxyResult;
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toMatch(/already confirmed/i);
+    });
+
+    it.each(['LimitExceededException', 'TooManyFailedAttemptsException'])(
+      'asks the person to wait after %s, on every step that takes a code or password',
+      async (name) => {
+        const { cognito } = await import('../../../src/utils/cognito.js');
+        const auth = await import('../../../src/handlers/auth/handler.js');
+        vi.mocked(cognito.send).mockRejectedValue(new CognitoError(name));
+        const results = (await Promise.all([
+          auth.confirmEmail(buildEvent({ body: confirmBody }), ctx, () => {}),
+          auth.resetPassword(
+            buildEvent({
+              body: JSON.stringify({
+                email: 'a@b.com',
+                code: '123456',
+                newPassword: 'Password1234',
+              }),
+            }),
+            ctx,
+            () => {}
+          ),
+          auth.changePassword(
+            buildEvent({
+              headers: { 'x-cognito-access-token': 'access-token' },
+              body: JSON.stringify({ oldPassword: 'wrong', newPassword: 'Password1234' }),
+            }),
+            ctx,
+            () => {}
+          ),
+        ])) as APIGatewayProxyResult[];
+        for (const res of results) {
+          expect(res.statusCode).toBe(429);
+          expect(res.body).toMatch(/please wait before trying again/i);
+        }
+      }
+    );
+  });
+
   describe('login', () => {
     it('returns user + tokens on success', async () => {
       const { cognito } = await import('../../../src/utils/cognito.js');
@@ -343,6 +400,8 @@ describe('auth handler', () => {
 
       expect(res.statusCode).toBe(401);
       expect(res.body).toMatch(/confirm your email/i);
+      // The sign-in page reads this to open the code entry.
+      expect(JSON.parse(res.body).details).toEqual({ code: 'EMAIL_NOT_CONFIRMED' });
     });
   });
 

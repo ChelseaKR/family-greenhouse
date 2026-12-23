@@ -223,3 +223,31 @@ describe('the product analytics opt-out in the iOS app', () => {
     expect(web.on.optedOut).toBe(false);
   });
 });
+
+describe('push permission changed in the iPhone Settings app', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('offers Turn on again when the person comes back, without leaving the page', async () => {
+    vi.stubEnv('VITE_NATIVE_PUSH_ENABLED', 'true');
+    inTheApp(true);
+    const { getNativePushPermission } = await import('@/services/nativePush');
+    const { notificationService } = await import('@/services/notificationService');
+    vi.mocked(getNativePushPermission).mockResolvedValue('denied');
+    const stored = prefs({
+      devicePush: { ios: true, android: true },
+    } as Partial<NotificationPreferences>);
+    vi.mocked(notificationService.getPreferences).mockResolvedValue(stored);
+    vi.mocked(notificationService.updatePreferences).mockResolvedValue(stored);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <NotificationSettings />
+      </QueryClientProvider>
+    );
+    const button = await screen.findByRole('button', { name: /^turn on/i });
+    await waitFor(() => expect(button).toBeDisabled());
+
+    vi.mocked(getNativePushPermission).mockResolvedValue('granted');
+    document.dispatchEvent(new Event('visibilitychange'));
+    await waitFor(() => expect(button).toBeEnabled());
+  });
+});

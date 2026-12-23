@@ -149,6 +149,19 @@ describe('invokeChatModel (Bedrock wrapper)', () => {
     expect(body.messages[1].content[1].cache_control).toEqual({ type: 'ephemeral' });
   });
 
+  it('leaves tools out of the payload when a call offers none', async () => {
+    bedrockSend.mockResolvedValueOnce(modelResponse());
+    const invokeChatModel = await subject();
+
+    await invokeChatModel({
+      system: 's',
+      messages: [{ role: 'user', content: [{ type: 'text', text: 'hi' }] }],
+      tools: [],
+    });
+
+    expect(JSON.parse(lastCommandInput().body)).not.toHaveProperty('tools');
+  });
+
   it('does not put a breakpoint after system and tools, where it would never cache', async () => {
     // The static prefix is ~2,050 tokens (2,540 bytes of system prompt plus
     // 5,061 of tool schemas) and Haiku 4.5's minimum cacheable prefix is 4,096.

@@ -208,6 +208,14 @@ export function ConfirmEmailPage() {
           >
             {isResending ? t('auth.sending') : t('auth.resendCode')}
           </button>
+          {/* An account that is already confirmed is told so here, and has
+              nowhere else to go. */}
+          <span className="mt-3 block">
+            {t('auth.existingAccount')}{' '}
+            <Link to={loginHref} className="font-medium text-primary-700 hover:text-primary-600">
+              {t('auth.signInButton')}
+            </Link>
+          </span>
         </>
       }
     >

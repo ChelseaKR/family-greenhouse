@@ -534,16 +534,22 @@ sweep up answers it merely didn't recognize. `chat_grounding_blocked` is also
 emitted by the household-coverage check on the Sprout path — a block is a block
 wherever it happened, and `blockedOn` says which:
 
-| event                       | meaning                                                                                       |
-| --------------------------- | --------------------------------------------------------------------------------------------- |
-| `chat_grounding_checked`    | verified: ≥1 quantitative or pet-safety claim checked, all traced to a retrieved span/verdict |
-| `chat_grounding_unverified` | the guard checked nothing it can vouch for; the answer was still returned                     |
-| `chat_grounding_blocked`    | a recognized claim was unsupported; the answer was replaced                                   |
+| event                            | meaning                                                                                       |
+| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| `chat_grounding_checked`         | verified: ≥1 quantitative or pet-safety claim checked, all traced to a retrieved span/verdict |
+| `chat_grounding_unverified`      | the guard checked nothing it can vouch for; the answer was still returned                     |
+| `chat_grounding_blocked`         | a recognized claim was unsupported; the answer was replaced                                   |
+| `chat_grounding_recovered`       | a figure was unsupported; one rewrite passed the checks and was returned instead              |
+| `chat_grounding_recovery_failed` | the rewrite call errored or timed out; `chat_grounding_blocked` follows for the same turn     |
 
 Every event carries `claimsChecked` (quantitative) and `safetyClaimsChecked`
 (categorical pet-safety claims, [ADR 0011](adr/0011-categorical-pet-safety-claims-block.md)).
 `chat_grounding_blocked` additionally carries `blockedOn` (`safety` |
 `quantitative` | `household-coverage`) and `ungroundedSafetyClaimCount`.
+On the RAG path it also carries `recovery`: `not-attempted` (never eligible, for
+example pet safety or a treatment dose, or too little time or allowance left),
+`failed` (the rewrite call errored or was cut off) or `rejected` (the rewrite
+did not pass the checks).
 
 `household-coverage` is the Sprout path, not the RAG one
 ([ADR 0026](adr/0026-household-counts-over-a-partial-payload-block.md)): an

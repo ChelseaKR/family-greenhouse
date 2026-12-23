@@ -2,9 +2,7 @@
   "common": {
     "cancel": "Cancel",
     "save": "Save",
-    "delete": "Delete",
     "edit": "Edit",
-    "add": "Add",
     "done": "Done",
     "loading": "Loading…",
     "skipToMain": "Skip to main content",
@@ -13,7 +11,6 @@
     "close": "Close",
     "shareLink": "Share link",
     "yes": "Yes",
-    "no": "No",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "yesterday": "Yesterday",
@@ -381,7 +378,6 @@
     "blog": "Blog",
     "pricing": "Plans",
     "openMenu": "Open site menu",
-    "tryApp": "Try the app",
     "siteNavLabel": "Site",
     "homeLabel": "Family Greenhouse, {{tagline}}, home"
   },
@@ -412,7 +408,6 @@
     "registerSubtitle": "Free for one home, everyone in it and up to 8 plants. No credit card. Your household starts with 14 days of Garden.",
     "guidePlantNext": "Next: add your {{name}} and pick when you last watered it.",
     "fullName": "Full name",
-    "confirmPassword": "Confirm password",
     "showPassword": "Show password",
     "nameMin": "Name must be at least 2 characters",
     "nameMax": "Name must be 100 characters or fewer",
@@ -1165,6 +1160,8 @@
       "stockPhotoAlt": "Stock photo for {{name}}"
     },
     "speciesPlaceholder": "e.g. Monstera deliciosa",
+    "speciesSuggestions_one": "{{count}} suggestion",
+    "speciesSuggestions_other": "{{count}} suggestions",
     "addedWithTasks_one": "{{name}} added with {{count}} care task",
     "addedWithTasks_other": "{{name}} added with {{count}} care tasks",
     "addedToast": "{{name}} added",
@@ -2012,7 +2009,6 @@
       "trash": "Trash",
       "kiosk": "Wall display",
       "account": "Account",
-      "help": "Help",
       "plantTags": "Plant tags",
       "refer": "Refer a friend",
       "security": "Security",
@@ -2182,7 +2178,6 @@
     "refer": {
       "title": "Refer a friend",
       "description": "Invite someone new to Family Greenhouse. When they start their own household with your link, you both get a free month of Garden.",
-      "loading": "Loading your referral link…",
       "loadError": "Couldn't load your referral info. Try again in a moment.",
       "linkLabel": "Your referral link",
       "copyButton": "Copy link",
@@ -2336,9 +2331,7 @@
     "turnOff": "Turn off",
     "deniedHint": "Notifications are off for Family Greenhouse in your phone’s Settings. Turn them on there, then come back here.",
     "deniedError": "Your phone didn’t allow notifications. Turn them on for Family Greenhouse in your phone’s Settings, then try again.",
-    "registerTimeout": "We couldn’t turn on notifications in time. Try again.",
-    "enabled": "Notifications are on for this phone.",
-    "disabled": "Notifications are off for this phone."
+    "registerTimeout": "We couldn’t turn on notifications in time. Try again."
   },
   "notifications": {
     "title": "Notifications",
@@ -2498,7 +2491,8 @@
     "locationTooLong": "Location is too long",
     "notesTooLong": "Notes are too long",
     "tooManyTags": "Too many tags",
-    "frequencyMin": "Frequency must be at least 1 day"
+    "frequencyMin": "Frequency must be at least 1 day",
+    "frequencyRange": "Enter a number of days from 1 to 365"
   },
   "commandPalette": {
     "title": "Search plants and tasks",
@@ -3404,8 +3398,7 @@
       "legal": "Legal",
       "contact": "Contact",
       "plantCareGuides": "Plant care guides",
-      "petSafeChecker": "Pet-safe plant checker",
-      "copyright": "© {{year}} Family Greenhouse. All rights reserved."
+      "petSafeChecker": "Pet-safe plant checker"
     }
   },
   "footer": {
@@ -3594,6 +3587,7 @@
     "purchased": "Thank you. {{plan}} is on for this household.",
     "pending": "The purchase is waiting for approval. The plan turns on once the App Store confirms it.",
     "failed": "The purchase didn’t finish. Try again in a moment.",
+    "unconfirmed": "Your purchase went through, but we couldn’t turn the plan on yet. You don’t need to buy it again. Tap Restore purchases in a moment.",
     "unavailable": "Purchases aren’t available in the app right now.",
     "restored": "Restored. {{plan}} is on for this household.",
     "nothingToRestore": "No App Store subscription was found for this Apple ID.",

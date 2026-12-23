@@ -19,6 +19,7 @@ import {
   type PaidPlanId,
   type PurchaseRefusalCode,
   type RestoreOutcome,
+  type StoreProductsByCadence,
 } from '@/services/appStorePurchases';
 
 /**
@@ -47,6 +48,12 @@ const PAID: PaidPlanId[] = ['garden', 'greenhouse'];
  *  (ADR 0042, "Yearly first"). The App Store list has no toggle, so leading
  *  with the yearly row is its equivalent of the website's default. */
 const CADENCES: AppStoreCadence[] = ['year', 'month'];
+
+/** Every product this app sells came back. The App Store can answer with only
+ *  some of them, or none, and that answer must not be kept as if complete. */
+function isComplete(products: StoreProductsByCadence | undefined): boolean {
+  return !!products?.month.garden && !!products.month.greenhouse && !!products.year.garden;
+}
 
 interface Purchase {
   plan: PaidPlanId;
@@ -87,6 +94,8 @@ function refusalKey(code: PurchaseRefusalCode): string {
 interface Message {
   variant: 'success' | 'error' | 'info';
   text: string;
+  /** Only true until the plan is on, so it goes away once it is. */
+  untilActive?: boolean;
 }
 
 interface AppStorePlansProps {
@@ -133,13 +142,17 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
   const products = useQuery({
     queryKey: ['app-store-products'],
     queryFn: loadStoreProducts,
-    staleTime: 10 * 60_000,
+    staleTime: (query) => (isComplete(query.state.data) ? 10 * 60_000 : 0),
     retry: 1,
+    // StoreKit answers for itself. The default would hold the query and the
+    // two mutations below, spinning, until the device is back online.
+    networkMode: 'always',
   });
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['subscription'] });
 
   const buy = useMutation({
+    networkMode: 'always',
     mutationFn: ({ plan, interval }: Purchase) => buyPlan(plan, interval),
     onMutate: () => setMessage(null),
     onSuccess: (outcome: BuyOutcome, { plan }) => {
@@ -149,7 +162,10 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
           void refresh();
           return;
         case 'pending':
-          setMessage({ variant: 'info', text: t('appStore.pending') });
+          setMessage({ variant: 'info', text: t('appStore.pending'), untilActive: true });
+          return;
+        case 'unconfirmed':
+          setMessage({ variant: 'info', text: t('appStore.unconfirmed'), untilActive: true });
           return;
         case 'cancelled':
           return;
@@ -167,6 +183,7 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
   });
 
   const restore = useMutation({
+    networkMode: 'always',
     mutationFn: restorePurchases,
     onMutate: () => setMessage(null),
     onSuccess: (outcome: RestoreOutcome) => {
@@ -183,6 +200,8 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
         case 'nothing':
           setMessage({ variant: 'info', text: t('appStore.nothingToRestore') });
           return;
+        case 'cancelled':
+          return;
         case 'refused':
           setMessage({ variant: 'info', text: t(refusalKey(outcome.code)) });
           return;
@@ -191,6 +210,13 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
       }
     },
   });
+
+  const manage = async () => {
+    setMessage(null);
+    if (!(await openManageSubscriptions())) {
+      setMessage({ variant: 'error', text: t('appStore.restoreFailed') });
+    }
+  };
 
   const appStore = subscription?.appStore;
   const appStoreActive = appStore?.state === 'active';
@@ -207,7 +233,7 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
             date: formatDate(appStore.expiresAt),
           })}
         </p>
-        <Button variant="secondary" onClick={() => void openManageSubscriptions()}>
+        <Button variant="secondary" onClick={() => void manage()}>
           {t('appStore.manage')}
         </Button>
       </div>
@@ -229,12 +255,24 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
     );
   } else if (
     !products.data ||
-    PAID.every((p) => CADENCES.every((cadence) => !products.data[cadence][p]))
+    PAID.filter((p) => RANK[p] > RANK[includedUpTo]).every((p) =>
+      CADENCES.every((cadence) => !products.data[cadence][p])
+    )
   ) {
     body = (
-      <p className="mt-4 text-sm text-gray-600" data-testid="app-store-products-unavailable">
-        {t('appStore.productsUnavailable')}
-      </p>
+      <div className="mt-4 space-y-3">
+        <p className="text-sm text-gray-600" data-testid="app-store-products-unavailable">
+          {t('appStore.productsUnavailable')}
+        </p>
+        <Button
+          variant="secondary"
+          onClick={() => void products.refetch()}
+          isLoading={products.isFetching}
+          disabled={products.isFetching}
+        >
+          {t('common.retry')}
+        </Button>
+      </div>
     );
   } else {
     // One row per product the App Store returned, tier by tier and the
@@ -303,7 +341,7 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
   return (
     <Card>
       <CardHeader title={t('appStore.title')} description={t('appStore.description')} />
-      {message && (
+      {message && !(message.untilActive && appStoreActive) && (
         <Alert variant={message.variant} className="mt-4">
           <p>{message.text}</p>
         </Alert>

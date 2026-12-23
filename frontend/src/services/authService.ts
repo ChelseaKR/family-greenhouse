@@ -1,4 +1,5 @@
-import { api } from './api';
+import { api, refreshSession } from './api';
+import { jwtIsExpired } from '@/lib/jwtExpiry';
 import { User, useAuthStore } from '@/store/authStore';
 
 export interface LoginCredentials {
@@ -53,6 +54,20 @@ export interface ResetPasswordData {
   email: string;
   code: string;
   newPassword: string;
+}
+
+/**
+ * The Cognito access token header, refreshed first when the session's hour is
+ * up. The api interceptor never retries a 401 from `/auth/*`, so without this
+ * an app left open past the hour refused a new name or password. Asked ahead
+ * of the request rather than after a 401: `/auth/change-password` also answers
+ * 401 for a wrong password, and repeating that would spend a second attempt.
+ */
+async function freshAccessTokenHeader(): Promise<Record<string, string>> {
+  const { idToken } = useAuthStore.getState();
+  if (idToken && jwtIsExpired(idToken)) await refreshSession().catch(() => undefined);
+  const { accessToken } = useAuthStore.getState();
+  return accessToken ? { 'X-Cognito-Access-Token': accessToken } : {};
 }
 
 export const authService = {
@@ -148,22 +163,16 @@ export const authService = {
   },
 
   async changePassword(data: { oldPassword: string; newPassword: string }): Promise<void> {
-    const accessToken = useAuthStore.getState().accessToken;
-    await api.post('/auth/change-password', data, {
-      headers: accessToken ? { 'X-Cognito-Access-Token': accessToken } : {},
-    });
+    await api.post('/auth/change-password', data, { headers: await freshAccessTokenHeader() });
   },
 
   async updateProfile(data: {
     name: string;
   }): Promise<{ id: string; email: string; name: string }> {
-    const accessToken = useAuthStore.getState().accessToken;
     const response = await api.patch<{ id: string; email: string; name: string }>(
       '/auth/me',
       data,
-      {
-        headers: accessToken ? { 'X-Cognito-Access-Token': accessToken } : {},
-      }
+      { headers: await freshAccessTokenHeader() }
     );
     return response.data;
   },

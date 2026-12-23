@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { http, HttpResponse } from 'msw';
 import { server } from '../../msw/server';
@@ -254,6 +254,130 @@ describe('AppStorePlans', () => {
     plugin.getProducts.mockResolvedValue([]);
     renderUi(<AppStorePlans subscription={seedling} isAdmin planNames={NAMES} />);
     expect(await screen.findByTestId('app-store-products-unavailable')).toBeInTheDocument();
+  });
+
+  it('can ask the App Store again after it returned nothing', async () => {
+    plugin.getProducts.mockResolvedValueOnce([]);
+    renderUi(<AppStorePlans subscription={seedling} isAdmin planNames={NAMES} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('$5.49 a month')).toBeInTheDocument();
+  });
+
+  it('asks again on the next visit when only some products came back', async () => {
+    const queryClient = new QueryClient();
+    const card = (
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <AppStorePlans subscription={seedling} isAdmin planNames={NAMES} />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+    const yearly = {
+      ...STORE_PRODUCTS[0],
+      id: 'net.familygreenhouse.app.garden.yearly',
+      displayPrice: '$26.99',
+    };
+    plugin.getProducts.mockResolvedValueOnce([STORE_PRODUCTS[0]]);
+    const first = render(card);
+    expect(await screen.findByText('$5.49 a month')).toBeInTheDocument();
+    first.unmount();
+    plugin.getProducts.mockResolvedValue([...STORE_PRODUCTS, yearly]);
+    const second = render(card);
+    expect(await screen.findByText('$26.99 a year')).toBeInTheDocument();
+    second.unmount();
+    // Every product is here now, so a third visit uses what was read.
+    const calls = plugin.getProducts.mock.calls.length;
+    render(card);
+    expect(await screen.findByText('$26.99 a year')).toBeInTheDocument();
+    expect(plugin.getProducts).toHaveBeenCalledTimes(calls);
+  });
+
+  it('says so, not an empty card, when nothing above the household’s plan came back', async () => {
+    plugin.getProducts.mockResolvedValue([STORE_PRODUCTS[0]]);
+    const lifetime = { planId: 'garden', lifetimePlanId: 'garden' } as SubscriptionState;
+    renderUi(<AppStorePlans subscription={lifetime} isAdmin planNames={NAMES} />);
+    expect(await screen.findByTestId('app-store-products-unavailable')).toBeInTheDocument();
+  });
+
+  it('never waits forever for prices or a purchase while offline', async () => {
+    onlineManager.setOnline(false);
+    try {
+      plugin.getProducts.mockRejectedValue(new Error('offline'));
+      renderUi(<AppStorePlans subscription={seedling} isAdmin planNames={NAMES} />);
+      // One automatic retry comes first, a second later.
+      expect(
+        await screen.findByTestId('app-store-products-unavailable', {}, { timeout: 4000 })
+      ).toBeInTheDocument();
+      plugin.getProducts.mockResolvedValue(STORE_PRODUCTS);
+      plugin.restore.mockRejectedValue(new Error('offline'));
+      await userEvent.click(screen.getByRole('button', { name: 'Restore purchases' }));
+      expect(await screen.findByText(/Couldn’t reach the App Store/)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      server.use(http.post(`${API}/billing/app-store/purchase-intent`, () => HttpResponse.error()));
+      await userEvent.click(await screen.findByRole('button', { name: 'Subscribe to Garden' }));
+      expect(await screen.findByText(/The purchase didn’t finish/)).toBeInTheDocument();
+    } finally {
+      onlineManager.setOnline(true);
+    }
+  });
+
+  const active = {
+    planId: 'seedling',
+    appStore: {
+      planId: 'garden',
+      productId: 'net.familygreenhouse.app.garden.monthly',
+      expiresAt: '2999-01-01T00:00:00.000Z',
+      environment: 'Production',
+      state: 'active',
+    },
+  } as SubscriptionState;
+
+  it('drops "waiting for approval" once the plan is on', async () => {
+    server.use(
+      http.post(`${API}/billing/app-store/purchase-intent`, () =>
+        HttpResponse.json({ productId: STORE_PRODUCTS[0].id, appAccountToken: 't' })
+      )
+    );
+    plugin.purchase.mockResolvedValue({ status: 'pending' });
+    const queryClient = new QueryClient();
+    const card = (subscription: SubscriptionState) => (
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <AppStorePlans subscription={subscription} isAdmin planNames={NAMES} />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+    const view = render(card(seedling));
+    await userEvent.click(await screen.findByRole('button', { name: 'Subscribe to Garden' }));
+    expect(await screen.findByText(/waiting for approval/)).toBeInTheDocument();
+    view.rerender(card(active));
+    expect(screen.getByTestId('app-store-active')).toBeInTheDocument();
+    expect(screen.queryByText(/waiting for approval/)).not.toBeInTheDocument();
+  });
+
+  it('says the payment went through when only the server could not be reached', async () => {
+    server.use(
+      http.post(`${API}/billing/app-store/purchase-intent`, () =>
+        HttpResponse.json({ productId: STORE_PRODUCTS[0].id, appAccountToken: 't' })
+      ),
+      http.post(`${API}/billing/app-store/transactions`, () => HttpResponse.error())
+    );
+    plugin.purchase.mockResolvedValue({
+      status: 'purchased',
+      signedTransaction: 'jws',
+      transactionId: '9',
+    });
+    renderUi(<AppStorePlans subscription={seedling} isAdmin planNames={NAMES} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Subscribe to Garden' }));
+    expect(await screen.findByText(/Your purchase went through/)).toBeInTheDocument();
+    expect(screen.queryByText(/The purchase didn’t finish/)).not.toBeInTheDocument();
+  });
+
+  it('says so when Apple’s Manage subscription sheet does not open', async () => {
+    plugin.manageSubscriptions.mockRejectedValue(new Error('MANAGE_FAILED'));
+    renderUi(<AppStorePlans subscription={active} isAdmin planNames={NAMES} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Manage subscription' }));
+    expect(await screen.findByText(/Couldn’t reach the App Store/)).toBeInTheDocument();
   });
 });
 

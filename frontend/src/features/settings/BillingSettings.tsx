@@ -258,6 +258,17 @@ export function BillingSettings() {
     catalog: readOutcome(plansQuery),
     plans: plansQuery.data?.plans,
   });
+  // `planId` is Stripe's record, so a household that bought in the iPhone app
+  // still reads `seedling` there (ADR 0041). Name the App Store plan when it is
+  // the higher one, or this card denies the plan the App Store card confirms.
+  const appStorePlanId =
+    subQuery.data?.appStore?.state === 'active' ? subQuery.data.appStore.planId : null;
+  const appStorePlanName =
+    planRead.planId !== null &&
+    appStorePlanId !== null &&
+    planRank(appStorePlanId) > planRank(planRead.planId)
+      ? (plans.find((p) => p.id === appStorePlanId)?.name ?? null)
+      : null;
   // `memberCount` inside is nullable on purpose: the split line below only
   // renders from a real count, never from a placeholder.
   const usage = resolvePlanUsage(subQuery.data);
@@ -531,7 +542,9 @@ export function BillingSettings() {
                       plan: planRead.planName,
                       date: noCardTrialEnds,
                     })
-                  : t('settings.billing.currentPlan', { plan: planRead.planName })}
+                  : t('settings.billing.currentPlan', {
+                      plan: appStorePlanName ?? planRead.planName,
+                    })}
           </p>
         ) : null}
         {/* A trial that does not say when it ends is a surprise charge with

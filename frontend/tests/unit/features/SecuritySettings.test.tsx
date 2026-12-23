@@ -187,6 +187,31 @@ describe('SecuritySettings — enrollment', () => {
     await waitFor(() => expect(status).toHaveFocus());
   });
 
+  it('is on as soon as the code is accepted, even if the person leaves before Done', async () => {
+    securityServer(false);
+    const user = userEvent.setup();
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const page = (
+      <QueryClientProvider client={queryClient}>
+        <SecuritySettings />
+      </QueryClientProvider>
+    );
+    const first = render(page);
+    await user.click(await screen.findByRole('button', { name: /set up an authenticator/i }));
+    await user.type(screen.getByLabelText(/current password/i), 'Password1234');
+    await user.click(screen.getByRole('button', { name: /continue/i }));
+    await user.type(await screen.findByLabelText(/6-digit code from the app/i), '123456');
+    await user.click(screen.getByRole('button', { name: /turn on two-step/i }));
+    await screen.findByRole('button', { name: /^done$/i });
+
+    // Back, or another tab, instead of Done; then Security again.
+    first.unmount();
+    render(page);
+    expect(await screen.findByTestId('totp-status')).toHaveTextContent(
+      /two-step verification is on/i
+    );
+  });
+
   it('cancel returns focus to the setup button', async () => {
     securityServer(false);
     const user = userEvent.setup();
