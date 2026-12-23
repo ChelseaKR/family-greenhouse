@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { Card, CardHeader } from '@/components/Card';
+import { formatDate } from '@/i18n/format';
 import type { PlantLineage, PlantStatus } from '@/services/plantService';
 
 /** Small lifecycle badge, matching the header badges on PlantDetailPage. */
@@ -33,12 +34,6 @@ export function PlantStatusBadge({ status }: { status: PlantStatus }) {
       {t('plants.status.active')}
     </span>
   );
-}
-
-function formatDate(dateString: string): string {
-  const d = new Date(dateString);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 interface PlantLineageCardProps {

@@ -60,7 +60,7 @@ import clsx from 'clsx';
 import { TitleUnderline } from '@/components/brand/TitleUnderline';
 import { completedTaskName, taskTypeLabels, taskTypeStyle } from '@/utils/taskTypeConfig';
 import i18n from '@/i18n';
-import { formatRelativeDay } from '@/i18n/format';
+import { formatDate as formatLocaleDate, formatRelativeDay } from '@/i18n/format';
 import { toast } from '@/store/toastStore';
 import { trashService, TRASH_RETENTION_DAYS } from '@/services/trashService';
 import { PlantImage } from '@/components/PlantImage';
@@ -79,11 +79,8 @@ function formatDate(dateString: string | null): string {
   // so the hardcoded-string scanner never saw this one and it stayed English
   // on a Spanish screen.
   if (!dateString) return i18n.t('common.never');
-  return new Date(dateString).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  // The app's language, not the device's.
+  return formatLocaleDate(dateString);
 }
 
 export function PlantDetailPage() {

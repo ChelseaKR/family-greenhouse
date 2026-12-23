@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { plantService } from '@/services/plantService';
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { useRefreshSignedPhotos } from '@/hooks/useRefreshSignedPhotos';
+import { formatDate } from '@/i18n/format';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
+
+const NUMERIC_DATE = { month: 'numeric' } as const;
 
 interface PhotoTimelineProps {
   plantId: string;
@@ -54,7 +57,7 @@ export function PhotoTimeline({ plantId }: PhotoTimelineProps) {
                 alt={
                   photo.caption ??
                   t('plants.photoTimeline.photoAlt', {
-                    date: new Date(photo.uploadedAt).toLocaleDateString(),
+                    date: formatDate(photo.uploadedAt, NUMERIC_DATE),
                   })
                 }
                 width={128}
@@ -65,7 +68,7 @@ export function PhotoTimeline({ plantId }: PhotoTimelineProps) {
                 onError={refreshSignedPhotos}
               />
               <figcaption className="mt-1 text-xs text-gray-600">
-                {new Date(photo.uploadedAt).toLocaleDateString()}
+                {formatDate(photo.uploadedAt, NUMERIC_DATE)}
               </figcaption>
             </figure>
           </li>
