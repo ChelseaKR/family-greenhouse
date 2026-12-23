@@ -189,10 +189,9 @@ export function SpeciesCombobox({
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowDown' && !listOpen) {
+    if (!listOpen) {
+      if (e.key !== 'ArrowDown') return;
       setOpen(true);
-    } else if (!listOpen) {
-      return;
     } else if (e.key === 'ArrowDown') {
       moveTo((active + 1) % suggestions.length);
     } else if (e.key === 'ArrowUp') {
@@ -224,10 +223,8 @@ export function SpeciesCombobox({
         placeholder={placeholder}
         value={value}
         onChange={(e) => {
-          if (inPage) {
-            setOpen(true);
-            setActive(-1);
-          }
+          setOpen(true);
+          setActive(-1);
           change(e.target.value);
         }}
         {...(inPage && {

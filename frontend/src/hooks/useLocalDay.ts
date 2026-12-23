@@ -4,9 +4,7 @@ const localDay = () => new Date().toDateString();
 
 /** How long until just after the next local midnight. */
 function untilTomorrow(): number {
-  const now = new Date();
-  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  return Math.max(1_000, next.getTime() - now.getTime() + 50);
+  return Math.max(1_000, new Date().setHours(24, 0, 0, 50) - Date.now());
 }
 
 /**

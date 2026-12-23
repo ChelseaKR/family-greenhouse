@@ -2,9 +2,7 @@
   "common": {
     "cancel": "Cancel",
     "save": "Save",
-    "delete": "Delete",
     "edit": "Edit",
-    "add": "Add",
     "done": "Done",
     "loading": "Loading…",
     "skipToMain": "Skip to main content",
@@ -13,7 +11,6 @@
     "close": "Close",
     "shareLink": "Share link",
     "yes": "Yes",
-    "no": "No",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "yesterday": "Yesterday",
@@ -381,7 +378,6 @@
     "blog": "Blog",
     "pricing": "Plans",
     "openMenu": "Open site menu",
-    "tryApp": "Try the app",
     "siteNavLabel": "Site",
     "homeLabel": "Family Greenhouse, {{tagline}}, home"
   },
@@ -412,7 +408,6 @@
     "registerSubtitle": "Free for one home, everyone in it and up to 8 plants. No credit card. Your household starts with 14 days of Garden.",
     "guidePlantNext": "Next: add your {{name}} and pick when you last watered it.",
     "fullName": "Full name",
-    "confirmPassword": "Confirm password",
     "showPassword": "Show password",
     "nameMin": "Name must be at least 2 characters",
     "nameMax": "Name must be 100 characters or fewer",
@@ -2014,7 +2009,6 @@
       "trash": "Trash",
       "kiosk": "Wall display",
       "account": "Account",
-      "help": "Help",
       "plantTags": "Plant tags",
       "refer": "Refer a friend",
       "security": "Security",
@@ -2184,7 +2178,6 @@
     "refer": {
       "title": "Refer a friend",
       "description": "Invite someone new to Family Greenhouse. When they start their own household with your link, you both get a free month of Garden.",
-      "loading": "Loading your referral link…",
       "loadError": "Couldn't load your referral info. Try again in a moment.",
       "linkLabel": "Your referral link",
       "copyButton": "Copy link",
@@ -2338,9 +2331,7 @@
     "turnOff": "Turn off",
     "deniedHint": "Notifications are off for Family Greenhouse in your phone’s Settings. Turn them on there, then come back here.",
     "deniedError": "Your phone didn’t allow notifications. Turn them on for Family Greenhouse in your phone’s Settings, then try again.",
-    "registerTimeout": "We couldn’t turn on notifications in time. Try again.",
-    "enabled": "Notifications are on for this phone.",
-    "disabled": "Notifications are off for this phone."
+    "registerTimeout": "We couldn’t turn on notifications in time. Try again."
   },
   "notifications": {
     "title": "Notifications",
@@ -3407,8 +3398,7 @@
       "legal": "Legal",
       "contact": "Contact",
       "plantCareGuides": "Plant care guides",
-      "petSafeChecker": "Pet-safe plant checker",
-      "copyright": "© {{year}} Family Greenhouse. All rights reserved."
+      "petSafeChecker": "Pet-safe plant checker"
     }
   },
   "footer": {

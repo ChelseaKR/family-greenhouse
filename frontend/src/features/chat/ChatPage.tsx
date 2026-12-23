@@ -154,9 +154,8 @@ export function ChatPage() {
         ANCHOR_GAP_PX
     );
     log.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
-    if (anchor === answer || log.scrollHeight - log.clientHeight >= top) {
-      if (!isSending || streamingText) followRef.current = false;
-    }
+    const reached = anchor === answer || log.scrollHeight - log.clientHeight >= top;
+    if (reached && (!isSending || streamingText)) followRef.current = false;
   }, [messages, isSending, streamingText, error, reduceMotion]);
 
   function appendAssistant(data: SendMessageResponse, displayText: string): void {

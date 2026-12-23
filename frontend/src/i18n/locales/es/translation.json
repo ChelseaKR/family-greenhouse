@@ -2,9 +2,7 @@
   "common": {
     "cancel": "Cancelar",
     "save": "Guardar",
-    "delete": "Eliminar",
     "edit": "Editar",
-    "add": "Añadir",
     "done": "Hecho",
     "loading": "Cargando…",
     "skipToMain": "Saltar al contenido principal",
@@ -13,7 +11,6 @@
     "close": "Cerrar",
     "shareLink": "Compartir enlace",
     "yes": "Sí",
-    "no": "No",
     "today": "Hoy",
     "tomorrow": "Mañana",
     "yesterday": "Ayer",
@@ -394,7 +391,6 @@
     "blog": "Blog",
     "pricing": "Planes",
     "openMenu": "Abrir menú del sitio",
-    "tryApp": "Probar la aplicación",
     "siteNavLabel": "Sitio",
     "homeLabel": "Family Greenhouse, {{tagline}}, inicio"
   },
@@ -425,7 +421,6 @@
     "registerSubtitle": "Gratis para un hogar, todas las personas que vivan en él y hasta 8 plantas. Sin tarjeta de crédito. Tu hogar empieza con 14 días de Garden.",
     "guidePlantNext": "Después: añade tu {{name}} y dinos cuándo fue su último riego.",
     "fullName": "Nombre completo",
-    "confirmPassword": "Confirmar contraseña",
     "showPassword": "Mostrar contraseña",
     "nameMin": "El nombre debe tener al menos 2 caracteres",
     "nameMax": "El nombre debe tener 100 caracteres o menos",
@@ -2078,7 +2073,6 @@
       "trash": "Papelera",
       "kiosk": "Pantalla de pared",
       "account": "Cuenta",
-      "help": "Ayuda",
       "plantTags": "Etiquetas",
       "refer": "Recomendar a un amigo",
       "security": "Seguridad",
@@ -2248,7 +2242,6 @@
     "refer": {
       "title": "Recomendar a un amigo",
       "description": "Invita a alguien nuevo a Family Greenhouse. Cuando empiece su propio hogar con tu enlace, ambos reciben un mes gratis de Garden.",
-      "loading": "Cargando tu enlace de recomendación…",
       "loadError": "No pudimos cargar tu información de recomendaciones. Inténtalo de nuevo en un momento.",
       "linkLabel": "Tu enlace de recomendación",
       "copyButton": "Copiar enlace",
@@ -2402,9 +2395,7 @@
     "turnOff": "Desactivar",
     "deniedHint": "Las notificaciones de Family Greenhouse están desactivadas en los Ajustes del teléfono. Actívalas allí y vuelve aquí.",
     "deniedError": "Tu teléfono no permitió las notificaciones. Actívalas para Family Greenhouse en los Ajustes del teléfono y vuelve a intentarlo.",
-    "registerTimeout": "No pudimos activar las notificaciones a tiempo. Vuelve a intentarlo.",
-    "enabled": "Las notificaciones están activadas en este teléfono.",
-    "disabled": "Las notificaciones están desactivadas en este teléfono."
+    "registerTimeout": "No pudimos activar las notificaciones a tiempo. Vuelve a intentarlo."
   },
   "notifications": {
     "title": "Notificaciones",
@@ -3490,8 +3481,7 @@
       "legal": "Aviso legal",
       "contact": "Contacto",
       "plantCareGuides": "Guías de cuidado de plantas",
-      "petSafeChecker": "Verificador de plantas seguras para mascotas",
-      "copyright": "© {{year}} Family Greenhouse. Todos los derechos reservados."
+      "petSafeChecker": "Verificador de plantas seguras para mascotas"
     }
   },
   "footer": {

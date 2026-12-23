@@ -34,6 +34,9 @@ const buildPlantSchema = (t: ReturnType<typeof useTranslation>['t']) =>
 
 type PlantFormData = z.infer<ReturnType<typeof buildPlantSchema>>;
 
+/** For a field set from code: check it, and count it as something the person typed. */
+const EDITED = { shouldValidate: true, shouldDirty: true };
+
 interface EditPlantModalProps {
   plant: Plant;
   isOpen: boolean;
@@ -198,18 +201,14 @@ export function EditPlantModal({ plant, isOpen, onClose }: EditPlantModalProps) 
 
                   <SpeciesCombobox
                     value={speciesValue}
-                    onChange={(v) =>
-                      setValue('species', v, { shouldValidate: true, shouldDirty: true })
-                    }
+                    onChange={(v) => setValue('species', v, EDITED)}
                     onPerenualPick={setPerenualSpeciesId}
                     error={errors.species?.message}
                   />
 
                   <SpacePicker
                     value={spaceIdValue}
-                    onChange={(spaceId) =>
-                      setValue('spaceId', spaceId, { shouldValidate: true, shouldDirty: true })
-                    }
+                    onChange={(spaceId) => setValue('spaceId', spaceId, EDITED)}
                     error={errors.spaceId?.message}
                   />
 
@@ -243,12 +242,7 @@ export function EditPlantModal({ plant, isOpen, onClose }: EditPlantModalProps) 
                         id="plant-summer-space"
                         label={t('seasonalHomes.summerLabel')}
                         value={summerSpaceIdValue}
-                        onChange={(spaceId) =>
-                          setValue('summerSpaceId', spaceId, {
-                            shouldValidate: true,
-                            shouldDirty: true,
-                          })
-                        }
+                        onChange={(spaceId) => setValue('summerSpaceId', spaceId, EDITED)}
                         error={errors.summerSpaceId?.message}
                         allowCreate={false}
                         emptyLabel={t('seasonalHomes.notSet')}
@@ -257,12 +251,7 @@ export function EditPlantModal({ plant, isOpen, onClose }: EditPlantModalProps) 
                         id="plant-winter-space"
                         label={t('seasonalHomes.winterLabel')}
                         value={winterSpaceIdValue}
-                        onChange={(spaceId) =>
-                          setValue('winterSpaceId', spaceId, {
-                            shouldValidate: true,
-                            shouldDirty: true,
-                          })
-                        }
+                        onChange={(spaceId) => setValue('winterSpaceId', spaceId, EDITED)}
                         error={errors.winterSpaceId?.message}
                         allowCreate={false}
                         emptyLabel={t('seasonalHomes.notSet')}
