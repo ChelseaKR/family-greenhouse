@@ -372,6 +372,13 @@ describe('AppStorePlans', () => {
     expect(await screen.findByText(/Your purchase went through/)).toBeInTheDocument();
     expect(screen.queryByText(/The purchase didn’t finish/)).not.toBeInTheDocument();
   });
+
+  it('says so when Apple’s Manage subscription sheet does not open', async () => {
+    plugin.manageSubscriptions.mockRejectedValue(new Error('MANAGE_FAILED'));
+    renderUi(<AppStorePlans subscription={active} isAdmin planNames={NAMES} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Manage subscription' }));
+    expect(await screen.findByText(/Couldn’t reach the App Store/)).toBeInTheDocument();
+  });
 });
 
 describe('LockedFeature in the iPhone app with App Store purchases on', () => {

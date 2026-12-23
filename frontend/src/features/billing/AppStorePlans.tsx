@@ -211,6 +211,13 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
     },
   });
 
+  const manage = async () => {
+    setMessage(null);
+    if (!(await openManageSubscriptions())) {
+      setMessage({ variant: 'error', text: t('appStore.restoreFailed') });
+    }
+  };
+
   const appStore = subscription?.appStore;
   const appStoreActive = appStore?.state === 'active';
   const { stripeLive, includedUpTo } = paidOutsideAppStore(subscription);
@@ -226,7 +233,7 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
             date: formatDate(appStore.expiresAt),
           })}
         </p>
-        <Button variant="secondary" onClick={() => void openManageSubscriptions()}>
+        <Button variant="secondary" onClick={() => void manage()}>
           {t('appStore.manage')}
         </Button>
       </div>
