@@ -2498,7 +2498,8 @@
     "locationTooLong": "Location is too long",
     "notesTooLong": "Notes are too long",
     "tooManyTags": "Too many tags",
-    "frequencyMin": "Frequency must be at least 1 day"
+    "frequencyMin": "Frequency must be at least 1 day",
+    "frequencyRange": "Enter a number of days from 1 to 365"
   },
   "commandPalette": {
     "title": "Search plants and tasks",

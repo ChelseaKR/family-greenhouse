@@ -113,6 +113,13 @@ describe('the plant page in Spanish', () => {
     expect(screen.queryByText('Never')).not.toBeInTheDocument();
   });
 
+  it('writes the month in Spanish on a device set to English', async () => {
+    renderDetail({ ...PLANT, createdAt: '2026-01-15T12:00:00.000Z' });
+
+    await screen.findByText(/^Vence: /);
+    expect(valueBeside('Añadida')).toHaveTextContent(/ene/);
+  });
+
   it('says "Nunca", not "Never", for last care on the care report', () => {
     render(<CareReportCard plant={PLANT as unknown as PlantWithTasks} />);
 

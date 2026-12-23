@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -8,7 +8,7 @@ import { Button } from '@/components/Button';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { useSpaces } from '@/hooks/useSpaces';
-import { getErrorMessage } from '@/services/api';
+import { failFastSave, saveErrorMessage } from '@/services/failFastSave';
 import { plantService, type Plant } from '@/services/plantService';
 import { plantLocationLabel } from '@/utils/spaces';
 import { toast } from '@/store/toastStore';
@@ -39,20 +39,25 @@ export function MovePlantsDialog({ isOpen, onClose, plant }: MovePlantsDialogPro
     unavailable: spacesUnavailable,
   } = useSpaces({ enabled: isOpen });
 
+  // `plant` is a new object after every refetch of the page behind this
+  // dialog; one arriving mid-choice must not undo the choice.
+  const edited = useRef(false);
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) edited.current = false;
+    if (!isOpen || edited.current) return;
     setSelectedPlants(new Set(plant ? [plant.id] : []));
     setSpaceId(plant?.spaceId ?? '');
     setPlacementNote(plant?.placementNote ?? '');
   }, [isOpen, plant]);
 
   const move = useMutation({
-    mutationFn: () =>
+    ...failFastSave(() =>
       plantService.movePlants({
         plantIds: [...selectedPlants],
         spaceId: spaceId || null,
         placementNote: selectedPlants.size === 1 ? placementNote.trim() || null : null,
-      }),
+      })
+    ),
     onSuccess: (moved) => {
       queryClient.invalidateQueries({ queryKey: ['plants', householdId] });
       queryClient.invalidateQueries({ queryKey: ['tasks', householdId] });
@@ -126,7 +131,7 @@ export function MovePlantsDialog({ isOpen, onClose, plant }: MovePlantsDialogPro
 
                 {move.isError && (
                   <Alert variant="error" className="mt-4">
-                    {getErrorMessage(move.error)}
+                    {saveErrorMessage(move.error)}
                   </Alert>
                 )}
 
@@ -187,7 +192,10 @@ export function MovePlantsDialog({ isOpen, onClose, plant }: MovePlantsDialogPro
                       className="input"
                       value={spaceId}
                       disabled={spacesUnavailable}
-                      onChange={(event) => setSpaceId(event.target.value)}
+                      onChange={(event) => {
+                        edited.current = true;
+                        setSpaceId(event.target.value);
+                      }}
                     >
                       <option value="">{t('spaces.unplaced')}</option>
                       {(['inside', 'outside'] as const).map((environment) => {
@@ -213,7 +221,10 @@ export function MovePlantsDialog({ isOpen, onClose, plant }: MovePlantsDialogPro
                         maxLength={120}
                         value={placementNote}
                         placeholder={t('spaces.placementNotePlaceholder')}
-                        onChange={(event) => setPlacementNote(event.target.value)}
+                        onChange={(event) => {
+                          edited.current = true;
+                          setPlacementNote(event.target.value);
+                        }}
                       />
                     </label>
                   )}

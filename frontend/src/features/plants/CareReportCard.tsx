@@ -3,6 +3,7 @@ import { Card, CardHeader } from '@/components/Card';
 import { RECENT_COMPLETIONS_LIMIT } from '@/services/plantService';
 import type { PlantWithTasks, Task } from '@/services/plantService';
 import { taskTypeName } from '@/utils/taskTypeConfig';
+import { calendarDaysBetween } from '@/utils/date';
 import { longestStreak } from '@/utils/streaks';
 
 interface CareReportCardProps {
@@ -159,7 +160,9 @@ function formatRelative(
   t: ReturnType<typeof useTranslation>['t'],
   context?: 'stat'
 ): string {
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / (24 * 60 * 60 * 1000));
+  // Calendar days, as the care history on the same page counts them: care at
+  // 9 last night is "yesterday" at 8 this morning, not "today".
+  const days = calendarDaysBetween(new Date(iso), new Date());
   const key = (name: string) => `plants.careReport.${name}`;
   if (days <= 0) return t(key('relToday'), { context });
   if (days === 1) return t(key('relYesterday'), { context });

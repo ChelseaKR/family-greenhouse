@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useForm } from 'react-hook-form';
@@ -15,18 +15,16 @@ import { Alert } from '@/components/Alert';
 import { SpeciesCombobox } from '@/components/SpeciesCombobox';
 import { SpacePicker } from './SpacePicker';
 
-// Built with `t` so the required-name and house-rule length messages are
-// localized; the other messages are unchanged from the module-level schema
-// this replaces.
+// Built with `t` so every message is in the reader's language.
 const buildPlantSchema = (t: ReturnType<typeof useTranslation>['t']) =>
   z.object({
-    name: z.string().min(1, t('validation.nameRequired')).max(100),
-    species: z.string().max(100).optional(),
+    name: z.string().min(1, t('validation.nameRequired')).max(100, t('validation.nameTooLong')),
+    species: z.string().max(100, t('validation.speciesTooLong')).optional(),
     spaceId: z.string().optional(),
-    placementNote: z.string().max(120).optional(),
+    placementNote: z.string().max(120, t('validation.locationTooLong')).optional(),
     summerSpaceId: z.string().optional(),
     winterSpaceId: z.string().optional(),
-    notes: z.string().max(1000).optional(),
+    notes: z.string().max(1000, t('validation.notesTooLong')).optional(),
     careRule: z
       .string()
       .trim()
@@ -54,7 +52,7 @@ export function EditPlantModal({ plant, isOpen, onClose }: EditPlantModalProps) 
     reset,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<PlantFormData>({
     resolver: zodResolver(plantSchema),
     defaultValues: {
@@ -78,8 +76,17 @@ export function EditPlantModal({ plant, isOpen, onClose }: EditPlantModalProps) 
   const winterSpaceIdValue = watch('winterSpaceId') ?? '';
   const careRuleValue = watch('careRule') ?? '';
 
+  // The page behind this form refetches the plant while it is open (a care
+  // completion landing, a photo URL renewed), and each answer is a new `plant`
+  // object. Newer values fill a form nobody has touched; they never replace
+  // something the person has typed.
+  const edited = useRef(false);
+  edited.current = isDirty;
+  const filledFor = useRef<string | null>(null);
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) filledFor.current = null;
+    else if (filledFor.current !== plant.id || !edited.current) {
+      filledFor.current = plant.id;
       reset({
         name: plant.name,
         species: plant.species || '',
@@ -191,14 +198,18 @@ export function EditPlantModal({ plant, isOpen, onClose }: EditPlantModalProps) 
 
                   <SpeciesCombobox
                     value={speciesValue}
-                    onChange={(v) => setValue('species', v, { shouldValidate: true })}
+                    onChange={(v) =>
+                      setValue('species', v, { shouldValidate: true, shouldDirty: true })
+                    }
                     onPerenualPick={setPerenualSpeciesId}
                     error={errors.species?.message}
                   />
 
                   <SpacePicker
                     value={spaceIdValue}
-                    onChange={(spaceId) => setValue('spaceId', spaceId, { shouldValidate: true })}
+                    onChange={(spaceId) =>
+                      setValue('spaceId', spaceId, { shouldValidate: true, shouldDirty: true })
+                    }
                     error={errors.spaceId?.message}
                   />
 
@@ -233,7 +244,10 @@ export function EditPlantModal({ plant, isOpen, onClose }: EditPlantModalProps) 
                         label={t('seasonalHomes.summerLabel')}
                         value={summerSpaceIdValue}
                         onChange={(spaceId) =>
-                          setValue('summerSpaceId', spaceId, { shouldValidate: true })
+                          setValue('summerSpaceId', spaceId, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                          })
                         }
                         error={errors.summerSpaceId?.message}
                         allowCreate={false}
@@ -244,7 +258,10 @@ export function EditPlantModal({ plant, isOpen, onClose }: EditPlantModalProps) 
                         label={t('seasonalHomes.winterLabel')}
                         value={winterSpaceIdValue}
                         onChange={(spaceId) =>
-                          setValue('winterSpaceId', spaceId, { shouldValidate: true })
+                          setValue('winterSpaceId', spaceId, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                          })
                         }
                         error={errors.winterSpaceId?.message}
                         allowCreate={false}
@@ -257,7 +274,19 @@ export function EditPlantModal({ plant, isOpen, onClose }: EditPlantModalProps) 
                     <label htmlFor="notes" className="label">
                       {t('plants.notesLabel')}
                     </label>
-                    <textarea id="notes" rows={4} className="input" {...register('notes')} />
+                    <textarea
+                      id="notes"
+                      rows={4}
+                      className="input"
+                      aria-invalid={errors.notes ? 'true' : undefined}
+                      aria-describedby={errors.notes ? 'notes-error' : undefined}
+                      {...register('notes')}
+                    />
+                    {errors.notes?.message && (
+                      <p id="notes-error" className="error-message" role="alert">
+                        {errors.notes.message}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex justify-end gap-3 pt-4">

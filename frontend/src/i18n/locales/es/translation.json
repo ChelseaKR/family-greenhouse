@@ -2561,7 +2561,8 @@
     "locationTooLong": "La ubicación es demasiado larga",
     "notesTooLong": "Las notas son demasiado largas",
     "tooManyTags": "Demasiadas etiquetas",
-    "frequencyMin": "La frecuencia debe ser de al menos 1 día"
+    "frequencyMin": "La frecuencia debe ser de al menos 1 día",
+    "frequencyRange": "Introduce un número de días del 1 al 365"
   },
   "commandPalette": {
     "title": "Buscar plantas y tareas",

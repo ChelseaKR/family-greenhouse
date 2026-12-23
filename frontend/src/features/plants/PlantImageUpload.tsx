@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { PhotoIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 import { plantService } from '@/services/plantService';
-import { getErrorMessage } from '@/services/api';
+import { failFastSave, saveErrorMessage } from '@/services/failFastSave';
 import { prepareImageForUpload } from '@/utils/image';
 import { ImageMetadataError } from '@/utils/imageMetadata';
 import {
@@ -59,7 +59,8 @@ export function PlantImageUpload({
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const upload = useMutation({
-    mutationFn: async (file: File) => {
+    // Offline, refuse at once: the progress bar would sit at zero with no end.
+    ...failFastSave(async (file: File) => {
       abortRef.current?.abort(); // cancel any prior in-flight upload
       const controller = new AbortController();
       abortRef.current = controller;
@@ -90,7 +91,7 @@ export function PlantImageUpload({
       // `imageUrl` only names the upload. The photo the plant shows is the
       // server's own copy, which the queries invalidated below fetch.
       await plantService.confirmImageUpload(plantId, imageUrl);
-    },
+    }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['plants', householdId, plantId] });
       queryClient.invalidateQueries({ queryKey: ['plants', householdId] });
@@ -106,7 +107,7 @@ export function PlantImageUpload({
       setError(
         err instanceof ImageMetadataError
           ? t('plants.photoPicker.prepareFailed')
-          : getErrorMessage(err)
+          : saveErrorMessage(err)
       );
       setProgress(0);
     },

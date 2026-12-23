@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import axios from 'axios';
 import { useParams, useNavigate, useLocation, Link } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
@@ -29,6 +30,7 @@ import { PlantPageSkeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { Alert } from '@/components/Alert';
 import { getErrorMessage } from '@/services/api';
+import { failFastSave, saveErrorMessage } from '@/services/failFastSave';
 import { playHaptic } from '@/services/nativeHaptics';
 import { computeStreak, streakLabel } from '@/utils/streaks';
 import { isOverdue } from '@/utils/date';
@@ -60,7 +62,7 @@ import clsx from 'clsx';
 import { TitleUnderline } from '@/components/brand/TitleUnderline';
 import { completedTaskName, taskTypeLabels, taskTypeStyle } from '@/utils/taskTypeConfig';
 import i18n from '@/i18n';
-import { formatRelativeDay } from '@/i18n/format';
+import { formatDate as formatLocaleDate, formatRelativeDay } from '@/i18n/format';
 import { toast } from '@/store/toastStore';
 import { trashService, TRASH_RETENTION_DAYS } from '@/services/trashService';
 import { PlantImage } from '@/components/PlantImage';
@@ -79,11 +81,8 @@ function formatDate(dateString: string | null): string {
   // so the hardcoded-string scanner never saw this one and it stayed English
   // on a Spanish screen.
   if (!dateString) return i18n.t('common.never');
-  return new Date(dateString).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  // The app's language, not the device's.
+  return formatLocaleDate(dateString);
 }
 
 export function PlantDetailPage() {
@@ -154,7 +153,9 @@ export function PlantDetailPage() {
   // missing the toast never costs the plant. The undo runs after this page
   // has unmounted, so it closes over nothing but stable values.
   const deleteMutation = useMutation({
-    mutationFn: () => plantService.deletePlant(plantId!),
+    // Offline, these refuse at once instead of waiting with a spinner
+    // (services/failFastSave.ts).
+    ...failFastSave(() => plantService.deletePlant(plantId!)),
     onSuccess: () => {
       const deletedId = plantId!;
       const deletedName = plant?.name ?? '';
@@ -183,11 +184,11 @@ export function PlantDetailPage() {
       });
       navigate('/plants');
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
+    onError: (err) => toast.error(saveErrorMessage(err)),
   });
 
   const statusMutation = useMutation({
-    mutationFn: (status: PlantStatus) => plantService.setPlantStatus(plantId!, status),
+    ...failFastSave((status: PlantStatus) => plantService.setPlantStatus(plantId!, status)),
     onSuccess: (_data, status) => {
       // ['plants', householdId] is a prefix of the detail key, so this
       // invalidates both the list and this plant's detail/photos queries.
@@ -206,7 +207,7 @@ export function PlantDetailPage() {
         navigate('/plants');
       }
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
+    onError: (err) => toast.error(saveErrorMessage(err)),
   });
 
   // Done waits out the same 5-second Undo window as the Plants list
@@ -233,44 +234,47 @@ export function PlantDetailPage() {
   });
 
   const matchScheduleMutation = useMutation({
-    mutationFn: (taskId: string) => taskService.matchSchedule(taskId),
+    ...failFastSave((taskId: string) => taskService.matchSchedule(taskId)),
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ['plants', householdId] });
       queryClient.invalidateQueries({ queryKey: ['tasks', householdId] });
       queryClient.invalidateQueries({ queryKey: ['household', householdId, 'activity'] });
       toast.success(t('scheduleDrift.matchedToast', { count: updated.frequency }));
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
+    onError: (err) => toast.error(saveErrorMessage(err)),
   });
 
   const snoozeTaskMutation = useMutation({
-    mutationFn: ({
-      taskId,
-      days,
-      expectedNextDue,
-    }: {
-      taskId: string;
-      days: number;
-      expectedNextDue: string;
-    }) => taskService.snoozeTask(taskId, days, { expectedNextDue }),
+    ...failFastSave(
+      ({
+        taskId,
+        days,
+        expectedNextDue,
+      }: {
+        taskId: string;
+        days: number;
+        expectedNextDue: string;
+      }) => taskService.snoozeTask(taskId, days, { expectedNextDue })
+    ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['plants', householdId, plantId] });
       queryClient.invalidateQueries({ queryKey: ['tasks', householdId] });
       playHaptic('snoozed');
       toast.info(t('plants.detailPage.snoozedToast'));
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
+    onError: (err) => toast.error(saveErrorMessage(err)),
   });
 
   const seasonalMoveMutation = useMutation({
-    mutationFn: (spaceId: string) =>
-      plantService.movePlants({ plantIds: [plantId!], spaceId, placementNote: null }),
+    ...failFastSave((spaceId: string) =>
+      plantService.movePlants({ plantIds: [plantId!], spaceId, placementNote: null })
+    ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['plants', householdId] });
       queryClient.invalidateQueries({ queryKey: ['spaces', householdId] });
       toast.success(t('seasonalHomes.moveSuccess'));
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
+    onError: (err) => toast.error(saveErrorMessage(err)),
   });
 
   // On a phone (the website under 640px, and the iOS app at every width)
@@ -353,7 +357,10 @@ export function PlantDetailPage() {
 
   if (isLoading) return <PlantPageSkeleton />;
 
-  if (error || !plant) {
+  // A refresh that fails keeps the loaded page, and any form open over it,
+  // under a notice. A plant the server says is gone does not stay.
+  const gone = axios.isAxiosError(error) && [403, 404, 410].includes(error.response?.status ?? 0);
+  if (!plant || gone) {
     return (
       <div className="space-y-6">
         <Link
@@ -382,6 +389,8 @@ export function PlantDetailPage() {
         <ArrowLeftIcon className="h-4 w-4 mr-1" aria-hidden="true" />
         {t('plants.backToPlants')}
       </Link>
+
+      {error && <Alert variant="error">{getErrorMessage(error)}</Alert>}
 
       {photoUploadNeedsRetry && (
         <Alert variant="info" title={t('plants.photoRecovery.title')}>
@@ -435,6 +444,7 @@ export function PlantDetailPage() {
               }
             }}
           />
+          <PhotoTimeline plantId={plant.id} />
         </>
       )}
 

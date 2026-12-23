@@ -23,7 +23,7 @@ const buildTaskSchema = (t: ReturnType<typeof useTranslation>['t']) =>
     type: z.enum(['water', 'fertilize', 'prune', 'repot', 'custom']),
     customType: z.string().max(50).optional(),
     frequency: z.number().min(1, t('validation.frequencyMin')).max(365),
-    notes: z.string().max(500).optional(),
+    notes: z.string().max(500, t('validation.notesTooLong')).optional(),
   });
 
 type TaskFormData = z.infer<ReturnType<typeof buildTaskSchema>>;
@@ -241,8 +241,15 @@ export function AddTaskModal({ plantId, isOpen, onClose }: AddTaskModalProps) {
                       rows={3}
                       className="input"
                       placeholder={t('tasks.modal.notesPlaceholder')}
+                      aria-invalid={errors.notes ? 'true' : undefined}
+                      aria-describedby={errors.notes ? 'notes-error' : undefined}
                       {...register('notes')}
                     />
+                    {errors.notes?.message && (
+                      <p id="notes-error" className="error-message" role="alert">
+                        {errors.notes.message}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex justify-end gap-3 pt-4">
