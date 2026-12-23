@@ -16,6 +16,7 @@ import { getErrorMessage } from '@/services/api';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { useThirdPartyConsent } from '@/hooks/useThirdPartyConsent';
+import { isNativeApp } from '@/lib/platform';
 import { ProposalCard } from './ProposalCard';
 import { historyToDisplayMessages, type DisplayMessage } from './chatHistory';
 import { ReportResponseControl } from './ReportResponseControl';
@@ -40,6 +41,7 @@ export function ChatPage() {
   useDocumentTitle(t('chat.page.documentTitle'));
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [input, setInput] = useState('');
+  const [typing, setTyping] = useState(false);
   const [conversationId, setConversationId] = useState<string | undefined>(undefined);
   const bedrockConsent = useThirdPartyConsent('chat');
   const [error, setError] = useState<string | null>(null);
@@ -252,8 +254,22 @@ export function ChatPage() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-4rem)] min-h-0 flex-col lg:h-dvh native-frame:h-dvh!">
-      <div className="px-4 sm:px-6 lg:px-8 pt-4 pb-2 border-b border-primary-100/80">
+    // In the apps' native frame the height comes from [data-fills-frame]
+    // (index.css) and flex-1, not from dvh, which there depends on the scroll position.
+    <div
+      data-fills-frame=""
+      className="relative flex h-[calc(100dvh-4rem)] min-h-0 flex-1 flex-col overflow-hidden lg:h-dvh"
+    >
+      {/* While someone types in the app, the keyboard leaves about 40% of the
+          screen: the introduction steps out of sight (not out of the page)
+          and gives its lines to the conversation. */}
+      <div
+        className={
+          typing && isNativeApp()
+            ? 'sr-only'
+            : 'px-4 sm:px-6 lg:px-8 pt-4 pb-2 border-b border-primary-100/80'
+        }
+      >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <h1 id={headingId} className="font-serif text-2xl text-ink flex items-center gap-2">
@@ -286,7 +302,9 @@ export function ChatPage() {
         ref={scrollRef}
         role="log"
         aria-labelledby={headingId}
-        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6 lg:px-8"
+        // `relative`: it clips the screen-reader-only names inside it, which
+        // are absolutely positioned and otherwise make the page itself taller.
+        className="relative min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6 lg:px-8"
       >
         {messages.length === 0 && !isSending && (
           <div className="max-w-md mx-auto text-center text-sm text-gray-500 mt-12">
@@ -425,6 +443,8 @@ export function ChatPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
+            onFocus={() => setTyping(true)}
+            onBlur={() => setTyping(false)}
             placeholder={t('chat.page.placeholder')}
             // Not disabled while a reply is on its way: a disabled field
             // cannot hold focus, so sending a question threw the keyboard
