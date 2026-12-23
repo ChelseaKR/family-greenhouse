@@ -1165,6 +1165,8 @@
       "stockPhotoAlt": "Stock photo for {{name}}"
     },
     "speciesPlaceholder": "e.g. Monstera deliciosa",
+    "speciesSuggestions_one": "{{count}} suggestion",
+    "speciesSuggestions_other": "{{count}} suggestions",
     "addedWithTasks_one": "{{name}} added with {{count}} care task",
     "addedWithTasks_other": "{{name}} added with {{count}} care tasks",
     "addedToast": "{{name}} added",

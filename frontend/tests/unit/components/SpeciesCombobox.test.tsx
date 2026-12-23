@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -166,6 +166,104 @@ describe('SpeciesCombobox', () => {
       );
       expect(values).not.toContain('Aloe barbadensis');
       expect(values.some((v) => v.toLowerCase().includes('philodendron'))).toBe(true);
+    });
+  });
+
+  // There the datalist is a system menu that swallowed the first keyboard taps
+  // and stopped the page from painting, so the suggestions are in the page.
+  describe('on iPhone and iPad', () => {
+    beforeEach(() => {
+      vi.stubGlobal('CSS', { supports: (name: string) => name === '-webkit-touch-callout' });
+      vi.mocked(speciesService.search).mockReset();
+      vi.mocked(speciesService.search).mockReturnValue(new Promise(() => {}));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const field = () => screen.getByRole('combobox', { name: /species/i });
+    const type = (value: string) => fireEvent.change(field(), { target: { value } });
+
+    it('opens no system menu, and no list until something is typed', () => {
+      const { container } = render(withQuery(<ControlledCombobox />));
+      expect(container.querySelector('datalist')).toBeNull();
+      expect(field()).not.toHaveAttribute('list');
+      fireEvent.focus(field());
+      expect(screen.queryByRole('listbox')).toBeNull();
+      expect(field()).toHaveAttribute('aria-expanded', 'false');
+
+      type('pothos');
+      expect(field()).toHaveAttribute('aria-expanded', 'true');
+      expect(field()).toHaveAttribute('aria-controls', screen.getByRole('listbox').id);
+      expect(screen.getByRole('option', { name: /^Epipremnum aureum\s*Pothos$/ })).toBeVisible();
+      expect(screen.getByRole('status')).toHaveTextContent(/^\d+ suggestions?$/);
+    });
+
+    it('fills in the tapped suggestion, keeps the keyboard up and closes the list', () => {
+      const onPick = vi.fn();
+      render(withQuery(<ControlledCombobox onPick={onPick} />));
+      type('hot pep');
+      const option = screen.getByRole('option', { name: /Hot pepper/ });
+      // A prevented mousedown is what leaves focus in the field.
+      expect(fireEvent.mouseDown(option)).toBe(false);
+      fireEvent.click(option);
+      expect(field()).toHaveValue('Capsicum annuum');
+      // Bell pepper has the same scientific name and comes first.
+      expect(onPick).toHaveBeenCalledTimes(1);
+      expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ common: 'Hot pepper' }));
+      expect(screen.queryByRole('listbox')).toBeNull();
+    });
+
+    it('works from a hardware keyboard', () => {
+      render(withQuery(<ControlledCombobox />));
+      type('monstera');
+      const options = screen.getAllByRole('option');
+      // Nothing is chosen for them: Return still submits the form.
+      expect(fireEvent.keyDown(field(), { key: 'Enter' })).toBe(true);
+      fireEvent.keyDown(field(), { key: 'ArrowDown' });
+      expect(field()).toHaveAttribute('aria-activedescendant', options[0].id);
+      expect(options[0]).toHaveAttribute('aria-selected', 'true');
+      fireEvent.keyDown(field(), { key: 'Escape' });
+      expect(screen.queryByRole('listbox')).toBeNull();
+      expect(field()).toHaveValue('monstera');
+
+      fireEvent.keyDown(field(), { key: 'ArrowDown' });
+      fireEvent.keyDown(field(), { key: 'ArrowDown' });
+      const first = screen.getAllByRole('option')[0].querySelector('span')!.textContent;
+      expect(fireEvent.keyDown(field(), { key: 'Enter' })).toBe(false);
+      expect(field()).toHaveValue(first);
+    });
+
+    it('closes when the field is left', () => {
+      render(withQuery(<ControlledCombobox />));
+      type('monstera');
+      fireEvent.blur(field());
+      expect(screen.queryByRole('listbox')).toBeNull();
+    });
+
+    it('still fills in from an exact match and links a finished search', async () => {
+      vi.mocked(speciesService.search).mockResolvedValue({
+        source: 'perenual',
+        results: [
+          {
+            id: 99,
+            commonName: 'Monstera',
+            scientificName: 'Monstera deliciosa',
+            thumbnailUrl: null,
+          },
+          {
+            id: 1,
+            commonName: 'Rare one',
+            scientificName: 'Monstera rarissima',
+            thumbnailUrl: null,
+          },
+        ],
+      });
+      const onPick = vi.fn();
+      const onPerenualPick = vi.fn();
+      render(withQuery(<ControlledCombobox onPick={onPick} onPerenualPick={onPerenualPick} />));
+      type('monstera deliciosa');
+      expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ common: 'Monstera' }));
+      await waitFor(() => expect(onPerenualPick).toHaveBeenLastCalledWith(99), { timeout: 2000 });
+      expect(screen.getByRole('option', { name: /Monstera rarissima/ })).toBeVisible();
     });
   });
 });

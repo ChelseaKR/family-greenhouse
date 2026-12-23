@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatPage } from '@/features/chat/ChatPage';
 import { billingService } from '@/services/billingService';
 import { chatService } from '@/services/chatService';
+import { grantThirdPartyConsent } from '@/hooks/useThirdPartyConsent';
 import { useAuthStore } from '@/store/authStore';
 import enCatalog from '@/i18n/locales/en/translation.json';
 import esCatalog from '@/i18n/locales/es/translation.json';
@@ -368,6 +369,201 @@ describe('ChatPage plan availability', () => {
       finish();
       await waitFor(() => expect(screen.getByRole('log')).toHaveTextContent('You have three'));
       expect(box).toHaveFocus();
+    });
+  });
+
+  describe('after a question is sent', () => {
+    const LONG = 'How can I tell if my pothos needs water?';
+    let scrollTo: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      scrollTo = vi.fn();
+      HTMLElement.prototype.scrollTo = scrollTo as unknown as typeof HTMLElement.prototype.scrollTo;
+      vi.mocked(billingService.getCurrentSubscription).mockResolvedValue({ planId: 'garden' });
+      vi.mocked(chatService.sendMessage).mockResolvedValue({
+        conversationId: 'conv-9',
+        assistantText: '**Soil test**\n\n- Leaves look limp',
+        proposals: [],
+      } as unknown as Awaited<ReturnType<typeof chatService.sendMessage>>);
+    });
+
+    afterEach(() => {
+      delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+      window.matchMedia = realMatchMedia;
+      localStorage.clear();
+      vi.restoreAllMocks();
+    });
+
+    function inTheApp(platform: 'ios' | 'android') {
+      (window as unknown as { Capacitor?: unknown }).Capacitor = {
+        isNativePlatform: () => true,
+        getPlatform: () => platform,
+      };
+    }
+
+    const realMatchMedia = window.matchMedia;
+    /** Answers yes to media queries that contain `part`, until the test ends. */
+    function mediaMatches(part: string) {
+      window.matchMedia = (query) => ({
+        ...realMatchMedia(query),
+        matches: query.includes(part),
+      });
+    }
+
+    async function type(text: string) {
+      renderPage();
+      const box = await screen.findByLabelText('Chat message');
+      box.focus();
+      fireEvent.change(box, { target: { value: text } });
+      return box;
+    }
+
+    /** Longer than any focus hand-back: a timer, or a dialog's closing. */
+    const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+
+    it.each(['ios', 'android'] as const)(
+      'closes the keyboard in the %s app, with focus on the conversation',
+      async (platform) => {
+        inTheApp(platform);
+        grantThirdPartyConsent('chat');
+        const box = await type(LONG);
+        fireEvent.keyDown(box, { key: 'Enter' });
+        const log = screen.getByRole('log');
+        await waitFor(() => expect(log).toHaveFocus());
+        // Nor does it come back with the answer, which the log still announces.
+        await waitFor(() => expect(log).toHaveTextContent('Soil test'));
+        await settle();
+        expect(log).toHaveFocus();
+      }
+    );
+
+    it('closes it when the permission question came first', async () => {
+      inTheApp('android');
+      await type(LONG);
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Allow' }));
+      await waitFor(() => expect(screen.getByRole('log')).toHaveTextContent('Soil test'));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      await settle();
+      expect(screen.getByRole('log')).toHaveFocus();
+    });
+
+    it('leaves it open when nothing was sent: permission declined', async () => {
+      inTheApp('android');
+      const box = await type(LONG);
+      fireEvent.keyDown(box, { key: 'Enter' });
+      fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      await settle();
+      expect(box).toHaveFocus();
+      expect(chatService.sendMessage).not.toHaveBeenCalled();
+    });
+
+    it('leaves it open when nothing was sent: empty text, or a reply on its way', async () => {
+      inTheApp('ios');
+      grantThirdPartyConsent('chat');
+      const box = await type('   ');
+      fireEvent.keyDown(box, { key: 'Enter' });
+      await settle();
+      expect(box).toHaveFocus();
+
+      vi.mocked(chatService.sendMessage).mockReturnValue(new Promise(() => {}));
+      fireEvent.change(box, { target: { value: LONG } });
+      fireEvent.keyDown(box, { key: 'Enter' });
+      await waitFor(() => expect(screen.getByRole('log')).toHaveFocus());
+      box.focus();
+      fireEvent.change(box, { target: { value: 'And another' } });
+      fireEvent.keyDown(box, { key: 'Enter' });
+      await settle();
+      expect(box).toHaveFocus();
+      expect(chatService.sendMessage).toHaveBeenCalledTimes(1);
+    });
+
+    it('closes it in a phone browser too, where a finger is the only pointer', async () => {
+      mediaMatches('pointer: coarse');
+      const box = await type(LONG);
+      fireEvent.keyDown(box, { key: 'Enter' });
+      await waitFor(() => expect(screen.getByRole('log')).toHaveFocus());
+    });
+
+    // jsdom lays nothing out: give the log 400px of view, a question 40px tall
+    // and an answer 1000px tall, and move them as the log scrolls.
+    function layOut(questionHeight = 40) {
+      const top = (el: Element) => {
+        let y = 0;
+        for (let e = el.previousElementSibling; e; e = e.previousElementSibling) {
+          y += (e as HTMLElement).offsetHeight;
+        }
+        return y;
+      };
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (
+        this: HTMLElement
+      ) {
+        return this.dataset.chatRole === 'user' ? questionHeight : this.dataset.chatRole ? 1000 : 0;
+      });
+      vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(400);
+      vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (
+        this: Element
+      ) {
+        return [...this.children].reduce((sum, el) => sum + (el as HTMLElement).offsetHeight, 0);
+      });
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: Element
+      ) {
+        const log = this.closest('[role="log"]');
+        const y = log && this !== log ? top(this) - log.scrollTop : 0;
+        return new DOMRect(0, y, 0, 0);
+      });
+      scrollTo.mockImplementation(function (this: Element, to: ScrollToOptions) {
+        this.scrollTop = Math.min(to.top ?? 0, Math.max(0, this.scrollHeight - 400));
+      });
+    }
+
+    async function askTwice() {
+      const box = await type('First question');
+      const log = screen.getByRole('log');
+      fireEvent.keyDown(box, { key: 'Enter' });
+      await waitFor(() => expect(log.querySelectorAll('[data-chat-role]')).toHaveLength(2));
+      fireEvent.change(box, { target: { value: LONG } });
+      fireEvent.keyDown(box, { key: 'Enter' });
+      await waitFor(() => expect(log.querySelectorAll('[data-chat-role]')).toHaveLength(4));
+      return log;
+    }
+
+    it('leaves the question and the start of its answer in view, not the end', async () => {
+      layOut();
+      const log = await askTwice();
+      // 1040px of first question and answer above; the end would be 1680.
+      expect(log.scrollTop).toBe(1040 - 8);
+    });
+
+    it('starts at the answer when the question would fill the view', async () => {
+      layOut(300);
+      const log = await askTwice();
+      expect(log.scrollTop).toBe(1300 + 300 - 8);
+    });
+
+    it('does not animate the scroll for someone who asked for less motion', async () => {
+      mediaMatches('prefers-reduced-motion');
+      layOut();
+      await askTwice();
+      for (const [options] of scrollTo.mock.calls) {
+        expect((options as ScrollToOptions).behavior).toBe('auto');
+      }
+      expect(scrollTo).toHaveBeenCalled();
+    });
+
+    it('shows the answer’s bold and lists instead of their marks', async () => {
+      const box = await type(LONG);
+      fireEvent.keyDown(box, { key: 'Enter' });
+      expect((await screen.findByText('Soil test')).tagName).toBe('STRONG');
+      expect(screen.getByRole('listitem')).toHaveTextContent('Leaves look limp');
+    });
+
+    it('shows a question exactly as it was typed', async () => {
+      const box = await type('Is **this** ok?');
+      fireEvent.keyDown(box, { key: 'Enter' });
+      expect(await screen.findByText('Is **this** ok?')).toBeInTheDocument();
     });
   });
 });
