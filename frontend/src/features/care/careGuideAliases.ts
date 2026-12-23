@@ -77,6 +77,36 @@ export const CARE_GUIDE_ALIASES: readonly CareGuideAlias[] = [
     alsoKnownAs: ['Rattlesnake Plant', 'Peacock Plant', 'Goeppertia'],
   },
   {
+    slug: 'thai-constellation-monstera',
+    commonName: 'Thai Constellation',
+    scientificName: 'Monstera deliciosa',
+    alsoKnownAs: ['Monstera Thai Constellation'],
+  },
+  {
+    slug: 'rattlesnake-plant',
+    commonName: 'Rattlesnake Plant',
+    scientificName: 'Goeppertia insignis',
+    alsoKnownAs: ['Calathea lancifolia'],
+  },
+  {
+    slug: 'peacock-plant',
+    commonName: 'Peacock Plant',
+    scientificName: 'Goeppertia makoyana',
+    alsoKnownAs: ['Calathea makoyana'],
+  },
+  {
+    slug: 'zebra-calathea',
+    commonName: 'Zebra Calathea',
+    scientificName: 'Goeppertia zebrina',
+    alsoKnownAs: ['Calathea zebrina'],
+  },
+  {
+    slug: 'calathea-orbifolia',
+    commonName: 'Calathea Orbifolia',
+    scientificName: 'Goeppertia orbifolia',
+    alsoKnownAs: ['Calathea rotundifolia'],
+  },
+  {
     slug: 'fiddle-leaf-fig',
     commonName: 'Fiddle Leaf Fig',
     scientificName: 'Ficus lyrata',
@@ -444,6 +474,20 @@ const WHOLE_NAME_ONLY: ReadonlySet<string> = new Set([
 const NEVER_MATCH: ReadonlySet<string> = new Set(['euphorbia']);
 
 /**
+ * Names more than one guide carries, and the one guide each should link.
+ * "Monstera deliciosa" is the monstera guide's species and also the Thai
+ * Constellation's, a cultivar of it; a plant recorded by species alone is
+ * the monstera. "Rattlesnake Plant" and "Peacock Plant" are other names on
+ * the genus-level calathea guide and the common names of their own guides.
+ * Without this, the shared name would match two guides and link neither.
+ */
+const NAME_BELONGS_TO: ReadonlyMap<string, string> = new Map([
+  ['monstera deliciosa', 'monstera'],
+  ['rattlesnake plant', 'rattlesnake-plant'],
+  ['peacock plant', 'peacock-plant'],
+]);
+
+/**
  * Plants whose name holds a guide's name but which are a different plant.
  * "Amaryllis belladonna" is the true amaryllis, an outdoor bulb from South
  * Africa, not the Hippeastrum the amaryllis guide describes. Each is matched
@@ -486,6 +530,8 @@ function buildTerms(): Term[] {
     for (const name of names) {
       const text = normalizePlantName(name);
       if (!text || NEVER_MATCH.has(text)) continue;
+      const owner = NAME_BELONGS_TO.get(text);
+      if (owner !== undefined && owner !== guide.slug) continue;
       terms.push({ words: text.split(' '), text, slug: guide.slug });
     }
   }
