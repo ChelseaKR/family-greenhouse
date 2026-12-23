@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useMemo } from 'react';
 import { NumberStepper } from '@/components/NumberStepper';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
@@ -24,24 +24,33 @@ import { cadencesFromForm, formFromCadences } from '@/features/tasks/cadenceForm
  * silently turn "I have not decided about spring" into "spring is exactly the
  * same as the base", which is a different thing the household never said.
  */
-const seasonBox = z
-  .union([z.literal(''), z.coerce.number().int().min(1).max(365)])
-  .optional()
-  .transform((v) => (v === '' || v === undefined ? undefined : (v as number)));
+const days = (message: string) =>
+  z.coerce.number({ error: message }).int(message).min(1, message).max(365, message);
 
-const taskSchema = z.object({
-  type: z.enum(['water', 'fertilize', 'prune', 'repot', 'custom']),
-  customType: z.string().max(50).optional(),
-  frequency: z.coerce.number().int().min(1).max(365),
-  notes: z.string().max(500).optional(),
-  spring: seasonBox,
-  summer: seasonBox,
-  autumn: seasonBox,
-  winter: seasonBox,
-});
+const seasonBox = (message: string) =>
+  z
+    .union([z.literal(''), days(message)], { error: message })
+    .optional()
+    .transform((v) => (v === '' || v === undefined ? undefined : (v as number)));
 
-type TaskFormInput = z.input<typeof taskSchema>;
-type TaskFormData = z.output<typeof taskSchema>;
+// Built with `t` so every message is in the reader's language.
+const buildTaskSchema = (t: ReturnType<typeof useTranslation>['t']) => {
+  const range = t('validation.frequencyRange');
+  return z.object({
+    type: z.enum(['water', 'fertilize', 'prune', 'repot', 'custom']),
+    customType: z.string().max(50).optional(),
+    frequency: days(range),
+    notes: z.string().max(500, t('validation.notesTooLong')).optional(),
+    spring: seasonBox(range),
+    summer: seasonBox(range),
+    autumn: seasonBox(range),
+    winter: seasonBox(range),
+  });
+};
+
+type TaskSchema = ReturnType<typeof buildTaskSchema>;
+type TaskFormInput = z.input<TaskSchema>;
+type TaskFormData = z.output<TaskSchema>;
 
 interface EditTaskModalProps {
   task: Task;
@@ -53,6 +62,7 @@ export function EditTaskModal({ task, isOpen, onClose }: EditTaskModalProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const householdId = useActiveHouseholdId();
+  const taskSchema = useMemo(() => buildTaskSchema(t), [t]);
 
   const {
     register,
@@ -183,6 +193,7 @@ export function EditTaskModal({ task, isOpen, onClose }: EditTaskModalProps) {
                   {watchType === 'custom' && (
                     <Input
                       label={t('tasks.modal.customName')}
+                      maxLength={50}
                       error={errors.customType?.message}
                       {...register('customType')}
                     />
@@ -237,7 +248,19 @@ export function EditTaskModal({ task, isOpen, onClose }: EditTaskModalProps) {
                     <label htmlFor="notes" className="label">
                       {t('plants.notesLabel')}
                     </label>
-                    <textarea id="notes" rows={3} className="input" {...register('notes')} />
+                    <textarea
+                      id="notes"
+                      rows={3}
+                      className="input"
+                      aria-invalid={errors.notes ? 'true' : undefined}
+                      aria-describedby={errors.notes ? 'notes-error' : undefined}
+                      {...register('notes')}
+                    />
+                    {errors.notes?.message && (
+                      <p id="notes-error" className="error-message" role="alert">
+                        {errors.notes.message}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex justify-end gap-3 pt-4">
