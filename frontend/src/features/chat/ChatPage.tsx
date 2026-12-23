@@ -17,6 +17,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { useThirdPartyConsent } from '@/hooks/useThirdPartyConsent';
 import { isNativeApp } from '@/lib/platform';
+import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { AssistantText } from './AssistantText';
 import { ProposalCard } from './ProposalCard';
 import { historyToDisplayMessages, type DisplayMessage } from './chatHistory';
@@ -26,6 +27,9 @@ import { Alert } from '@/components/Alert';
 import { Card, CardHeader } from '@/components/Card';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { LockedFeature } from '@/components/LockedFeature';
+
+/** Space left above the question when an answer is scrolled into view. */
+const ANCHOR_GAP_PX = 8;
 
 /**
  * Plant care chat — Bedrock-backed Claude with read-only tool access to the
@@ -54,6 +58,10 @@ export function ChatPage() {
   const abortRef = useRef<AbortController | null>(null);
   useEffect(() => () => abortRef.current?.abort(), []);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = usePrefersReducedMotion();
+  // True from a question being sent (or a saved conversation opening) until
+  // the latest question has reached the top of the log.
+  const followRef = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const householdId = useActiveHouseholdId();
   const streamUrl = getChatStreamUrl();
@@ -89,7 +97,9 @@ export function ChatPage() {
     chatService
       .getConversation(stored)
       .then((history) => {
-        if (!cancelled) setMessages(historyToDisplayMessages(history));
+        if (cancelled) return;
+        followRef.current = true;
+        setMessages(historyToDisplayMessages(history));
       })
       .catch(() => {
         // Expired/foreign conversation — drop it and start fresh.
@@ -111,9 +121,34 @@ export function ChatPage() {
     staleTime: 60_000,
   });
 
+  // Bring the latest question to the top of the log with its answer starting
+  // under it. It used to go to the end, so a long answer opened on its last
+  // lines. Until there is enough below the question to fill the log, the
+  // browser stops at the end, which keeps the newest line in view; once the
+  // question is at the top, the log is the reader's and nothing moves it.
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
-  }, [messages, isSending, streamingText]);
+    const log = scrollRef.current;
+    if (!log || !followRef.current) return;
+    const questions = log.querySelectorAll<HTMLElement>('[data-chat-role="user"]');
+    const question = questions[questions.length - 1];
+    if (!question) return;
+    // A question that fills half the log would push its answer out of sight:
+    // then the answer's own start goes to the top.
+    const answer = question.nextElementSibling;
+    const anchor =
+      answer && !isSending && question.offsetHeight > log.clientHeight / 2 ? answer : question;
+    const top = Math.max(
+      0,
+      log.scrollTop +
+        anchor.getBoundingClientRect().top -
+        log.getBoundingClientRect().top -
+        ANCHOR_GAP_PX
+    );
+    log.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    if (anchor === answer || log.scrollHeight - log.clientHeight >= top) {
+      if (!isSending || streamingText) followRef.current = false;
+    }
+  }, [messages, isSending, streamingText, error, reduceMotion]);
 
   function appendAssistant(data: SendMessageResponse, displayText: string): void {
     setConversationId(data.conversationId);
@@ -200,6 +235,7 @@ export function ChatPage() {
     // (Guideline 5.1.2(i)). "Not now" leaves the question in the box.
     bedrockConsent.run(() => {
       setError(null);
+      followRef.current = true;
       setMessages((prev) => [...prev, { id: `user-${Date.now()}`, role: 'user', text: trimmed }]);
       setInput('');
       void deliver(trimmed);
@@ -318,7 +354,7 @@ export function ChatPage() {
           </div>
         )}
         {messages.map((m) => (
-          <div key={m.id}>
+          <div key={m.id} data-chat-role={m.role}>
             {m.text && (
               <div className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className="max-w-xl">
