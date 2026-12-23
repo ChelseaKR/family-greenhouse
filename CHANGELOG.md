@@ -16,6 +16,49 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
 
 ## [Unreleased]
 
+## [0.55.2] - 2026-12-22
+
+**The problems found while getting the iPhone app ready for App Review are
+fixed.** No infrastructure, Terms or Privacy text changed. Some sign-in errors
+now carry a clearer reason.
+
+### Changed
+
+- **Species suggestions on iPhone and iPad are a list in the page.** The
+  system menu froze the page while someone typed and could swallow taps.
+- **The chat closes the keyboard after a question is sent on phones,** and an
+  answer opens at its start instead of its end.
+- **An Apple subscription can move to a new household when the one it belonged
+  to was deleted.** Before, that person could not use it again.
+
+### Fixed
+
+- **Chat answers held back by the safety check get one rewrite,** checked by
+  the same guard, before the "couldn't answer" message shows.
+- **Bold text and lists in chat answers display properly.**
+- **The chat page can no longer slide up and leave a gap above the keyboard**
+  in the iPhone app.
+- **Closing the app before entering the emailed code no longer strands a new
+  account.** Signing in opens the code screen again.
+- **Too many tries, or confirming twice, says so** instead of "Internal Server
+  Error".
+- **A second new account on the same phone gets the welcome steps.**
+- **Changing a name or password works after the app has been open for an
+  hour.**
+- **Plan status names a plan bought in the iPhone app,** says so when a payment
+  went through but the plan isn't on yet, and offers to try again when prices
+  don't load.
+- **Claims, asks and skips made offline say nothing was saved,** and tasks move
+  to the right day when the date changes.
+- **Switching households clears the last one's invite and sitter links,** and
+  joining a second household opens it.
+- **Typing in the plant and task edit forms survives a refresh,** and the forms
+  say why they won't save.
+- **The photo timeline shows on phones,** and the leaf check accepts detailed
+  photos.
+- **Plant search ignores stray spaces,** and plant page dates follow the app's
+  language.
+
 ## [0.55.1] - 2026-12-22
 
 **The iPhone app uses Apple's own controls in more places, and what was broken
