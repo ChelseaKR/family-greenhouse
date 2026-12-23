@@ -28,6 +28,15 @@ import { Card, CardHeader } from '@/components/Card';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { LockedFeature } from '@/components/LockedFeature';
 
+/**
+ * Whether typing here brings up an on-screen keyboard over the page: always in
+ * the phone apps, and in a browser whose only pointer is a finger. A computer
+ * (or a touch laptop, which has a mouse or trackpad too) is not one.
+ */
+function hasOnScreenKeyboard(): boolean {
+  return isNativeApp() || window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+}
+
 /** Space left above the question when an answer is scrolled into view. */
 const ANCHOR_GAP_PX = 8;
 
@@ -239,7 +248,14 @@ export function ChatPage() {
       setMessages((prev) => [...prev, { id: `user-${Date.now()}`, role: 'user', text: trimmed }]);
       setInput('');
       void deliver(trimmed);
-      setTimeout(() => inputRef.current?.focus(), 0);
+      // On a phone the keyboard goes away so the answer gets the screen. It
+      // goes by moving focus to the conversation, not by a bare blur(), which
+      // would leave a VoiceOver or external-keyboard user at the top of the
+      // page (WCAG 2.4.3). On a computer focus stays in the message box.
+      setTimeout(() => {
+        if (hasOnScreenKeyboard()) scrollRef.current?.focus({ preventScroll: true });
+        else inputRef.current?.focus();
+      }, 0);
     });
   }
 
@@ -339,9 +355,10 @@ export function ChatPage() {
         ref={scrollRef}
         role="log"
         aria-labelledby={headingId}
+        tabIndex={-1}
         // `relative`: it clips the screen-reader-only names inside it, which
         // are absolutely positioned and otherwise make the page itself taller.
-        className="relative min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6 lg:px-8"
+        className="relative min-h-0 flex-1 focus:outline-hidden space-y-4 overflow-y-auto px-4 py-4 sm:px-6 lg:px-8"
       >
         {messages.length === 0 && !isSending && (
           <div className="max-w-md mx-auto text-center text-sm text-gray-500 mt-12">
