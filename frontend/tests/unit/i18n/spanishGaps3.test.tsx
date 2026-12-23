@@ -30,6 +30,10 @@ const SRC = resolve(__dirname, '../../../src');
 const source = (file: string) => readFileSync(join(SRC, file), 'utf8');
 
 function plantWithWaterDone(daysAgo: number): PlantWithTasks {
+  // The same time of day on an earlier date: the card counts calendar days, so
+  // "an hour ago" is yesterday when this runs just after midnight.
+  const lastCompleted = new Date();
+  lastCompleted.setDate(lastCompleted.getDate() - daysAgo);
   const task = {
     id: 't1',
     plantId: 'p1',
@@ -37,7 +41,7 @@ function plantWithWaterDone(daysAgo: number): PlantWithTasks {
     type: 'water',
     customType: undefined,
     frequency: 7,
-    lastCompleted: new Date(Date.now() - daysAgo * DAY - 3_600_000).toISOString(),
+    lastCompleted: lastCompleted.toISOString(),
     nextDue: '2099-01-01T12:00:00.000Z',
   } as unknown as Task;
   return {
