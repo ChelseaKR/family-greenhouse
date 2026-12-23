@@ -343,6 +343,8 @@ describe('auth handler', () => {
 
       expect(res.statusCode).toBe(401);
       expect(res.body).toMatch(/confirm your email/i);
+      // The sign-in page reads this to open the code entry.
+      expect(JSON.parse(res.body).details).toEqual({ code: 'EMAIL_NOT_CONFIRMED' });
     });
   });
 

@@ -225,7 +225,11 @@ export const login = createHandler(
           actorEmail: validatedBody.email,
           metadata: { reason: 'unconfirmed' },
         });
-        throw createHttpError(401, 'Please confirm your email first');
+        // The code lets the sign-in page open the code entry, which is otherwise
+        // out of reach once the app has been closed.
+        throw createHttpError(401, 'Please confirm your email first', {
+          details: { code: 'EMAIL_NOT_CONFIRMED' },
+        });
       }
       throw error;
     }
