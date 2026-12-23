@@ -141,6 +141,14 @@ describe('ConfirmEmailPage', () => {
     expect(screen.getByLabelText(/confirmation code/i)).toBeInTheDocument();
   });
 
+  it('offers sign-in beside the code, for an account that turns out to be confirmed', () => {
+    renderPage({ email: 'a@b.com', redirect: '/join/code-1' });
+    expect(screen.getByRole('link', { name: /sign in/i })).toHaveAttribute(
+      'href',
+      '/login?redirect=%2Fjoin%2Fcode-1'
+    );
+  });
+
   it('clicking Resend code calls the backend and shows a success notice', async () => {
     let received: unknown;
     server.use(
