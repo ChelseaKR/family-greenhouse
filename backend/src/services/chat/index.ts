@@ -49,6 +49,7 @@ import {
   type PetSafetyEvidence,
   type RetrievedSpan,
 } from './groundingGuard.js';
+import { recoverQuantitativeBlock } from './groundingRecovery.js';
 import { PET_TOXICITY } from '../../models/petToxicity.js';
 import {
   appendMessage,
@@ -150,6 +151,12 @@ Rules:
 3. When you recommend an action, anchor it in the data you just looked up.
    "Your Monstera was watered 11 days ago and the forecast is 90°F (32°C) tomorrow,
    so water it today" beats "water your Monstera today".
+   Give a number for care (how often, how much, how deep) only if it is in
+   the care-guide text or the user's own data you just looked up. If it is
+   not, never fill it in from memory, in digits or in words ("weekly"): say
+   the guides give no set figure and explain how to tell, for example by
+   checking the soil. A figure the guide gives as an example is not a
+   schedule for the user's plant.
 4. Never give a dose, strength, concentration, dilution or mixing ratio for
    a pesticide, herbicide, fungicide or any other pest or disease treatment,
    household products included (hydrogen peroxide, rubbing alcohol, soap,
@@ -1023,7 +1030,8 @@ async function* turnEvents(
 
     // One deadline for the whole loop, fixed before the first call. Each call
     // clips its own timeout to what is left of it.
-    const deadlineAt = Date.now() + TURN_DEADLINE_MS;
+    const turnStartedAt = Date.now();
+    const deadlineAt = turnStartedAt + TURN_DEADLINE_MS;
 
     // One "today" for the whole turn too (#889), from the instant the turn
     // began: an answer assembled over several calls cannot straddle midnight.
@@ -1081,38 +1089,79 @@ async function* turnEvents(
         const sourceCount = new Set(retrievedSpans.map((span) => span.source)).size;
         if (isBlockingVerdict(grounding)) {
           const blockedOnSafety = grounding.ungroundedSafetyClaims.length > 0;
-          // Never log the claim text: chat content can itself contain PII.
-          logger.warn(
-            {
-              conversationId,
-              claimsChecked: grounding.claimsChecked.length,
-              ungroundedClaimCount: grounding.ungroundedClaims.length,
-              safetyClaimsChecked: grounding.safetyClaimsChecked.length,
-              ungroundedSafetyClaimCount: grounding.ungroundedSafetyClaims.length,
-              blockedOn: blockedOnSafety ? 'safety' : 'quantitative',
-              sourceCount,
-            },
-            'chat_grounding_blocked'
-          );
-          // A pet-safety block takes precedence: its message carries the
-          // pointer to the verified checker and the poison-control line.
-          //
-          // Written in the language the user asked in. The model answers a
-          // Spanish question in Spanish; replacing that answer with an English
-          // constant switched language at the one moment the system decided the
-          // answer was too risky to give (#466).
           const blockLocale = detectChatLocale(input.message);
+          // A how-often answer with a figure the guides do not give gets one
+          // rewrite, checked by this same guard and by stricter rules of its
+          // own. Pet-safety and dose blocks are refused inside, before any
+          // model call. See groundingRecovery.ts.
+          const recovery = await recoverQuantitativeBlock({
+            question: message,
+            draft: extractAssistantText(response.content),
+            grounding,
+            retrievedSpans,
+            locale: blockLocale,
+            turnStartedAt,
+            deadlineAt,
+            remainingInputTokens:
+              budgetConfig.maxInputTokensPerMonth - budgetBefore.inputTokens - totalInputTokens,
+            remainingOutputTokens:
+              budgetConfig.maxOutputTokensPerMonth - budgetBefore.outputTokens - totalOutputTokens,
+          });
+          // Metered whether or not the rewrite was used: it was spent.
+          totalInputTokens += recovery.inputTokens;
+          totalOutputTokens += recovery.outputTokens;
+          totalCost += recovery.costUsd;
           response = {
             ...response,
-            content: [
-              {
-                type: 'text',
-                text: blockedOnSafety
-                  ? petSafetyBlockMessage(blockLocale)
-                  : groundingBlockMessage(blockLocale),
-              },
-            ],
+            inputTokens: response.inputTokens + recovery.inputTokens,
+            outputTokens: response.outputTokens + recovery.outputTokens,
+            costUsd: response.costUsd + recovery.costUsd,
           };
+          if (recovery.outcome === 'recovered') {
+            logger.info(
+              {
+                conversationId,
+                claimsChecked: grounding.claimsChecked.length,
+                ungroundedClaimCount: grounding.ungroundedClaims.length,
+                sourceCount,
+              },
+              'chat_grounding_recovered'
+            );
+            response = { ...response, content: [{ type: 'text', text: recovery.text }] };
+          } else {
+            // Never log the claim text: chat content can itself contain PII.
+            logger.warn(
+              {
+                conversationId,
+                claimsChecked: grounding.claimsChecked.length,
+                ungroundedClaimCount: grounding.ungroundedClaims.length,
+                safetyClaimsChecked: grounding.safetyClaimsChecked.length,
+                ungroundedSafetyClaimCount: grounding.ungroundedSafetyClaims.length,
+                blockedOn: blockedOnSafety ? 'safety' : 'quantitative',
+                recovery: recovery.outcome,
+                sourceCount,
+              },
+              'chat_grounding_blocked'
+            );
+            // A pet-safety block takes precedence: its message carries the
+            // pointer to the verified checker and the poison-control line.
+            //
+            // Written in the language the user asked in. The model answers a
+            // Spanish question in Spanish; replacing that answer with an English
+            // constant switched language at the one moment the system decided the
+            // answer was too risky to give (#466).
+            response = {
+              ...response,
+              content: [
+                {
+                  type: 'text',
+                  text: blockedOnSafety
+                    ? petSafetyBlockMessage(blockLocale)
+                    : groundingBlockMessage(blockLocale),
+                },
+              ],
+            };
+          }
         } else if (grounding.verdict === 'verified') {
           // Counts only: never log answer or source text, which can contain
           // user-provided/PII-bearing content.

@@ -281,6 +281,15 @@ describe('streamChatTurn', () => {
         })
       );
 
+    // The one guarded rewrite (groundingRecovery.ts), still unsupported.
+    vi.mocked(invokeChatModel).mockResolvedValueOnce({
+      content: [{ type: 'text', text: 'Aim for 91% humidity.' }],
+      stopReason: 'end_turn',
+      inputTokens: 80,
+      outputTokens: 10,
+      costUsd: 0.0002,
+    });
+
     const events = await collect({
       userId: 'u1',
       householdId: 'hh-1',
@@ -292,7 +301,7 @@ describe('streamChatTurn', () => {
       .join('');
 
     expect(deliveredText).toBe(GROUNDING_BLOCK_MESSAGE);
-    expect(deliveredText).not.toContain('92%');
+    expect(deliveredText).not.toMatch(/9[12]%/);
     const done = events.at(-1);
     expect(done?.type).toBe('done');
     if (done?.type === 'done') {

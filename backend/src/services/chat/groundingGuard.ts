@@ -249,7 +249,7 @@ function canonicalSensitiveUnit(unit: string): string {
   return compact;
 }
 
-function extractSensitiveEvidence(text: string): Set<string> {
+export function extractSensitiveEvidence(text: string): Set<string> {
   const evidence = new Set<string>();
   const quantityPattern = new RegExp(
     String.raw`(${NUMBER})\s*(${SENSITIVE_UNIT})(?![a-z])(?:\s*(?:per\b|/)\s*(?:(${NUMBER})\s*)?(${MEASUREMENT_UNIT})(?![a-z]))?`,
@@ -313,7 +313,7 @@ function splitSentences(text: string): string[] {
 }
 
 /** Pulls every standalone number (integer or decimal) out of a string. */
-function extractNumbers(text: string): string[] {
+export function extractNumbers(text: string): string[] {
   return text.match(/\d+(\.\d+)?/g) ?? [];
 }
 
@@ -548,7 +548,7 @@ export function checkTreatmentDoses(
  * the same reason. Per-character length is preserved for precomposed input,
  * but nothing below relies on mapping offsets back to the original text.
  */
-function foldText(text: string): string {
+export function foldText(text: string): string {
   return text
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
