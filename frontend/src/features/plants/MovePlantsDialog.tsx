@@ -8,7 +8,7 @@ import { Button } from '@/components/Button';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { useSpaces } from '@/hooks/useSpaces';
-import { getErrorMessage } from '@/services/api';
+import { failFastSave, saveErrorMessage } from '@/services/failFastSave';
 import { plantService, type Plant } from '@/services/plantService';
 import { plantLocationLabel } from '@/utils/spaces';
 import { toast } from '@/store/toastStore';
@@ -51,12 +51,13 @@ export function MovePlantsDialog({ isOpen, onClose, plant }: MovePlantsDialogPro
   }, [isOpen, plant]);
 
   const move = useMutation({
-    mutationFn: () =>
+    ...failFastSave(() =>
       plantService.movePlants({
         plantIds: [...selectedPlants],
         spaceId: spaceId || null,
         placementNote: selectedPlants.size === 1 ? placementNote.trim() || null : null,
-      }),
+      })
+    ),
     onSuccess: (moved) => {
       queryClient.invalidateQueries({ queryKey: ['plants', householdId] });
       queryClient.invalidateQueries({ queryKey: ['tasks', householdId] });
@@ -130,7 +131,7 @@ export function MovePlantsDialog({ isOpen, onClose, plant }: MovePlantsDialogPro
 
                 {move.isError && (
                   <Alert variant="error" className="mt-4">
-                    {getErrorMessage(move.error)}
+                    {saveErrorMessage(move.error)}
                   </Alert>
                 )}
 

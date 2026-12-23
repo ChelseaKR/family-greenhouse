@@ -9,7 +9,7 @@ import clsx from 'clsx';
 import { plantService, LeafHealthResult, LeafHealthObservation } from '@/services/plantService';
 import { Button } from '@/components/Button';
 import { Alert } from '@/components/Alert';
-import { getErrorMessage } from '@/services/api';
+import { failFastSave, saveErrorMessage } from '@/services/failFastSave';
 import { prepareImageForUpload } from '@/utils/image';
 import { useThirdPartyConsent } from '@/hooks/useThirdPartyConsent';
 
@@ -127,7 +127,7 @@ export function LeafHealthCard({ plantId, isOpen, onClose }: LeafHealthCardProps
   const [pickError, setPickError] = useState<string | null>(null);
 
   const checkMutation = useMutation({
-    mutationFn: (imageBase64: string) => plantService.checkLeafHealth(plantId, imageBase64),
+    ...failFastSave((imageBase64: string) => plantService.checkLeafHealth(plantId, imageBase64)),
   });
   // In the apps, the photo goes to Bedrock only after a yes on this device
   // (Guideline 5.1.2(i)).
@@ -274,7 +274,7 @@ export function LeafHealthCard({ plantId, isOpen, onClose }: LeafHealthCardProps
 
                       {pickError && <Alert variant="error">{pickError}</Alert>}
                       {checkMutation.isError && (
-                        <Alert variant="error">{getErrorMessage(checkMutation.error)}</Alert>
+                        <Alert variant="error">{saveErrorMessage(checkMutation.error)}</Alert>
                       )}
                       {checkMutation.data && <LeafHealthResults result={checkMutation.data} />}
                       {bedrockConsent.dialog}

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { PlantImageUpload } from '@/features/plants/PlantImageUpload';
 import { plantService } from '@/services/plantService';
 import { useAuthStore } from '@/store/authStore';
@@ -73,6 +73,20 @@ describe('PlantImageUpload', () => {
     );
     expect(screen.queryByRole('button', { name: /try again/i })).not.toBeInTheDocument();
     expect(onUploadSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  it('says it is offline at once, and offers Try again', async () => {
+    onlineManager.setOnline(false);
+    try {
+      renderUpload();
+      const file = new File(['plant-photo'], 'monstera.jpg', { type: 'image/jpeg' });
+      await userEvent.upload(screen.getByLabelText(/upload photo/i), file);
+      expect(await screen.findByRole('alert')).toHaveTextContent(/offline/i);
+      expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument();
+      expect(plantService.uploadImage).not.toHaveBeenCalled();
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   describe('while a photo is uploading', () => {

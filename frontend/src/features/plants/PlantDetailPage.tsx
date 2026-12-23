@@ -30,6 +30,7 @@ import { PlantPageSkeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { Alert } from '@/components/Alert';
 import { getErrorMessage } from '@/services/api';
+import { failFastSave, saveErrorMessage } from '@/services/failFastSave';
 import { playHaptic } from '@/services/nativeHaptics';
 import { computeStreak, streakLabel } from '@/utils/streaks';
 import { isOverdue } from '@/utils/date';
@@ -152,7 +153,9 @@ export function PlantDetailPage() {
   // missing the toast never costs the plant. The undo runs after this page
   // has unmounted, so it closes over nothing but stable values.
   const deleteMutation = useMutation({
-    mutationFn: () => plantService.deletePlant(plantId!),
+    // Offline, these refuse at once instead of waiting with a spinner
+    // (services/failFastSave.ts).
+    ...failFastSave(() => plantService.deletePlant(plantId!)),
     onSuccess: () => {
       const deletedId = plantId!;
       const deletedName = plant?.name ?? '';
@@ -181,11 +184,11 @@ export function PlantDetailPage() {
       });
       navigate('/plants');
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
+    onError: (err) => toast.error(saveErrorMessage(err)),
   });
 
   const statusMutation = useMutation({
-    mutationFn: (status: PlantStatus) => plantService.setPlantStatus(plantId!, status),
+    ...failFastSave((status: PlantStatus) => plantService.setPlantStatus(plantId!, status)),
     onSuccess: (_data, status) => {
       // ['plants', householdId] is a prefix of the detail key, so this
       // invalidates both the list and this plant's detail/photos queries.
@@ -204,7 +207,7 @@ export function PlantDetailPage() {
         navigate('/plants');
       }
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
+    onError: (err) => toast.error(saveErrorMessage(err)),
   });
 
   // Done waits out the same 5-second Undo window as the Plants list
@@ -231,44 +234,47 @@ export function PlantDetailPage() {
   });
 
   const matchScheduleMutation = useMutation({
-    mutationFn: (taskId: string) => taskService.matchSchedule(taskId),
+    ...failFastSave((taskId: string) => taskService.matchSchedule(taskId)),
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ['plants', householdId] });
       queryClient.invalidateQueries({ queryKey: ['tasks', householdId] });
       queryClient.invalidateQueries({ queryKey: ['household', householdId, 'activity'] });
       toast.success(t('scheduleDrift.matchedToast', { count: updated.frequency }));
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
+    onError: (err) => toast.error(saveErrorMessage(err)),
   });
 
   const snoozeTaskMutation = useMutation({
-    mutationFn: ({
-      taskId,
-      days,
-      expectedNextDue,
-    }: {
-      taskId: string;
-      days: number;
-      expectedNextDue: string;
-    }) => taskService.snoozeTask(taskId, days, { expectedNextDue }),
+    ...failFastSave(
+      ({
+        taskId,
+        days,
+        expectedNextDue,
+      }: {
+        taskId: string;
+        days: number;
+        expectedNextDue: string;
+      }) => taskService.snoozeTask(taskId, days, { expectedNextDue })
+    ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['plants', householdId, plantId] });
       queryClient.invalidateQueries({ queryKey: ['tasks', householdId] });
       playHaptic('snoozed');
       toast.info(t('plants.detailPage.snoozedToast'));
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
+    onError: (err) => toast.error(saveErrorMessage(err)),
   });
 
   const seasonalMoveMutation = useMutation({
-    mutationFn: (spaceId: string) =>
-      plantService.movePlants({ plantIds: [plantId!], spaceId, placementNote: null }),
+    ...failFastSave((spaceId: string) =>
+      plantService.movePlants({ plantIds: [plantId!], spaceId, placementNote: null })
+    ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['plants', householdId] });
       queryClient.invalidateQueries({ queryKey: ['spaces', householdId] });
       toast.success(t('seasonalHomes.moveSuccess'));
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
+    onError: (err) => toast.error(saveErrorMessage(err)),
   });
 
   // On a phone (the website under 640px, and the iOS app at every width)

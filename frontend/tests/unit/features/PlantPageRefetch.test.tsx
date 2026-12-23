@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
-import { act, render, screen } from '@testing-library/react';
-
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { Toaster } from '@/components/Toaster';
 import { useToastStore } from '@/store/toastStore';
 import { PlantDetailPage } from '@/features/plants/PlantDetailPage';
@@ -60,6 +59,7 @@ beforeEach(() => {
   );
 });
 afterEach(() => {
+  onlineManager.setOnline(true);
   vi.unstubAllGlobals();
 });
 
@@ -119,6 +119,7 @@ describe('a refresh that fails after the page has loaded', () => {
     expect(screen.getByRole('link', { name: /Peace Lily/ })).toBeInTheDocument();
   });
 });
+
 describe('the plant page on a phone', () => {
   it('shows the photo timeline', async () => {
     phone();
@@ -126,6 +127,7 @@ describe('the plant page on a phone', () => {
     expect(await screen.findByRole('heading', { name: 'Photo timeline' })).toBeInTheDocument();
   });
 });
+
 describe('the Plants search', () => {
   it('ignores the space the iPhone keyboard adds after a suggested word', async () => {
     phone();
@@ -133,5 +135,29 @@ describe('the Plants search', () => {
     await screen.findByRole('link', { name: /Peace Lily/ });
     await userEvent.type(screen.getByRole('searchbox'), 'lily ');
     expect(screen.getByRole('link', { name: /Peace Lily/ })).toBeInTheDocument();
+  });
+});
+
+describe('offline on the plant page', () => {
+  it('refuses a delete at once instead of waiting with a spinner', async () => {
+    let deletes = 0;
+    server.use(
+      http.delete(`${API}/plants/p1`, () => {
+        deletes += 1;
+        return new HttpResponse(null, { status: 204 });
+      })
+    );
+    const user = userEvent.setup();
+    show('/plants/p1');
+    await screen.findByRole('heading', { name: 'Peace Lily' });
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    await user.click(await screen.findByRole('button', { name: /trash/i }));
+    const confirm = await screen.findByRole('button', { name: 'Move to trash' });
+    onlineManager.setOnline(false);
+    await user.click(confirm);
+    expect(await screen.findByText(/Nothing was saved/)).toBeInTheDocument();
+    onlineManager.setOnline(true);
+    await waitFor(() => expect(client.isMutating()).toBe(0));
+    expect(deletes).toBe(0);
   });
 });
