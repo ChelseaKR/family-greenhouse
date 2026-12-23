@@ -144,6 +144,43 @@ describe('BillingSettings and the App Store', () => {
     expect(plugin.getProducts).not.toHaveBeenCalled();
   });
 
+  it('names the plan bought in the app, not the free one it raised', async () => {
+    vi.stubEnv('VITE_APP_STORE_PURCHASES', 'true');
+    pretendIosApp();
+    await renderBilling({
+      planId: 'seedling',
+      appStore: {
+        planId: 'garden',
+        productId: 'net.familygreenhouse.app.garden.monthly',
+        expiresAt: '2999-01-01T00:00:00.000Z',
+        environment: 'Sandbox',
+        state: 'active',
+      },
+    } as SubscriptionState);
+    expect(screen.getByTestId('current-plan')).toHaveTextContent(
+      'Your household is on the Garden plan.'
+    );
+  });
+
+  it('goes back to the free plan’s name once the App Store subscription has ended', async () => {
+    vi.stubEnv('VITE_APP_STORE_PURCHASES', 'true');
+    pretendIosApp();
+    await renderBilling({
+      planId: 'seedling',
+      appStore: {
+        planId: 'garden',
+        productId: 'net.familygreenhouse.app.garden.monthly',
+        expiresAt: '2026-01-01T00:00:00.000Z',
+        revoked: true,
+        environment: 'Sandbox',
+        state: 'ended',
+      },
+    } as SubscriptionState);
+    expect(screen.getByTestId('current-plan')).toHaveTextContent(
+      'Your household is on the Seedling plan.'
+    );
+  });
+
   it('on the website, tells a household paying Apple where its plan is managed', async () => {
     await renderBilling({
       planId: 'seedling',

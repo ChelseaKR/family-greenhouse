@@ -3594,6 +3594,7 @@
     "purchased": "Thank you. {{plan}} is on for this household.",
     "pending": "The purchase is waiting for approval. The plan turns on once the App Store confirms it.",
     "failed": "The purchase didn’t finish. Try again in a moment.",
+    "unconfirmed": "Your purchase went through, but we couldn’t turn the plan on yet. You don’t need to buy it again. Tap Restore purchases in a moment.",
     "unavailable": "Purchases aren’t available in the app right now.",
     "restored": "Restored. {{plan}} is on for this household.",
     "nothingToRestore": "No App Store subscription was found for this Apple ID.",

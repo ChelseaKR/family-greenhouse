@@ -48,6 +48,12 @@ vi.mock('../../../src/utils/dynamodb.js', () => {
           ) {
             throw conditionFailed();
           }
+          if (
+            input.ConditionExpression === 'householdId = :old' &&
+            table.get(key(input.Item))?.householdId !== input.ExpressionAttributeValues[':old']
+          ) {
+            throw conditionFailed();
+          }
           table.set(key(input.Item), { ...input.Item });
           return {};
         }
@@ -174,6 +180,36 @@ describe('applyVerifiedTransaction', () => {
     const restore = await applyVerifiedTransaction(tx(), null, 'hh-2', NOW);
     expect(restore.outcome).toBe('linked_elsewhere');
     expect(row('hh-2').appStore).toBeUndefined();
+  });
+
+  it('gives a subscription whose household was deleted to the home that restores it', async () => {
+    const token = await getOrCreateAccountToken('hh-1');
+    const bought = tx({ appAccountToken: token });
+    await applyVerifiedTransaction(bought, null, 'hh-1', NOW);
+    // Account deletion erases the household row and leaves the binding.
+    table.delete('HOUSEHOLD#hh-1|METADATA');
+    captured.length = 0;
+
+    expect(await applyVerifiedTransaction(bought, null, 'hh-2', NOW)).toMatchObject({
+      outcome: 'applied',
+      householdId: 'hh-2',
+    });
+    expect(table.get('APPSTORE_TXN#2000000000|METADATA')?.householdId).toBe('hh-2');
+    expect(getEntitledPlan(await getHouseholdSubscription('hh-2'), NOW).id).toBe('garden');
+    // The same Apple subscription, so not a second activation.
+    expect(captured).toEqual([]);
+  });
+
+  it('gives a purchase whose token names a deleted household to the home that posts it', async () => {
+    const token = await getOrCreateAccountToken('hh-1');
+    table.delete('HOUSEHOLD#hh-1|METADATA');
+    const result = await applyVerifiedTransaction(
+      tx({ appAccountToken: token }),
+      null,
+      'hh-2',
+      NOW
+    );
+    expect(result).toMatchObject({ outcome: 'applied', householdId: 'hh-2' });
   });
 
   it('refuses a token that names another household', async () => {

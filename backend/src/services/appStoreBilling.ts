@@ -50,7 +50,9 @@ import { applyRescindConsent, type RescindAppData } from './appConsent.js';
  *      household that posts it from the app, signed in, gets it.
  *
  * A subscription bound to one household is never applied to another: a
- * restore on a different household's account says so instead.
+ * restore on a different household's account says so instead. The exception is
+ * a household that no longer exists (its last member deleted their account):
+ * Apple keeps billing the person, so the home they post it from next gets it.
  */
 
 export type ApplyOutcome =
@@ -134,14 +136,30 @@ async function householdForOriginalTransaction(otid: string): Promise<string | n
   return typeof id === 'string' ? id : null;
 }
 
+/** Account deletion erases a household's row but not the rows that point at it. */
+async function householdExists(householdId: string): Promise<boolean> {
+  const res = await dynamodb.send(
+    new GetCommand({
+      TableName: TABLE_NAME,
+      Key: householdKey(householdId),
+      ConsistentRead: true,
+    })
+  );
+  return !!res.Item;
+}
+
 /**
  * Bind an Apple subscription to a household, once. Returns the household it
  * is bound to, and whether this call made the binding: the one write per
  * Apple subscription that exactly one caller can win.
+ *
+ * `deletedHousehold` names the household it is bound to now when that one no
+ * longer exists; the binding is then replaced, which is not a new one.
  */
 async function bindOriginalTransaction(
   otid: string,
-  householdId: string
+  householdId: string,
+  deletedHousehold: string | null
 ): Promise<{ householdId: string; created: boolean }> {
   try {
     await dynamodb.send(
@@ -153,10 +171,15 @@ async function bindOriginalTransaction(
           householdId,
           createdAt: new Date().toISOString(),
         },
-        ConditionExpression: 'attribute_not_exists(PK)',
+        ...(deletedHousehold
+          ? {
+              ConditionExpression: 'householdId = :old',
+              ExpressionAttributeValues: { ':old': deletedHousehold },
+            }
+          : { ConditionExpression: 'attribute_not_exists(PK)' }),
       })
     );
-    return { householdId, created: true };
+    return { householdId, created: !deletedHousehold };
   } catch (err) {
     if (!isConditionalFailure(err)) throw err;
     return {
@@ -247,19 +270,29 @@ export async function applyVerifiedTransaction(
   if (!sub) return { outcome: 'ignored' };
 
   let householdId = await householdForOriginalTransaction(tx.originalTransactionId);
+  let deletedHousehold: string | null = null;
   if (householdId && postedBy && householdId !== postedBy) {
-    return { outcome: 'linked_elsewhere' };
+    if (await householdExists(householdId)) return { outcome: 'linked_elsewhere' };
+    deletedHousehold = householdId;
+    householdId = null;
   }
   // True only for the call that bound this Apple subscription to its
   // household, which happens once per subscription: renewals, restores and
   // Apple's notifications about it all find the binding already there.
   let newlyBound = false;
   if (!householdId) {
-    const fromToken = await householdForToken(tx.appAccountToken);
-    if (postedBy && fromToken && fromToken !== postedBy) return { outcome: 'linked_elsewhere' };
+    let fromToken = await householdForToken(tx.appAccountToken);
+    if (postedBy && fromToken && fromToken !== postedBy) {
+      if (await householdExists(fromToken)) return { outcome: 'linked_elsewhere' };
+      fromToken = null;
+    }
     const target = fromToken ?? postedBy;
     if (!target) return { outcome: 'unknown_household' };
-    const binding = await bindOriginalTransaction(tx.originalTransactionId, target);
+    const binding = await bindOriginalTransaction(
+      tx.originalTransactionId,
+      target,
+      deletedHousehold
+    );
     householdId = binding.householdId;
     newlyBound = binding.created;
     if (postedBy && householdId !== postedBy) return { outcome: 'linked_elsewhere' };

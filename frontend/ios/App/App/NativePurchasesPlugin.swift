@@ -139,6 +139,10 @@ public class NativePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
         Task {
             do {
                 try await AppStore.sync()
+            } catch StoreKitError.userCancelled {
+                // Apple's sign-in sheet was closed: nothing went wrong.
+                call.reject("Restore was cancelled", "RESTORE_CANCELLED")
+                return
             } catch {
                 call.reject(error.localizedDescription, "RESTORE_FAILED", error)
                 return
