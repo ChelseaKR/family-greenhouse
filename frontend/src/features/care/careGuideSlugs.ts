@@ -71,6 +71,11 @@ export const CARE_GUIDE_SLUGS: ReadonlySet<string> = new Set([
   'paperwhite',
   'birds-nest-fern',
   'purple-shamrock',
+  'yucca',
+  'lady-palm',
+  'staghorn-fern',
+  'gardenia',
+  'basil',
 ]);
 
 /** True when `/care/<slug>` is a published guide. */

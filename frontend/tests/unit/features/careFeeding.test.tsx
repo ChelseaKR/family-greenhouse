@@ -12,7 +12,8 @@ import { registerHrefForGuide } from '@/features/onboarding/guidePlantHandoff';
  * "How often to fertilize <plant>" on the care guides.
  *
  * The answers are the 42 lines Chelsea approved word for word on 2026-12-18
- * (growth/houseplant-handbook-2026-12-18/data/feeding-lines-approved.json).
+ * (growth/houseplant-handbook-2026-12-18/data/feeding-lines-approved.json),
+ * plus 3 for batch 7 approved on 2026-12-19 (lady palm, staghorn fern, basil).
  * Each was written from a page the guide already cites. These tests hold the
  * parts that can drift: every answer still points at one of its guide's own
  * citations, says nothing the approval excluded, and is shown only where it
@@ -36,8 +37,8 @@ function renderGuide(slug: string) {
 }
 
 describe('care guide feeding answers', () => {
-  it('covers the 42 guides with an approved line', () => {
-    expect(FED).toHaveLength(42);
+  it('covers the 45 guides with an approved line', () => {
+    expect(FED).toHaveLength(45);
   });
 
   it('resolves every source to a citation the guide already lists', () => {

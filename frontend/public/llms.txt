@@ -12,7 +12,7 @@ How to cite: name the site and link the page you used, for example "Family Green
 
 This file follows the llms.txt format described at https://llmstxt.org/.
 
-Last updated: 2026-12-12.
+Last updated: 2026-12-20.
 
 ## Pages
 
@@ -96,6 +96,11 @@ Last updated: 2026-12-12.
 - [Paperwhite care](https://familygreenhouse.net/care/paperwhite): Narcissus papyraceus. Water: Keep water touching the bulb bottoms; soil stays moist. Light: A cool, sunny spot; too warm or dim and stems flop.
 - [Bird’s Nest Fern care](https://familygreenhouse.net/care/birds-nest-fern): Asplenium nidus. Water: Keep the mix moist; never let it dry out. Light: Bright light or light shade; sun yellows it.
 - [Purple Shamrock care](https://familygreenhouse.net/care/purple-shamrock): Oxalis triangularis. Water: When the surface is dry; stop while it is dormant. Light: Bright light; the sources differ on direct sun.
+- [Yucca care](https://familygreenhouse.net/care/yucca): Yucca gigantea. Water: Sparingly; never keep the soil soggy. Light: Full sun to part shade; a bright window.
+- [Lady Palm care](https://familygreenhouse.net/care/lady-palm): Rhapis excelsa. Water: Thoroughly, once the soil surface dries. Light: Bright, indirect light; tolerates deep shade.
+- [Staghorn Fern care](https://familygreenhouse.net/care/staghorn-fern): Platycerium bifurcatum. Water: Soak, then let the medium dry a little. Light: Bright, indirect light.
+- [Gardenia care](https://familygreenhouse.net/care/gardenia): Gardenia jasminoides. Water: As soon as the surface dries; never dry out. Light: Bright light, no direct sun.
+- [Basil care](https://familygreenhouse.net/care/basil): Ocimum basilicum. Water: When the soil is dry 1/2 inch below the surface. Light: A sunny window, or about 12 hours of grow light.
 
 ## Pet safety pages
 
@@ -155,3 +160,8 @@ Last updated: 2026-12-12.
 - [Is kentia palm toxic to cats and dogs?](https://familygreenhouse.net/pet-safe/kentia-palm): Howea forsteriana. Cats: Non-toxic. Dogs: Non-toxic. Source: ASPCA plant list.
 - [Is paperwhite toxic to cats and dogs?](https://familygreenhouse.net/pet-safe/paperwhite): Narcissus papyraceus. Cats: Toxic. Dogs: Toxic. Source: ASPCA plant list.
 - [Is purple shamrock toxic to cats and dogs?](https://familygreenhouse.net/pet-safe/purple-shamrock): Oxalis triangularis. Cats: Toxic. Dogs: Toxic. Source: ASPCA plant list.
+- [Is yucca toxic to cats and dogs?](https://familygreenhouse.net/pet-safe/yucca): Yucca gigantea. Cats: Toxic. Dogs: Toxic. Source: ASPCA plant list.
+- [Is lady palm toxic to cats and dogs?](https://familygreenhouse.net/pet-safe/lady-palm): Rhapis excelsa. Cats: Non-toxic. Dogs: Non-toxic. Source: ASPCA plant list.
+- [Is staghorn fern toxic to cats and dogs?](https://familygreenhouse.net/pet-safe/staghorn-fern): Platycerium bifurcatum. Cats: Non-toxic. Dogs: Non-toxic. Source: ASPCA plant list.
+- [Is gardenia toxic to cats and dogs?](https://familygreenhouse.net/pet-safe/gardenia): Gardenia jasminoides. Cats: Toxic. Dogs: Toxic. Source: ASPCA plant list.
+- [Is basil toxic to cats and dogs?](https://familygreenhouse.net/pet-safe/basil): Ocimum basilicum. Cats: Non-toxic. Dogs: Non-toxic. Source: ASPCA plant list.

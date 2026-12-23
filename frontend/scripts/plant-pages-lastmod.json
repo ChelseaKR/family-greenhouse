@@ -224,6 +224,26 @@
     "purple-shamrock": {
       "content": "sha256-0eebbbf952b383e1852e3efd870b979e82f549cce59eaff574c8d70223228d64",
       "lastmod": "2026-11-07"
+    },
+    "yucca": {
+      "content": "sha256-defd7ee62e0542a6ec12146376cf258ffc334144ceee3ba98382c44d696bab35",
+      "lastmod": "2026-12-19"
+    },
+    "lady-palm": {
+      "content": "sha256-2ac5fe2ebb387c6f8bed18ff1801f907b04cf60049806fd4445d2f1603ac1b42",
+      "lastmod": "2026-12-19"
+    },
+    "staghorn-fern": {
+      "content": "sha256-cdb9d1e4df84afdc24cec9eabd33b9b40663e5b8e2ac73777fc44ba2ac020890",
+      "lastmod": "2026-12-19"
+    },
+    "gardenia": {
+      "content": "sha256-db80df2b553734c003dea70ab37e14d9b2988e5c357098e7d06ad4460609f310",
+      "lastmod": "2026-12-19"
+    },
+    "basil": {
+      "content": "sha256-42b83f82f9e834adf7c42fa13860a99a4a50f8e77ae7baf4d8f4d698906efd0f",
+      "lastmod": "2026-12-19"
     }
   }
 }
