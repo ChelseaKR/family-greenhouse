@@ -24,6 +24,9 @@ interface LeafHealthCardProps {
 // for "is this yellowing?".
 const LEAF_PHOTO_MAX_EDGE = 1024;
 const MAX_BASE64_CHARS = 350_000;
+// WebKit cannot encode WebP from a canvas, so on an iPhone the photo is a
+// JPEG, and a detailed close-up at the first quality can pass the cap.
+const LEAF_PHOTO_QUALITIES = [0.8, 0.6, 0.45];
 
 async function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -149,8 +152,12 @@ export function LeafHealthCard({ plantId, isOpen, onClose }: LeafHealthCardProps
       // Downscale BEFORE encoding; fall back to the original only when the
       // canvas pipeline is unavailable AND the original is small enough.
       // Either way the photo's metadata, GPS included, is removed first.
-      const blob = await prepareImageForUpload(file, LEAF_PHOTO_MAX_EDGE);
-      const dataUrl = await blobToDataUrl(blob);
+      let dataUrl = '';
+      for (const quality of LEAF_PHOTO_QUALITIES) {
+        const blob = await prepareImageForUpload(file, LEAF_PHOTO_MAX_EDGE, quality);
+        dataUrl = await blobToDataUrl(blob);
+        if (dataUrl.length <= MAX_BASE64_CHARS) break;
+      }
       if (dataUrl.length > MAX_BASE64_CHARS) {
         setPickError(t('plants.leafHealth.tooLarge'));
         return;
