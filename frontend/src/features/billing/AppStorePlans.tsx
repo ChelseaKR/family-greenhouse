@@ -19,6 +19,7 @@ import {
   type PaidPlanId,
   type PurchaseRefusalCode,
   type RestoreOutcome,
+  type StoreProductsByCadence,
 } from '@/services/appStorePurchases';
 
 /**
@@ -47,6 +48,12 @@ const PAID: PaidPlanId[] = ['garden', 'greenhouse'];
  *  (ADR 0042, "Yearly first"). The App Store list has no toggle, so leading
  *  with the yearly row is its equivalent of the website's default. */
 const CADENCES: AppStoreCadence[] = ['year', 'month'];
+
+/** Every product this app sells came back. The App Store can answer with only
+ *  some of them, or none, and that answer must not be kept as if complete. */
+function isComplete(products: StoreProductsByCadence | undefined): boolean {
+  return !!products?.month.garden && !!products.month.greenhouse && !!products.year.garden;
+}
 
 interface Purchase {
   plan: PaidPlanId;
@@ -135,7 +142,7 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
   const products = useQuery({
     queryKey: ['app-store-products'],
     queryFn: loadStoreProducts,
-    staleTime: 10 * 60_000,
+    staleTime: (query) => (isComplete(query.state.data) ? 10 * 60_000 : 0),
     retry: 1,
   });
 
@@ -236,12 +243,24 @@ export function AppStorePlans({ subscription, isAdmin, planNames, plans }: AppSt
     );
   } else if (
     !products.data ||
-    PAID.every((p) => CADENCES.every((cadence) => !products.data[cadence][p]))
+    PAID.filter((p) => RANK[p] > RANK[includedUpTo]).every((p) =>
+      CADENCES.every((cadence) => !products.data[cadence][p])
+    )
   ) {
     body = (
-      <p className="mt-4 text-sm text-gray-600" data-testid="app-store-products-unavailable">
-        {t('appStore.productsUnavailable')}
-      </p>
+      <div className="mt-4 space-y-3">
+        <p className="text-sm text-gray-600" data-testid="app-store-products-unavailable">
+          {t('appStore.productsUnavailable')}
+        </p>
+        <Button
+          variant="secondary"
+          onClick={() => void products.refetch()}
+          isLoading={products.isFetching}
+          disabled={products.isFetching}
+        >
+          {t('common.retry')}
+        </Button>
+      </div>
     );
   } else {
     // One row per product the App Store returned, tier by tier and the

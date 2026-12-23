@@ -256,6 +256,49 @@ describe('AppStorePlans', () => {
     expect(await screen.findByTestId('app-store-products-unavailable')).toBeInTheDocument();
   });
 
+  it('can ask the App Store again after it returned nothing', async () => {
+    plugin.getProducts.mockResolvedValueOnce([]);
+    renderUi(<AppStorePlans subscription={seedling} isAdmin planNames={NAMES} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('$5.49 a month')).toBeInTheDocument();
+  });
+
+  it('asks again on the next visit when only some products came back', async () => {
+    const queryClient = new QueryClient();
+    const card = (
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <AppStorePlans subscription={seedling} isAdmin planNames={NAMES} />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+    const yearly = {
+      ...STORE_PRODUCTS[0],
+      id: 'net.familygreenhouse.app.garden.yearly',
+      displayPrice: '$26.99',
+    };
+    plugin.getProducts.mockResolvedValueOnce([STORE_PRODUCTS[0]]);
+    const first = render(card);
+    expect(await screen.findByText('$5.49 a month')).toBeInTheDocument();
+    first.unmount();
+    plugin.getProducts.mockResolvedValue([...STORE_PRODUCTS, yearly]);
+    const second = render(card);
+    expect(await screen.findByText('$26.99 a year')).toBeInTheDocument();
+    second.unmount();
+    // Every product is here now, so a third visit uses what was read.
+    const calls = plugin.getProducts.mock.calls.length;
+    render(card);
+    expect(await screen.findByText('$26.99 a year')).toBeInTheDocument();
+    expect(plugin.getProducts).toHaveBeenCalledTimes(calls);
+  });
+
+  it('says so, not an empty card, when nothing above the household’s plan came back', async () => {
+    plugin.getProducts.mockResolvedValue([STORE_PRODUCTS[0]]);
+    const lifetime = { planId: 'garden', lifetimePlanId: 'garden' } as SubscriptionState;
+    renderUi(<AppStorePlans subscription={lifetime} isAdmin planNames={NAMES} />);
+    expect(await screen.findByTestId('app-store-products-unavailable')).toBeInTheDocument();
+  });
+
   const active = {
     planId: 'seedling',
     appStore: {
