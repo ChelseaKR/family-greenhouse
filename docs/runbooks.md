@@ -185,6 +185,38 @@ A second `--confirm` after a clean run sends nothing and counts everyone as
 
 ---
 
+## Send the past-household note (one time, early January 2027)
+
+**What:** the note approved on 2026-12-19 asking the creators of a few past
+households how Family Greenhouse went. It goes only to each named
+household's creator, never to other members, and never to anyone with email
+turned off. Version 1 is the default; `--active <id>` gives that household
+version 2 (only the first paragraph differs). Plain text, no link. Code and
+approved text: `backend/src/services/pastHouseholdNote.ts`. No household id
+is kept in the repository: pass them on the command line.
+
+**Run**, from the repository root, with production credentials, using the
+same environment block as the email-outage notice above (`SES_FROM_EMAIL`
+and `SES_REPLY_TO` are required for `--confirm`; replies go to support):
+
+```bash
+# 1. dry run: reads only, sends nothing, writes nothing
+npm run notify:past-household-note --workspace backend --silent -- \
+  --household <id1> --household <id2> --household <id3> [--active <idN>]
+
+# 2. send: the same arguments plus --confirm
+npm run notify:past-household-note --workspace backend --silent -- \
+  --household <id1> --household <id2> --household <id3> [--active <idN>] --confirm
+```
+
+The output has counts and a 12-character hash per named household (never an
+address, a name or a raw id), with `creator`, `not_found` or
+`creator_not_member` for each. Check every named household reads `creator`
+before sending. A second `--confirm` sends nothing and counts everyone as
+`already sent`.
+
+---
+
 ## Restart an outage household's trial (one time, on a reply)
 
 **What:** an admin replied to the email-outage note asking for "another 14
