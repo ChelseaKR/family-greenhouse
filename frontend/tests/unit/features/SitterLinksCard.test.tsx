@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -9,6 +9,15 @@ import { useAuthStore } from '@/store/authStore';
 import { server } from '../../msw/server';
 
 const API = 'http://localhost:4000';
+
+// Website sales are open unless a test flips this (tests/setup.ts starts every file that way).
+const build = vi.hoisted(() => ({ webSalesPaused: false }));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return build.webSalesPaused;
+  },
+}));
 const DAY = 24 * 60 * 60 * 1000;
 
 /** Sign the card's viewer in as `role` of hh-1 (the role the backend resolves). */
@@ -301,6 +310,10 @@ describe('SitterLinksCard creation window', () => {
  * free tier by assumption, never unlimited.
  */
 describe('SitterLinksCard plan caps', () => {
+  afterEach(() => {
+    build.webSalesPaused = false;
+  });
+
   it('Seedling: caps the length input at 7, bends the default to it, and offers Garden', async () => {
     renderCard([], 'admin', [], 'seedling');
 
@@ -313,6 +326,13 @@ describe('SitterLinksCard plan caps', () => {
       'href',
       '/settings/billing#change-plan'
     );
+  });
+
+  it('Seedling while website sales are paused: says what Garden allows, with no link to the plans', async () => {
+    build.webSalesPaused = true;
+    renderCard([], 'admin', [], 'seedling');
+    expect(await screen.findByText(/Garden allows sitter links up to 90 days/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'See plans' })).not.toBeInTheDocument();
   });
 
   it('Seedling inside the iOS app: says what Garden allows, with no link to the plans', async () => {

@@ -30,8 +30,9 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
   Production already refused that request with sales open, and will again after
   reopening.
 - The Terms of Service say that new paid plans and identification packs are not
-  sold on the website right now. `/llms.txt` and the pricing page's search data
-  list no paid price.
+  sold on the website right now. Two more sentences, about plans and packs, now
+  stay true whether or not they are for sale. `/llms.txt` and the pricing page's
+  search data list no paid price.
 - The import and plant-label pages no longer suggest moving up a plan when a
   limit is reached. That wording does not come back with website sales.
 

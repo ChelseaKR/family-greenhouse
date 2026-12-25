@@ -11,6 +11,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { isNativeApp } from '@/lib/platform';
+import { PAID_PLANS_PAUSED_ON_WEB } from '@/config/commercialStatus';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { billingService, effectivePlanId } from '@/services/billingService';
@@ -88,6 +89,8 @@ export function AutoHandoffCard({ householdId, household }: AutoHandoffCardProps
           {/* No "see plans" button in the apps (Guideline 3.1.1). */}
           {isNativeApp() ? (
             <p className="text-sm text-gray-600">{t(nativePlanNoteKey())}</p>
+          ) : PAID_PLANS_PAUSED_ON_WEB ? (
+            <p className="text-sm text-gray-600">{t('today.lockedPaused')}</p>
           ) : (
             <Link
               to="/pricing"

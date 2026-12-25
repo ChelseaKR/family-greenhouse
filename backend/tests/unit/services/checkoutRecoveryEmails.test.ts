@@ -321,16 +321,16 @@ describe('runCheckoutRecoveryEmails — an old attempt is left alone', () => {
     expect(rows.get(householdKey('hh-1'))).toHaveProperty('pendingCheckoutAt');
   });
 
-  it('sends nothing about an attempt from 8 days ago, and says so in the summary', async () => {
-    const startedAt = seedMarker('hh-1', 8 * DAY_MS);
+  it('sends nothing about an attempt from just over 7 days ago, and says so in the summary', async () => {
+    const startedAt = seedMarker('hh-1', 7 * DAY_MS + 60_000);
     const summary = await runCheckoutRecoveryEmails(new Date());
     expect(emailNotifier.sendEmail).not.toHaveBeenCalled();
     expect(summary).toMatchObject({ stale: 1, tooOld: 1, sent: 0, alreadySent: 0, failed: 0 });
     expect([...rows.keys()].filter((key) => key.includes(startedAt))).toEqual([]);
   });
 
-  it('negative control: an attempt from 6 days ago is still emailed', async () => {
-    seedMarker('hh-1', 6 * DAY_MS);
+  it('negative control: an attempt from just under 7 days ago is still emailed', async () => {
+    seedMarker('hh-1', 7 * DAY_MS - 60_000);
     const summary = await runCheckoutRecoveryEmails(new Date());
     expect(emailNotifier.sendEmail).toHaveBeenCalledTimes(1);
     expect(summary).toMatchObject({ stale: 1, tooOld: 0, sent: 1 });

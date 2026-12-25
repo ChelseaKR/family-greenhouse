@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { isNativeApp } from '@/lib/platform';
+import { PAID_PLANS_PAUSED_ON_WEB } from '@/config/commercialStatus';
 import { Card, CardHeader } from '@/components/Card';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import type { DailyAnalytics } from '@/services/householdService';
@@ -57,6 +58,8 @@ export function DoubleCareCard({ loading, daily }: DoubleCareCardProps) {
           {/* No "see plans" link in the apps (Guideline 3.1.1). */}
           {isNativeApp() ? (
             t(nativePlanNoteKey())
+          ) : PAID_PLANS_PAUSED_ON_WEB ? (
+            t('today.lockedPaused')
           ) : (
             <Link to="/pricing" className="font-medium text-primary-700 underline">
               {t('doubleCare.analytics.seePlans')}

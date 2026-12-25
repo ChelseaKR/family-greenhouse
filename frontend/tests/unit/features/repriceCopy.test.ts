@@ -70,10 +70,10 @@ describe('the repriced Garden plan, as the public copy states it', () => {
     const enT = json('frontend/src/i18n/locales/en/legal.json') as any;
     const esT = json('frontend/src/i18n/locales/es/legal.json') as any;
     expect(enT.legal.terms.oneTimePurchases.packs).toContain(
-      'Plant identification is not included in the Garden plan; it is sold as a pack of 20 identifications'
+      'Plant identification is not included in the Garden plan; when it is for sale, it is sold as a pack of 20 identifications'
     );
     expect(esT.legal.terms.oneTimePurchases.packs).toContain(
-      'La identificación de plantas no está incluida en el plan Garden; se vende como un paquete de 20 identificaciones'
+      'La identificación de plantas no está incluida en el plan Garden; cuando está a la venta, se vende como un paquete de 20 identificaciones'
     );
   });
 

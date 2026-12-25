@@ -1,9 +1,18 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { DoubleCareCard } from '@/features/analytics/DoubleCareCard';
 import type { DailyAnalytics } from '@/services/householdService';
 import { NATIVE_PURCHASES_METHODS } from '@/services/appStoreAvailability';
+
+// Website sales are open unless a test flips this (tests/setup.ts starts every file that way).
+const build = vi.hoisted(() => ({ webSalesPaused: false }));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return build.webSalesPaused;
+  },
+}));
 
 function renderCard(props: { loading: boolean; daily: DailyAnalytics | undefined }) {
   return render(
@@ -20,6 +29,10 @@ const daily = (doubleCare?: DailyAnalytics['doubleCare']): DailyAnalytics => ({
 });
 
 describe('DoubleCareCard', () => {
+  afterEach(() => {
+    build.webSalesPaused = false;
+  });
+
   it('shows a real count when the server counted', () => {
     renderCard({
       loading: false,
@@ -56,20 +69,38 @@ describe('DoubleCareCard', () => {
     expect(screen.getByRole('link', { name: 'See plans' })).toHaveAttribute('href', '/pricing');
   });
 
-  it('inside the iOS app, says plans do not change here and links to no plans page', () => {
-    (window as unknown as { Capacitor?: unknown }).Capacitor = {
-      isNativePlatform: () => true,
-      getPlatform: () => 'ios',
-    };
-    try {
-      renderCard({ loading: false, daily: daily({ status: 'not_in_plan' }) });
-      expect(screen.getByText(/part of the Garden household toolkit/)).toBeInTheDocument();
-      expect(screen.getByText(/Plan changes aren't available in the app\./)).toBeInTheDocument();
-      expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    } finally {
-      delete (window as unknown as { Capacitor?: unknown }).Capacitor;
-    }
+  it('while website sales are paused, says so and links to no plans page', () => {
+    build.webSalesPaused = true;
+    renderCard({ loading: false, daily: daily({ status: 'not_in_plan' }) });
+    expect(screen.getByText(/part of the Garden household toolkit/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/New paid plans are not sold on the website right now\./)
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
+
+  it.each([
+    ['open', false],
+    ['paused', true],
+  ])(
+    'inside the iOS app (website sales %s), says plans do not change here and links to no plans page',
+    (_state, paused) => {
+      build.webSalesPaused = paused;
+      (window as unknown as { Capacitor?: unknown }).Capacitor = {
+        isNativePlatform: () => true,
+        getPlatform: () => 'ios',
+      };
+      try {
+        renderCard({ loading: false, daily: daily({ status: 'not_in_plan' }) });
+        expect(screen.getByText(/part of the Garden household toolkit/)).toBeInTheDocument();
+        expect(screen.getByText(/Plan changes aren't available in the app\./)).toBeInTheDocument();
+        expect(screen.queryByText(/not sold on the website/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+      } finally {
+        delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+      }
+    }
+  );
 
   // With In-App Purchase on, plans ARE changed in the iPhone app: the card
   // must not say they aren't, and still links to no web plans page.

@@ -228,7 +228,9 @@ emergency-stop control.
 ## Reopening paid activity after a pause
 
 This is the sequence that lifted the hold on 2026-09-01/02 (PRs #369 and #377,
-release 0.23.3), kept as the runbook for reopening after any future pause.
+release 0.23.3), kept as the runbook for reopening after any future commercial hold
+or `PAYMENTS_ENABLED` shutdown. For `webSalesPaused`, use "Pausing and reopening
+website sales" above.
 Free registration does not enable payments. Reopening paid activity requires a
 new dated status decision, ownership/outside-activity review, privacy/security
 and tax review, reviewed price configuration, fresh non-production tests, and a

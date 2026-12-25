@@ -16,6 +16,7 @@ import { DoubleCareCard } from './DoubleCareCard';
 import clsx from 'clsx';
 import { CoverageCard } from './CoverageCard';
 import { isNativeApp } from '@/lib/platform';
+import { PAID_PLANS_PAUSED_ON_WEB } from '@/config/commercialStatus';
 import { CHANGE_PLAN_ROUTE } from '@/features/billing/changePlanLink';
 
 /**
@@ -163,9 +164,10 @@ export function AnalyticsPage() {
         <Alert variant="info">
           <p>
             {t('analytics.historyWindow.note', { days: windowDays })}
-            {/* No "See plans" link in the apps (Guideline 3.1.1): the note
-                still says what the window is and that nothing is deleted. */}
-            {!isNativeApp() && (
+            {/* No "See plans" link in the apps (Guideline 3.1.1) or while the
+                website sells no plans: the note still says what the window is
+                and that nothing is deleted. */}
+            {!isNativeApp() && !PAID_PLANS_PAUSED_ON_WEB && (
               <>
                 {' '}
                 <Link to={CHANGE_PLAN_ROUTE} className="font-medium underline">
