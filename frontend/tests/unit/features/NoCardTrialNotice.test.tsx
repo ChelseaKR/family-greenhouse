@@ -551,3 +551,65 @@ describe('NoCardTrialNotice: what keeping Garden costs, on the dashboard', () =>
     }
   });
 });
+
+describe('NoCardTrialNotice: the household’s own plant count against its after-trial cap', () => {
+  const OVER = 'no-card-trial-over-plants';
+  function withPlants(
+    sub: SubscriptionState,
+    plantCount: number | null,
+    afterMaxPlants?: number | null
+  ): SubscriptionState {
+    return {
+      ...sub,
+      noCardTrial: {
+        ...sub.noCardTrial!,
+        ...(afterMaxPlants === undefined ? {} : { afterMaxPlants }),
+      },
+      usageDetail: { plantCount, maxPlants: 200, memberCount: 2, maxMembers: null },
+    };
+  }
+
+  it('before the end and after it: a household over the cap is told its own count', () => {
+    for (const [ms, state] of [
+      [2 * DAY, 'active'],
+      [-DAY, 'ended'],
+    ] as const) {
+      renderView(withPlants(trialEndingIn(ms, state), 11, 8));
+      expect(screen.getByTestId(OVER)).toHaveTextContent(
+        'You have 11 active plants, more than Seedling’s 8. They all stay. Adding another is paused until you have fewer than 8.'
+      );
+      cleanup();
+    }
+  });
+
+  it('says nothing about the count while the trial has days to run', () => {
+    renderView(withPlants(trialEndingIn(11 * DAY, 'active'), 11, 8));
+    expect(screen.queryByTestId(OVER)).not.toBeInTheDocument();
+  });
+
+  it('says nothing for a household at or under the cap', () => {
+    renderView(withPlants(trialEndingIn(2 * DAY, 'active'), 8, 8));
+    expect(screen.queryByTestId(OVER)).not.toBeInTheDocument();
+  });
+
+  it('uses the server’s after-trial cap, so a grandfathered household is not told it is over', () => {
+    // Catalog Seedling holds 20 in this fixture; the server says 25 for this household.
+    renderView(withPlants(trialEndingIn(2 * DAY, 'active'), 22, 25), { plans: CATALOG.plans });
+    expect(screen.queryByTestId(OVER)).not.toBeInTheDocument();
+    expect(screen.getByTestId('no-card-trial-notice')).toHaveTextContent(
+      'Adding a plant waits until fewer than 25 are active.'
+    );
+  });
+
+  it('shows no line when the count is unread, the cap is unlimited, or an older backend sent no cap', () => {
+    for (const sub of [
+      withPlants(trialEndingIn(2 * DAY, 'active'), null, 8),
+      withPlants(trialEndingIn(2 * DAY, 'active'), 11, null),
+      withPlants(trialEndingIn(2 * DAY, 'active'), 11),
+    ]) {
+      renderView(sub);
+      expect(screen.queryByTestId(OVER)).not.toBeInTheDocument();
+      cleanup();
+    }
+  });
+});

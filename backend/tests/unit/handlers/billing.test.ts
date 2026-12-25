@@ -442,6 +442,37 @@ describe('billing handler', () => {
       }
     );
 
+    it.each([
+      // A new household falls back to the catalog's Seedling cap.
+      [{ householdCreatedAt: '2026-12-01T00:00:00.000Z' }, 8],
+      // One created before the 2026-10-23 cut keeps 20 (ADR 0040).
+      [{ householdCreatedAt: '2026-09-01T00:00:00.000Z' }, 20],
+    ])(
+      'publishes the plant cap the household is held to after its no-card trial: %o',
+      async (extra, want) => {
+        const billing = await import('../../../src/services/billing.js');
+        const { getCurrentSubscription } = await import('../../../src/handlers/billing/handler.js');
+        vi.mocked(billing.getHouseholdSubscription).mockResolvedValueOnce({
+          planId: 'seedling',
+          noCardTrialEndsAt: '2999-01-01T00:00:00.000Z',
+          ...extra,
+        } as never);
+        const res = (await getCurrentSubscription(
+          buildEvent({ httpMethod: 'GET' }),
+          ctx,
+          () => {}
+        )) as APIGatewayProxyResult;
+        const body = JSON.parse(res.body);
+        expect(body.noCardTrial).toEqual({
+          state: 'active',
+          endsAt: '2999-01-01T00:00:00.000Z',
+          afterMaxPlants: want,
+        });
+        // While the trial runs the enforced cap is still Garden's.
+        expect(body.usageDetail.maxPlants).not.toBe(want);
+      }
+    );
+
     it('publishes trialAvailable on the wire, so the UI can qualify its trial copy (#602)', async () => {
       const billing = await import('../../../src/services/billing.js');
       const { getCurrentSubscription } = await import('../../../src/handlers/billing/handler.js');

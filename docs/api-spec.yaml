@@ -3983,6 +3983,12 @@ components:
               properties:
                 state: { type: string, enum: [active, ended] }
                 endsAt: { type: string, format: date-time }
+                afterMaxPlants:
+                  type: [integer, 'null']
+                  description: >-
+                    The active-plant cap the household is held to once the trial is over, grandfathered
+                    caps included (ADR 0040). `null` means no ceiling. Absent from older backends, where
+                    it means UNKNOWN.
         identifyCredits:
           description: >-
             Identification top-up credits (ADR 0019). `null` means the balance could not be read and is
