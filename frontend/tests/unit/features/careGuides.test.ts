@@ -376,6 +376,8 @@ describe('CARE_GUIDES content dates', () => {
     // On 2026-12-19, 42 guides gained a cited feeding answer (careFeeding.test),
     // read against their own sources on 2026-12-18. Only that answer was
     // checked, not the rest of each guide, so `reviewed` stays and they drift.
+    // The asparagus fern and sago palm got new search titles and descriptions
+    // on 2026-12-19 (search snippets block below), a copy edit, so they drift.
     expect(drifted.map((g) => g.slug).sort()).toEqual([
       'african-violet',
       'air-plant',
@@ -383,6 +385,7 @@ describe('CARE_GUIDES content dates', () => {
       'amaryllis',
       'anthurium',
       'arrowhead-plant',
+      'asparagus-fern',
       'begonia',
       'bird-of-paradise',
       'birds-nest-fern',
@@ -421,6 +424,7 @@ describe('CARE_GUIDES content dates', () => {
       'pothos',
       'rosemary',
       'rubber-plant',
+      'sago-palm',
       'schefflera',
       'snake-plant',
       'spider-plant',
@@ -465,6 +469,101 @@ describe('parlor palm search snippet', () => {
 
   it('keeps the H1 as it was', () => {
     expect(g.heading).toBeUndefined();
+  });
+});
+
+/**
+ * Search Console, US rows, 28 days to 2026-12-16: these four guides drew
+ * 1,735 impressions and no clicks, and each title or description left out
+ * the words its searchers typed.
+ *
+ *   weeping fig     876 "how often to water fig trees" and 99 "how often to
+ *                   water ficus", near position 10. The title said neither
+ *                   "ficus" nor that this is the indoor tree.
+ *   African violet  118 "how often to water african violet" at 9.3 and 75
+ *                   "african violet indoor care" at 9.2, under an "African
+ *                   Violet Care" title.
+ *   asparagus fern  257 "asparagus indoor care" at 8.8; the title had no
+ *                   "indoor".
+ *   sago palm       watering questions ("do sago palms need a lot of water",
+ *                   "how often to water a sago palm") under a "Care and Pet
+ *                   Safety" title.
+ *
+ * Each new line restates the guide's own cited water line, light line or
+ * ASPCA verdict. No fact was added, so `reviewed` stays where it was.
+ */
+describe('search snippets rewritten 2026-12-19', () => {
+  const guide = (slug: string) => findCareGuide(slug)!;
+
+  it('names the weeping fig as the indoor ficus tree, with no interval', () => {
+    const g = guide('weeping-fig');
+    expect(g.metaTitle).toBe('How Often to Water a Ficus Tree (Weeping Fig) Indoors');
+    expect(g.metaDescription).toMatch(/^Water an indoor weeping fig \(Ficus benjamina\) /);
+    expect(g.metaDescription).toContain('the soil never dries out completely');
+    expect(g.sections.watering[0]).toContain('the soil never dries out completely');
+    expect(g.scientificName).toBe('Ficus benjamina');
+    expect(g.alsoKnownAs).toContain('Weeping Ficus');
+    // It is a houseplant guide; it must not pass for outdoor fruit-tree advice.
+    expect(g.summary).toContain('small indoor tree');
+    expect(`${g.metaTitle} ${g.metaDescription}`).not.toMatch(/\bfruit|\bedible|\boutdoor/i);
+  });
+
+  it('leads the African violet and sago palm titles with the watering question', () => {
+    const violet = guide('african-violet');
+    expect(violet.metaTitle).toBe('How Often to Water an African Violet: Moist, Never Soggy');
+    expect(violet.metaDescription).toMatch(/^Keep an African violet’s mix moist but not soggy, /);
+    expect(violet.quickFacts.water).toMatch(/^Keep the mix moist but not soggy/);
+
+    const sago = guide('sago-palm');
+    expect(sago.metaTitle).toBe('How Often to Water a Sago Palm: Let the Surface Nearly Dry');
+    expect(sago.metaDescription).toMatch(/^Keep a sago palm evenly moist, /);
+    expect(sago.quickFacts.water).toBe(
+      'Keep it evenly moist, letting the surface nearly dry between waterings'
+    );
+    expect(sago.sections.watering.join(' ')).toMatch(/overwatering[^.]*rot the roots/i);
+  });
+
+  it('says "indoor" for the asparagus fern, which the guide is about', () => {
+    const g = guide('asparagus-fern');
+    expect(g.metaTitle).toBe('Asparagus Fern Indoor Care: Watering, Light + Pet Safety');
+    expect(g.metaDescription).toContain('consistently moist but well-drained');
+    expect(g.quickFacts.water).toMatch(/^Keep the soil consistently moist but well-drained/);
+    expect(g.quickFacts.light).toMatch(/^Bright, indirect light/);
+    expect(g.summary).toContain('bright room');
+  });
+
+  it('keeps each cited pet verdict in the description, and no stated interval', () => {
+    for (const [slug, level] of [
+      ['weeping-fig', null],
+      ['african-violet', 'safe'],
+      ['asparagus-fern', 'toxic'],
+      ['sago-palm', 'toxic'],
+    ] as const) {
+      const g = guide(slug);
+      expect(g.metaTitle.length, slug).toBeLessThanOrEqual(60);
+      expect(g.metaDescription.length, slug).toBeLessThanOrEqual(155);
+      expect(`${g.metaTitle} ${g.metaDescription}`, slug).not.toMatch(
+        /\b\d+\s*(?:days?|weeks?)\b|\bweekly\b|\bdaily\b/i
+      );
+      if (level === null) continue;
+      expect(careToxicity(g).sourced, slug).toBe(true);
+      expect(petSafetyLevel(g.quickFacts.toxicity), slug).toBe(level);
+      expect(g.metaDescription, slug).toMatch(
+        level === 'safe'
+          ? /Non-toxic to cats and dogs \(ASPCA\)\.$/
+          : /(?:lists it as toxic|Toxic) to cats and dogs(?: \(ASPCA\))?\.$/
+      );
+    }
+  });
+
+  it('moves `updated` to the day the copy changed and leaves `reviewed` alone', () => {
+    for (const slug of ['weeping-fig', 'african-violet', 'asparagus-fern', 'sago-palm']) {
+      expect(guide(slug).updated, slug).toBe('2026-12-19');
+    }
+    expect(guide('asparagus-fern').reviewed).toBe('2026-11-03');
+    expect(guide('sago-palm').reviewed).toBe('2026-11-03');
+    expect(guide('asparagus-fern').heading).toBeUndefined();
+    expect(guide('sago-palm').heading).toBeUndefined();
   });
 });
 
