@@ -383,8 +383,8 @@
   },
   "commercialHold": {
     "statusLabel": "Commercial status",
-    "headline": "Paid plans are paused",
-    "message": "Free account registration is open. Paid plans are available on the web; purchases and plan changes are made by a household admin in Settings.",
+    "headline": "New paid plans are paused",
+    "message": "New paid plans, gifts and identification packs are not sold on the website right now. Existing plans continue, and a household admin can still manage or cancel one in Settings.",
     "effectiveDate": "Commercial hold effective {{date}}.",
     "unavailableHeadline": "Payments are temporarily unavailable",
     "unavailableMessage": "Paid plans cannot be purchased or changed right now. Your existing plants, household, and care history are unaffected, and nothing has been charged."
@@ -529,7 +529,7 @@
     "headingHeld": "What remains available",
     "headingOpen": "Common questions",
     "paidOfferQuestion": "Is this a paid offer?",
-    "paidOfferAnswer": "No. Free accounts are available, but the hosted site does not currently accept purchases or offer paid plans.",
+    "paidOfferAnswer": "No. Free accounts are available. New paid plans are not sold on the website right now, and plans already bought continue.",
     "reactivationQuestion": "Can billing be reactivated automatically?",
     "reactivationAnswer": "No. Reactivation requires a dated status decision, reviewed source and infrastructure changes, non-production verification, and a separately approved deployment.",
     "trialQuestion": "How does the trial work?",
@@ -539,7 +539,7 @@
     "whereQuestion": "Where do I buy?",
     "whereAnswer": "Plan changes happen inside your account, under Settings → Plan status, and are made by a household admin. In the iPhone app you can subscribe through the App Store; on the web, checkout is through Stripe. A plan bought either way covers the whole household. The Android app doesn't offer purchases yet.",
     "dataQuestion": "What happens to existing data?",
-    "dataAnswerHeld": "Existing plants, household records, tasks, and care history remain available under the current plan limits. The hold does not delete user data.",
+    "dataAnswerHeld": "Existing plants, household records, tasks, and care history remain available under the current plan limits. The pause does not delete user data.",
     "dataAnswerOpen": "Nothing is deleted when a plan changes. If a downgrade puts you over the new caps, existing plants, members and homes stay readable and editable — only adding more is blocked until you are back under the limit. Export and your care history are never behind a plan.",
     "householdQuestion": "Does everyone in my household need their own plan?",
     "householdAnswer": "No. One plan covers the whole household. A household admin holds the subscription, and every member shares the same plants, tasks, and care history under it. No plan limits how many people share a home.",
@@ -1224,7 +1224,7 @@
       "skipped_one": "1 row skipped",
       "skippedRowsTitle": "Skipped rows",
       "skippedRowLabel": "Row {{row}} — {{name}}",
-      "planLimit": "You reached your current plan’s plant limit, so the remaining rows were skipped. Archive a plant you are not caring for, or move up a plan, then import the rest.",
+      "planLimit": "You reached your current plan’s plant limit, so the remaining rows were skipped. Archive a plant you are not caring for, then import the rest.",
       "viewPlants": "View my plants",
       "overCapNotSent_one": "1 ready row was over your plan's limit and was not sent.",
       "overCapNotSent_other": "{{count}} ready rows were over your plan's limit and were not sent."
@@ -1265,10 +1265,10 @@
       "checking": "Checking how much room your plan has left…",
       "unknown": "We couldn't check how much room your plan has left. You can still import: if the file goes past your plan's plant limit, the plants over it are not added, and the summary afterwards lists exactly which ones.",
       "fullTitle": "Your plan's plant limit is reached",
-      "fullBody": "Your household already has as many plants as your plan includes, so none of these can be imported. Everything you have keeps working. Archive plants you no longer care for, or move up a plan, then import these.",
+      "fullBody": "Your household already has as many plants as your plan includes, so none of these can be imported. Everything you have keeps working. Archive plants you no longer care for, then import these.",
       "overTitle": "{{admitted}} of {{ready}} ready plants fit your plan",
-      "overBody_one": "Your plan has room for one more plant, so only the first ready row will be imported. Rows marked “Over plan limit” won't be sent. Archive plants you no longer care for, or move up a plan, then import them.",
-      "overBody_other": "Your plan has room for {{count}} more plants, so only the first {{count}} ready rows will be imported. Rows marked “Over plan limit” won't be sent. Archive plants you no longer care for, or move up a plan, then import them.",
+      "overBody_one": "Your plan has room for one more plant, so only the first ready row will be imported. Rows marked “Over plan limit” won't be sent. Archive plants you no longer care for, then import the rest.",
+      "overBody_other": "Your plan has room for {{count}} more plants, so only the first {{count}} ready rows will be imported. Rows marked “Over plan limit” won't be sent. Archive plants you no longer care for, then import the rest.",
       "seePlan": "See your plan"
     },
     "rowErrors": {
@@ -1429,7 +1429,7 @@
     "lockedTitle": "Included with Greenhouse",
     "lockedDescription": "Greenhouse is for many homes and many hands: unlimited homes, unlimited members, and this one list of what's due today across all of them. Your homes stay separate — you just see the day's work in one place.",
     "lockedUpgrade": "Upgrade any one of your households to Greenhouse and every home you belong to shows up here.",
-    "lockedPaused": "Paid plan changes are paused right now, so this can't be switched on yet.",
+    "lockedPaused": "New paid plans are not sold on the website right now.",
     "viewPlanStatus": "View plan status",
     "roleAdmin": "admin",
     "roleMember": "member",
@@ -2098,7 +2098,7 @@
       "overLimitBody": "Your household has more plants or members than your current plan includes. Everything you have keeps working — you can still view, edit, and remove — but adding new plants or members is paused until you are back under the limit.",
       "limitUnknownTitle": "We couldn't check your plan usage",
       "limitUnknownBody": "At least one of your counts didn't load, so we can't tell whether this household is within its plan limits right now. Nothing about your plants has changed. Try again in a moment — and if you add a plant or member meanwhile, the server still applies your plan's limits.",
-      "holdTitle": "Paid plan changes are paused",
+      "holdTitle": "New paid plans are paused",
       "holdEffective": "Hold effective {{date}}.",
       "noActionAvailable": "No purchase, upgrade, or billing-management action is currently available.",
       "managePlan": "Manage subscription",
@@ -2574,7 +2574,7 @@
       "planUnknown": "We couldn’t check your plan, so we can’t tell whether your household has the coverage view. That isn’t the same as every plant being covered — please refresh and try again.",
       "lockedTitle": "Coverage is part of the Garden household toolkit",
       "lockedDescription": "It shows which plants would have nobody who knows them if one person were away — the kind of thing that only matters once several people share the plants.",
-      "lockedPaused": "Paid plan changes are paused, so it can’t be switched on right now.",
+      "lockedPaused": "New paid plans are paused right now.",
       "lockedUpgrade": "Included with Garden and Greenhouse households.",
       "viewPlanStatus": "View plan status",
       "needsSecondMember": "Coverage needs a second member.",
@@ -2776,7 +2776,7 @@
     "alreadyAsked": "You already asked about this. You can ask again on {{date}}.",
     "alreadyAskedNoDate": "You already asked about this recently. You can ask again in a week.",
     "alreadyIncluded": "Your household already has this — reload to see it.",
-    "paymentsPaused": "Paid plan changes are paused right now, so there is nothing an admin could do with a request yet.",
+    "paymentsPaused": "New paid plans are not sold on the website right now, so a request to upgrade can’t be sent.",
     "failed": "We couldn’t send that just now. Nothing was charged — try again in a moment.",
     "features": {
       "chat": "Plant care chat",
@@ -2860,7 +2860,7 @@
     "revokeConfirmBody": "The printed label on {{plant}} stops working straight away. You can always make a new one.",
     "addHeading": "Add a label",
     "allTagged": "Every plant you’re caring for already has one.",
-    "atCap": "You’ve used every label your plan includes. Turn one off, or move up a plan, to add another.",
+    "atCap": "You’ve used every label your plan includes. Turn one off to add another.",
     "plantsFailedTitle": "We couldn’t load your plants",
     "plantsFailedBody": "Your existing labels are listed above. Refresh to add a new one.",
     "empty": "No labels yet. Pick a plant above and one will appear here, ready to print.",
@@ -3041,6 +3041,7 @@
     "signInCta": "Sign in",
     "registerCta": "Create a free account",
     "navLink": "Gift a subscription",
+    "codesStillWork": "Gift codes that were already bought still work. A household admin enters the code in Settings → Plan status.",
     "unavailableHeading": "Gifts are not available yet",
     "unavailableBody": "We have not opened gift subscriptions yet, so there is nothing to buy here right now. Check back later; this page will offer gifts as soon as they are for sale.",
     "metaTitle": "Send a Family Greenhouse gift subscription",
@@ -3378,8 +3379,8 @@
         "footerLink": "plans page"
       },
       "held": {
-        "title": "Start free; paid plans are paused",
-        "description": "Free accounts include one home, everyone in it and up to 8 plants, with no credit card. Paid plans, purchases, and plan changes remain unavailable.",
+        "title": "Start free; new paid plans are paused",
+        "description": "Free accounts include one home, everyone in it and up to 8 plants, with no credit card. New paid plans are not sold on the website right now.",
         "footerNote": "Read the full",
         "footerLink": "plan-status notice"
       },
@@ -3428,7 +3429,7 @@
     },
     "lede": {
       "open": "Everyone you live with shares one plant list, one schedule, and one bill. Free is one home, everyone in it and up to 8 plants. Garden is for a household that has to coordinate, Greenhouse for many homes and many hands. A new household starts with 14 days of Garden free, with no card, and a paid plan can be canceled any time.",
-      "heldOpen": "Free accounts include one home, everyone in it and up to 8 plants. Paid plans, purchases, and plan changes remain paused.",
+      "heldOpen": "Free accounts include one home, everyone in it and up to 8 plants. New paid plans are not sold on the website right now.",
       "heldClosed": "New account registration, paid plans, purchases, and plan changes are currently paused."
     },
     "meta": {
@@ -3439,7 +3440,7 @@
       },
       "description": {
         "open": "Priced per household, not per person. Start free with one home, everyone in it and up to 8 plants. New households get 14 days of Garden free, no card.",
-        "heldOpen": "Create a free Family Greenhouse account for one home, everyone in it and up to 8 plants. Paid plans, purchases, and plan changes remain paused.",
+        "heldOpen": "Create a free Family Greenhouse account for one home, everyone in it and up to 8 plants. New paid plans are not sold on the website right now.",
         "heldClosed": "Paid plans, purchases, plan changes, and new account registration are paused."
       }
     }

@@ -19,6 +19,7 @@ import {
 } from '@/services/billingService';
 import { useAuthStore } from '@/store/authStore';
 import { formatDate } from '@/i18n/format';
+import en from '@/i18n/locales/en/translation.json';
 import { trackGoogleConversion } from '@/services/googleAnalytics';
 import { resetRememberedIntervalForTests } from '@/features/pricing/planPricing';
 
@@ -30,6 +31,19 @@ vi.mock('@/services/googleAnalytics', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/services/googleAnalytics')>();
   return { ...actual, trackGoogleConversion: vi.fn() };
 });
+
+// What the build was told about website sales (commercial-status.json): open,
+// until a test of the pause says otherwise. No repository hold in this file.
+const build = vi.hoisted(() => ({ webSalesPaused: false }));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get WEB_SALES_PAUSED() {
+    return build.webSalesPaused;
+  },
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return build.webSalesPaused;
+  },
+}));
 
 vi.mock('@/services/billingService', async () => {
   const actual = await vi.importActual<typeof import('@/services/billingService')>(
@@ -109,7 +123,15 @@ async function renderBilling(
     route = '/settings/billing',
     identifyTopUp,
     plans,
-  }: { paid?: boolean; route?: string; identifyTopUp?: IdentifyTopUpOffer; plans?: Plan[] } = {}
+    catalog,
+  }: {
+    paid?: boolean;
+    route?: string;
+    identifyTopUp?: IdentifyTopUpOffer;
+    plans?: Plan[];
+    /** Anything else the catalog carries, as `billingService.listPlans` returns it. */
+    catalog?: Partial<PlanCatalog>;
+  } = {}
 ) {
   const { billingService } = await import('@/services/billingService');
   vi.mocked(billingService.listPlans).mockResolvedValue({
@@ -117,6 +139,7 @@ async function renderBilling(
     commercialHold: { active: !paid, effectiveDate: '2026-07-14' },
     plans: plans ?? (paid ? PRICED_PLANS : PLANS),
     ...(identifyTopUp ? { identifyTopUp } : {}),
+    ...catalog,
   });
   vi.mocked(billingService.getCurrentSubscription).mockResolvedValue(sub);
   useAuthStore.setState({
@@ -326,7 +349,7 @@ describe('BillingSettings', () => {
 
   it('shows only current plan status on the web, with no commercial controls or amounts', async () => {
     await renderBilling({ planId: 'seedling' });
-    expect(screen.getByText(/paid plan changes are paused/i)).toBeInTheDocument();
+    expect(screen.getByText('New paid plans are paused')).toBeInTheDocument();
     expect(screen.getByText(/current plan limits/i)).toBeInTheDocument();
     expect(screen.queryByRole('radiogroup', { name: 'Billing interval' })).not.toBeInTheDocument();
     expect(screen.queryByText('Greenhouse')).not.toBeInTheDocument();
@@ -398,12 +421,12 @@ describe('purchase controls once payment activity is available', () => {
     // A frontend deployed ahead of its backend must not advertise amounts the
     // server is still refusing to honour.
     await renderBilling({ planId: 'seedling' }, { paid: false });
-    expect(screen.getByText('Paid plan changes are paused')).toBeInTheDocument();
+    expect(screen.getByText('New paid plans are paused')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/\$\s*\d/);
 
     cleanup();
     await renderBilling({ planId: 'seedling' }, { paid: true });
-    expect(screen.queryByText('Paid plan changes are paused')).not.toBeInTheDocument();
+    expect(screen.queryByText('New paid plans are paused')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Switch to Garden' })).toBeInTheDocument();
   });
 
@@ -1673,6 +1696,206 @@ describe('an abandoned plan checkout (staleCheckout)', () => {
 
     expect(screen.getByText('Payment received — finishing up')).toBeInTheDocument();
     expect(screen.queryByText('Checkout left unfinished')).not.toBeInTheDocument();
+  });
+});
+
+/**
+ * Website sales paused (`webSalesPaused` in commercial-status.json). The catalog
+ * below is what `billingService.listPlans` hands the website then: nothing for
+ * sale and no price, with the manage-or-cancel portal still open because the
+ * API's own payments gate is on (billingService.test.ts covers that mapping).
+ */
+describe('BillingSettings while website sales are paused', () => {
+  // From the catalog: reopening sales rewrites this one sentence.
+  const PAUSE_MESSAGE = en.commercialHold.message;
+  const PAUSED_CATALOG: Partial<PlanCatalog> = {
+    webSalesPaused: true,
+    portalAvailable: true,
+    identifyTopUp: { available: false, credits: 20, validityDays: 365 },
+  };
+  const SUBSCRIBER: SubscriptionState = {
+    planId: 'garden',
+    stripeCustomerId: 'cus_1',
+    stripeSubscriptionId: 'sub_1',
+    status: 'active',
+    usage: legacyUsage(),
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    isAdmin.mockReturnValue(true);
+    build.webSalesPaused = true;
+  });
+  afterEach(() => {
+    build.webSalesPaused = false;
+    cleanup();
+  });
+
+  it('says so in one notice, with no plan to choose, no price and no date', async () => {
+    await renderBilling({ planId: 'seedling' }, { catalog: PAUSED_CATALOG });
+
+    expect(screen.getByText('New paid plans are paused')).toBeInTheDocument();
+    expect(screen.getByText(PAUSE_MESSAGE)).toBeInTheDocument();
+    // The pause carries no date; only the repository hold cites one
+    // ("Hold effective …").
+    expect(screen.queryByText(/effective/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Greenhouse')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Yearly|Monthly|Lifetime/ })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /switch to|upgrade|subscribe|buy/i })
+    ).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/\$\s*\d/);
+    // The household's own plan and usage are still there to read.
+    expect(screen.getByText(/current plan limits/i)).toBeInTheDocument();
+    // It is not told that no upgrade is possible: a gift code can still be
+    // redeemed on this page. The payments-off test below is the control.
+    expect(
+      screen.queryByText(
+        'No purchase, upgrade, or billing-management action is currently available.'
+      )
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps Manage subscription working for a household already paying on the website', async () => {
+    const { billingService } = await import('@/services/billingService');
+    vi.mocked(billingService.createPortalSession).mockReturnValue(new Promise(() => {}));
+    await renderBilling(SUBSCRIBER, { catalog: PAUSED_CATALOG });
+
+    const manage = screen.getByRole('button', { name: 'Manage subscription' });
+    expect(manage).toBeEnabled();
+    await userEvent.click(manage);
+    expect(billingService.createPortalSession).toHaveBeenCalledTimes(1);
+    // The notice is still shown, and it is the one that says managing works.
+    expect(screen.getByText(PAUSE_MESSAGE)).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        'No purchase, upgrade, or billing-management action is currently available.'
+      )
+    ).not.toBeInTheDocument();
+    // No second plan is on sale beside the one being paid for.
+    expect(screen.queryByRole('button', { name: /switch to/i })).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/\$\s*\d/);
+  });
+
+  it('negative control: with payments off at the API there is no portal to open', async () => {
+    // The same household, with the API's own gate shut instead of the pause.
+    await renderBilling(SUBSCRIBER, { catalog: { portalAvailable: false } });
+
+    expect(screen.queryByRole('button', { name: 'Manage subscription' })).not.toBeInTheDocument();
+    // So the notice may not say that a plan can still be managed here.
+    expect(screen.queryByText(PAUSE_MESSAGE)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/^Paid plans cannot be purchased or changed right now\./)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('No purchase, upgrade, or billing-management action is currently available.')
+    ).toBeInTheDocument();
+  });
+
+  it('a member sees the portal button disabled, as with sales open', async () => {
+    isAdmin.mockReturnValue(false);
+    await renderBilling(SUBSCRIBER, { catalog: PAUSED_CATALOG });
+
+    expect(screen.getByRole('button', { name: 'Manage subscription' })).toBeDisabled();
+  });
+
+  it('sells no identification pack, and still shows the credits already bought', async () => {
+    await renderBilling(
+      { planId: 'garden', identifyCredits: { remaining: 12, expiresAt: null } },
+      { catalog: PAUSED_CATALOG }
+    );
+
+    const card = screen.getByTestId('identify-top-up-card');
+    expect(card).toHaveTextContent('12 identification credits left');
+    expect(within(card).queryByRole('button', { name: /buy/i })).not.toBeInTheDocument();
+    expect(card).not.toHaveTextContent(/\$\s*\d/);
+  });
+
+  it('acknowledges a pack paid for just before the pause, whose credits have not arrived', async () => {
+    const justPaid: SubscriptionState = {
+      planId: 'garden',
+      identifyCredits: { remaining: 0, expiresAt: null },
+    };
+    await renderBilling(justPaid, {
+      catalog: PAUSED_CATALOG,
+      route: '/settings/billing?status=success&purchase=identify-top-up',
+    });
+    expect(
+      screen.getByText(/credits will show here as soon as the payment is confirmed/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /buy/i })).not.toBeInTheDocument();
+
+    // Negative control: without the return from Stripe there is no pack to show.
+    cleanup();
+    await renderBilling(justPaid, { catalog: PAUSED_CATALOG });
+    expect(screen.queryByTestId('identify-top-up-card')).not.toBeInTheDocument();
+  });
+
+  it('does not invite another try at a checkout that was left unfinished', async () => {
+    const stale = {
+      planId: 'seedling' as const,
+      staleCheckout: { startedAt: '2026-12-20T12:00:00.000Z' },
+    };
+    await renderBilling(stale, { catalog: PAUSED_CATALOG });
+    expect(screen.queryByText('Checkout left unfinished')).not.toBeInTheDocument();
+
+    // Negative control: with sales open the same household is told about it.
+    cleanup();
+    build.webSalesPaused = false;
+    await renderBilling(stale, { paid: true });
+    expect(screen.getByText('Checkout left unfinished')).toBeInTheDocument();
+  });
+
+  it('says nothing about choosing a paid plan to a household on the free trial', async () => {
+    const endsAt = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString();
+    const trial: SubscriptionState = {
+      planId: 'seedling',
+      noCardTrial: { state: 'active', endsAt },
+    };
+    await renderBilling(trial, { catalog: PAUSED_CATALOG });
+    const notice = screen.getByTestId('no-card-trial-notice');
+    expect(notice).not.toHaveTextContent(/checkout|needs a card/);
+    expect(screen.getByTestId('current-plan').textContent).toBe(
+      `Your household is trying Garden free until ${formatDate(endsAt, { month: 'long' })}`
+    );
+
+    // Negative control: with sales open the same notice says it.
+    cleanup();
+    build.webSalesPaused = false;
+    await renderBilling(trial, { paid: true });
+    expect(screen.getByTestId('no-card-trial-notice')).toHaveTextContent(
+      'goes through checkout and needs a card'
+    );
+    expect(screen.getByTestId('current-plan')).toHaveTextContent(
+      'unless an admin chooses a paid plan'
+    );
+  });
+
+  describe('in the iPhone app', () => {
+    beforeEach(() => {
+      (window as unknown as { Capacitor?: unknown }).Capacitor = {
+        isNativePlatform: () => true,
+        getPlatform: () => 'ios',
+      };
+    });
+    afterEach(() => {
+      delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+    });
+
+    it('the website\u2019s pause is never cited: the catalog there still has payments on', async () => {
+      // The apps keep the API's answer (payments on), whatever the build says.
+      await renderBilling(
+        { planId: 'seedling', usage: legacyUsage() },
+        { paid: true, catalog: { webSalesPaused: true, portalAvailable: true } }
+      );
+
+      expect(screen.queryByText('New paid plans are paused')).not.toBeInTheDocument();
+      expect(screen.queryByText(PAUSE_MESSAGE)).not.toBeInTheDocument();
+      expect(document.body.textContent).not.toMatch(/website/i);
+      expect(screen.getByTestId('usage-meters')).toBeInTheDocument();
+    });
   });
 });
 

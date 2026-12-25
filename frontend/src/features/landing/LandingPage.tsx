@@ -39,7 +39,7 @@ import { track, registerSuperProperties } from '@/services/analytics';
 import { trackGoogleConversion } from '@/services/googleAnalytics';
 import { useMetaTags } from '@/hooks/useMetaTags';
 import { SITE_URL, siteUrl } from '@/config/site';
-import { PUBLIC_REGISTRATION_AVAILABLE, COMMERCIAL_HOLD_ACTIVE } from '@/config/commercialStatus';
+import { PUBLIC_REGISTRATION_AVAILABLE, PAID_PLANS_PAUSED_ON_WEB } from '@/config/commercialStatus';
 import { planBandFor } from './planBand';
 import clsx from 'clsx';
 import { HolidayCareGuides } from '@/features/care/HolidayCareGuides';
@@ -536,7 +536,7 @@ export function LandingPage() {
   // stable per browser; see lib/experiment.ts.
   const variant = useHeroVariant();
   // Both commercial gates decide the plans-band copy, not registration alone.
-  const planBand = planBandFor(COMMERCIAL_HOLD_ACTIVE, PUBLIC_REGISTRATION_AVAILABLE, t);
+  const planBand = planBandFor(PAID_PLANS_PAUSED_ON_WEB, PUBLIC_REGISTRATION_AVAILABLE, t);
   const hero = HERO_COPY_KEY[variant];
 
   useMetaTags({

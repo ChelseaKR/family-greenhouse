@@ -2,6 +2,21 @@ import '@testing-library/jest-dom';
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { server } from './msw/server';
+// The unit suite must pass whichever way `webSalesPaused` is set in
+// commercial-status.json, or flipping the switch back would take a code change.
+// Every file starts with website sales OPEN, the state the suite was written
+// in; a test of the paused state says so with its own
+// `vi.mock('@/config/commercialStatus', ...)`. Mocked here, at the JSON, so a
+// test file's `importOriginal` of that config sees the same open state.
+vi.mock('../../commercial-status.json', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../commercial-status.json')>();
+  return {
+    ...actual,
+    default: { ...actual.default, webSalesPaused: false },
+    webSalesPaused: false,
+  };
+});
+
 // Initialize i18next so components rendered in tests resolve real strings
 // (e.g. zod validation messages built from `t(...)`) instead of raw keys.
 import '@/i18n';

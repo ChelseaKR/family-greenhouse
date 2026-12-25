@@ -1,5 +1,22 @@
 import { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { WEB_SALES_PAUSED } from '@/config/commercialStatus';
+
+/**
+ * Said once in each answer about buying, at the point where buying comes up, so
+ * the question is still answered first. On the website only (their section is
+ * `webOnly`). The same first sentence as the notice on the pricing page.
+ */
+const WEB_SALES_PAUSED_LINE = WEB_SALES_PAUSED
+  ? 'New paid plans, gifts and identification packs are not sold on the website right now. '
+  : '';
+
+/** The second half is left out while no pack is sold: the same answer says so. */
+const GARDEN_HAS_NO_IDENTIFICATIONS = `Plant identification is not part of the Garden plan${
+  WEB_SALES_PAUSED
+    ? ''
+    : ': it is sold separately as a pack (see the identification question above)'
+}.`;
 
 /**
  * Help content, hand-written and hand-verified against the shipped product.
@@ -968,17 +985,16 @@ export const HELP_SECTIONS: HelpSection[] = [
               analytics, the calendar feed, data export, and leaf-health checks each month.
             </p>
             <p>
-              People are free on every plan. <strong>Garden</strong> is for a household that has to
-              coordinate: one home, 200 plants, the Away Kit, plant tags, your full analytics
-              history, and the AI care assistant. <strong>Greenhouse</strong> is for many homes and
-              many hands: belong to every household you help with, 5,000 plants, and API keys on
-              top. Plant identification is not part of the Garden plan: it is sold separately as a
-              pack (see the identification question above). Export and your care history are never
-              behind a plan.
+              {WEB_SALES_PAUSED_LINE}People are free on every plan. <strong>Garden</strong> is for a
+              household that has to coordinate: one home, 200 plants, the Away Kit, plant tags, your
+              full analytics history, and the AI care assistant. <strong>Greenhouse</strong> is for
+              many homes and many hands: belong to every household you help with, 5,000 plants, and
+              API keys on top. {GARDEN_HAS_NO_IDENTIFICATIONS} Export and your care history are
+              never behind a plan.
             </p>
           </>
         ),
-        text: 'The free Seedling plan is a real plan, not a trial: one home, everyone in it and up to 8 plants, with no card required and no expiry. It includes plants and photos, unlimited tasks and reminders, invites and task claiming, one plant-sitter link at a time (up to 7 days), climate tips, the last 30 days of analytics, the calendar feed, data export, and leaf-health checks each month. People are free on every plan. Garden is for a household that has to coordinate: one home, 200 plants, the Away Kit, plant tags, your full analytics history, and the AI care assistant. Greenhouse is for many homes and many hands: belong to every household you help with, 5,000 plants, and API keys on top. Plant identification is not part of the Garden plan: it is sold separately as a pack (see the identification question above). Export and your care history are never behind a plan.',
+        text: `The free Seedling plan is a real plan, not a trial: one home, everyone in it and up to 8 plants, with no card required and no expiry. It includes plants and photos, unlimited tasks and reminders, invites and task claiming, one plant-sitter link at a time (up to 7 days), climate tips, the last 30 days of analytics, the calendar feed, data export, and leaf-health checks each month. ${WEB_SALES_PAUSED_LINE}People are free on every plan. Garden is for a household that has to coordinate: one home, 200 plants, the Away Kit, plant tags, your full analytics history, and the AI care assistant. Greenhouse is for many homes and many hands: belong to every household you help with, 5,000 plants, and API keys on top. ${GARDEN_HAS_NO_IDENTIFICATIONS} Export and your care history are never behind a plan.`,
       },
       {
         id: 'who-can-buy',
@@ -986,26 +1002,28 @@ export const HELP_SECTIONS: HelpSection[] = [
         a: (
           <p>
             Only an <strong>admin of that household</strong>, from <em>Settings → Plan status</em>{' '}
-            on the web. Plans belong to households, not to people: one subscription covers everyone
-            in that household, and if you belong to two households each has its own plan. Purchases
-            are not available inside the iOS and Android apps.
+            on the web. {WEB_SALES_PAUSED_LINE}Plans belong to households, not to people: one
+            subscription covers everyone in that household, and if you belong to two households each
+            has its own plan. In an iPhone app version that offers Apple&rsquo;s In-App Purchase, an
+            admin can subscribe in the app. The Android app does not offer purchases.
           </p>
         ),
-        text: 'Only an admin of that household, from Settings then Plan status on the web. Plans belong to households, not to people: one subscription covers everyone in that household, and if you belong to two households each has its own plan. Purchases are not available inside the iOS and Android apps.',
+        text: `Only an admin of that household, from Settings then Plan status on the web. ${WEB_SALES_PAUSED_LINE}Plans belong to households, not to people: one subscription covers everyone in that household, and if you belong to two households each has its own plan. In an iPhone app version that offers Apple’s In-App Purchase, an admin can subscribe in the app. The Android app does not offer purchases.`,
       },
       {
         id: 'billing-cadence',
         q: 'Can I pay yearly, or once?',
         a: (
           <p>
-            Garden is <strong>$2.99 a month or $24.99 a year</strong>; Greenhouse is $9.99 a month
-            only. The one-off Garden lifetime purchase and yearly Greenhouse billing have been
-            withdrawn from sale. If you already hold one of those — or a Garden plan bought at an
-            earlier price — you keep it on the terms and the price you bought it at: those
-            subscriptions go on renewing, and a lifetime tier stays yours permanently.
+            {WEB_SALES_PAUSED_LINE}Garden is <strong>$2.99 a month or $24.99 a year</strong>;
+            Greenhouse is $9.99 a month only. The one-off Garden lifetime purchase and yearly
+            Greenhouse billing have been withdrawn from sale. If you already hold one of those — or
+            a Garden plan bought at an earlier price — you keep it on the terms and the price you
+            bought it at: those subscriptions go on renewing, and a lifetime tier stays yours
+            permanently.
           </p>
         ),
-        text: 'Garden is $2.99 a month or $24.99 a year; Greenhouse is $9.99 a month only. The one-off Garden lifetime purchase and yearly Greenhouse billing have been withdrawn from sale. If you already hold one of those, or a Garden plan bought at an earlier price, you keep it on the terms and the price you bought it at: those subscriptions go on renewing, and a lifetime tier stays yours permanently.',
+        text: `${WEB_SALES_PAUSED_LINE}Garden is $2.99 a month or $24.99 a year; Greenhouse is $9.99 a month only. The one-off Garden lifetime purchase and yearly Greenhouse billing have been withdrawn from sale. If you already hold one of those, or a Garden plan bought at an earlier price, you keep it on the terms and the price you bought it at: those subscriptions go on renewing, and a lifetime tier stays yours permanently.`,
       },
       {
         id: 'free-trial',
@@ -1022,14 +1040,14 @@ export const HELP_SECTIONS: HelpSection[] = [
               one such trial.
             </p>
             <p>
-              If you choose a paid plan during those 14 days, checkout collects a card and your{' '}
-              <strong>first charge is on the day the 14 days end</strong>: the trials do not add up.
-              With two days or fewer left, or after the 14 days have ended, the first charge is the
-              day you subscribe. A household that never had those 14 days gets a{' '}
-              <strong>14-day free trial</strong> on its <strong>first</strong> paid subscription
-              instead; checkout collects a card up front, and billing begins when the trial ends
-              unless you cancel before then. Canceling during a trial leaves you on the free
-              Seedling plan.
+              {WEB_SALES_PAUSED_LINE}If you choose a paid plan during those 14 days, checkout
+              collects a card and your <strong>first charge is on the day the 14 days end</strong>:
+              the trials do not add up. With two days or fewer left, or after the 14 days have
+              ended, the first charge is the day you subscribe. A household that never had those 14
+              days gets a <strong>14-day free trial</strong> on its <strong>first</strong> paid
+              subscription instead; checkout collects a card up front, and billing begins when the
+              trial ends unless you cancel before then. Canceling during a trial leaves you on the
+              free Seedling plan.
             </p>
             <p>
               The trial is <strong>once per household</strong>, not once per subscription. If your
@@ -1039,7 +1057,7 @@ export const HELP_SECTIONS: HelpSection[] = [
             </p>
           </>
         ),
-        text: "Yes, two kinds. Every new household starts with 14 days of Garden with no card. Nothing is charged, and when the 14 days end the household moves to the free Seedling plan on its own. Nothing you added is deleted: anything over Seedling's limits stays and can still be edited, and only adding more waits. Identifications, leaf-health checks and the care assistant use the free plan's monthly allowances during those 14 days, and each account gets one such trial. If you choose a paid plan during those 14 days, checkout collects a card and your first charge is on the day the 14 days end: the trials do not add up. With two days or fewer left, or after the 14 days have ended, the first charge is the day you subscribe. A household that never had those 14 days gets a 14-day free trial on its first paid subscription instead; checkout collects a card up front, and billing begins when the trial ends unless you cancel before then. Canceling during a trial leaves you on the free Seedling plan. The trial is once per household, not once per subscription: if your household has had one before — you canceled and came back, or a subscription ended when a payment stopped going through — a new subscription is charged from the start instead of after 14 free days.",
+        text: `Yes, two kinds. Every new household starts with 14 days of Garden with no card. Nothing is charged, and when the 14 days end the household moves to the free Seedling plan on its own. Nothing you added is deleted: anything over Seedling's limits stays and can still be edited, and only adding more waits. Identifications, leaf-health checks and the care assistant use the free plan's monthly allowances during those 14 days, and each account gets one such trial. ${WEB_SALES_PAUSED_LINE}If you choose a paid plan during those 14 days, checkout collects a card and your first charge is on the day the 14 days end: the trials do not add up. With two days or fewer left, or after the 14 days have ended, the first charge is the day you subscribe. A household that never had those 14 days gets a 14-day free trial on its first paid subscription instead; checkout collects a card up front, and billing begins when the trial ends unless you cancel before then. Canceling during a trial leaves you on the free Seedling plan. The trial is once per household, not once per subscription: if your household has had one before — you canceled and came back, or a subscription ended when a payment stopped going through — a new subscription is charged from the start instead of after 14 free days.`,
       },
       {
         id: 'cancel',
@@ -1428,8 +1446,10 @@ export const POPULAR: Array<{ section: string; article: string; label: string }>
  * instructions there answer a question the app cannot act on.
  */
 export function visibleSections(native: boolean): HelpSection[] {
-  if (!native) return HELP_SECTIONS;
-  return HELP_SECTIONS.filter((section) => !section.webOnly).map((section) => ({
+  // While website sales are paused the website takes the `inApp` answers too:
+  // they name no price and no place to buy. It keeps its billing section.
+  if (!native && !WEB_SALES_PAUSED) return HELP_SECTIONS;
+  return HELP_SECTIONS.filter((section) => !native || !section.webOnly).map((section) => ({
     ...section,
     articles: section.articles.map((article) =>
       article.inApp ? { ...article, ...article.inApp } : article

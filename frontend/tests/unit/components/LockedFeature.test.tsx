@@ -62,6 +62,7 @@ function signIn(role: 'admin' | 'member') {
 
 function stubReads({
   paymentsAvailable = true,
+  webSalesPaused = false,
   planId = 'seedling',
   plans = PLANS as Array<Record<string, unknown>>,
   members = [
@@ -73,6 +74,7 @@ function stubReads({
     http.get(`${API}/billing/plans`, () =>
       HttpResponse.json({
         paymentsAvailable,
+        webSalesPaused,
         commercialHold: { active: false, effectiveDate: '2026-09-01' },
         plans,
       })
@@ -248,13 +250,47 @@ describe('LockedFeature', () => {
     expect(screen.queryByRole('button', { name: /upgrade/ })).not.toBeInTheDocument();
   });
 
+  // The whole sentence. It may not go on to say that the feature is out of
+  // reach: a gift code and the iPhone app's In-App Purchase still unlock it.
+  const NO_ASK =
+    'New paid plans are not sold on the website right now, so a request to upgrade can’t be sent.';
+
   it('offers no ask while the API says payments are paused', async () => {
     signIn('member');
     stubReads({ paymentsAvailable: false });
     renderLocked(<LockedFeature feature="chat" />);
 
-    expect(await screen.findByText(/Paid plan changes are paused right now/)).toBeInTheDocument();
+    expect(await screen.findByText(NO_ASK)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /upgrade/ })).not.toBeInTheDocument();
+  });
+
+  // Website sales paused: the API still reports payments on (the iPhone app
+  // sells through Apple) and adds `webSalesPaused`. On the website that is
+  // "nothing to buy here", for the member's ask and for the admin's link.
+  it('offers a member no ask while website sales are paused', async () => {
+    signIn('member');
+    stubReads({ webSalesPaused: true });
+    renderLocked(<LockedFeature feature="chat" />);
+
+    expect(await screen.findByText(NO_ASK)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /upgrade/ })).not.toBeInTheDocument();
+    // No price either: the catalog's amounts are withheld with the sale.
+    expect(screen.getByTestId('locked-included')).toHaveTextContent('Included with Garden');
+    expect(screen.getByTestId('locked-included')).not.toHaveTextContent('$');
+  });
+
+  it('sends an admin to no plan grid while website sales are paused', async () => {
+    signIn('admin');
+    stubReads({
+      webSalesPaused: true,
+      members: [{ userId: 'u-me', name: 'Sam', role: 'admin' }],
+    });
+    renderLocked(<LockedFeature feature="chat" />);
+
+    expect(await screen.findByText('New paid plans are paused')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Change plan' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/you can change the household’s plan/)).not.toBeInTheDocument();
+    expect(screen.getByTestId('locked-included')).not.toHaveTextContent('$');
   });
 
   it('never guesses a TIER: a failed subscription read names no plan on a cap feature', async () => {

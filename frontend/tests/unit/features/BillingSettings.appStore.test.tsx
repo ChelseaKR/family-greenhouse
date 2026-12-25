@@ -6,10 +6,10 @@
  * plan is managed.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { Plan, SubscriptionState } from '@/services/billingService';
+import type { Plan, PlanCatalog, SubscriptionState } from '@/services/billingService';
 import { useAuthStore } from '@/store/authStore';
 
 const plugin = vi.hoisted(() => ({
@@ -74,12 +74,13 @@ const PLANS: Plan[] = [
   },
 ] as Plan[];
 
-async function renderBilling(sub: SubscriptionState) {
+async function renderBilling(sub: SubscriptionState, catalog: Partial<PlanCatalog> = {}) {
   const { billingService } = await import('@/services/billingService');
   vi.mocked(billingService.listPlans).mockResolvedValue({
     paymentsAvailable: true,
     commercialHold: { active: false, effectiveDate: '2026-09-01' },
     plans: PLANS,
+    ...catalog,
   });
   vi.mocked(billingService.getCurrentSubscription).mockResolvedValue(sub);
   useAuthStore.setState({
@@ -134,6 +135,31 @@ describe('BillingSettings and the App Store', () => {
     expect(await screen.findByText('$5.49 a month')).toBeInTheDocument();
     expect(screen.queryByText("Plan changes aren't available in the app.")).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/\$4\.99|\$9\.99/);
+  });
+
+  it('in the iPhone app, a pause on website sales changes nothing', async () => {
+    vi.stubEnv('VITE_APP_STORE_PURCHASES', 'true');
+    pretendIosApp();
+    // What the API really answers then, which the apps keep as it is
+    // (billingService.test.ts): payments on, and nothing for sale on the web.
+    await renderBilling({ planId: 'seedling' } as SubscriptionState, {
+      webSalesPaused: true,
+      portalAvailable: true,
+      identifyTopUp: { available: false, credits: 20, validityDays: 365 },
+      giftSubscriptions: {
+        minMonths: 1,
+        maxMonths: 12,
+        redeemWindowDays: 365,
+        plans: [
+          { planId: 'garden', available: false },
+          { planId: 'greenhouse', available: false },
+        ],
+      },
+    });
+    expect(await screen.findByText('$5.49 a month')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Subscribe/ })).toBeEnabled();
+    expect(screen.queryByText('New paid plans are paused')).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/website/i);
   });
 
   it('in the iPhone app with purchases off (the default), keeps the neutral line and no purchase', async () => {
@@ -195,5 +221,41 @@ describe('BillingSettings and the App Store', () => {
     expect(screen.getByTestId('billed-by-app-store')).toHaveTextContent(
       'Garden is billed through the App Store.'
     );
+  });
+
+  it('on the website with nothing for sale, a household paying Apple is not also told that nothing can be managed', async () => {
+    const NOTHING = 'No purchase, upgrade, or billing-management action is currently available.';
+    const salesPaused: Partial<PlanCatalog> = {
+      paymentsAvailable: false,
+      portalAvailable: true,
+      webSalesPaused: true,
+    };
+    // The API's own payments gate, which shuts the billing portal too.
+    const paymentsOff: Partial<PlanCatalog> = { paymentsAvailable: false, portalAvailable: false };
+    for (const catalog of [salesPaused, paymentsOff]) {
+      await renderBilling(
+        {
+          planId: 'seedling',
+          appStore: {
+            planId: 'garden',
+            productId: 'net.familygreenhouse.app.garden.monthly',
+            expiresAt: '2999-01-01T00:00:00.000Z',
+            environment: 'Production',
+            state: 'active',
+          },
+        } as SubscriptionState,
+        catalog
+      );
+      expect(screen.getByTestId('billed-by-app-store')).toHaveTextContent(
+        'Change or cancel it in your iPhone’s subscription settings'
+      );
+      expect(screen.queryByText(NOTHING)).not.toBeInTheDocument();
+      cleanup();
+    }
+
+    // Negative control: with payments off, a household that pays nobody is told
+    // exactly that.
+    await renderBilling({ planId: 'seedling' } as SubscriptionState, paymentsOff);
+    expect(screen.getByText(NOTHING)).toBeInTheDocument();
   });
 });

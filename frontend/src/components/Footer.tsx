@@ -80,12 +80,17 @@ export function Footer() {
   const { pathname } = useLocation();
   const year = new Date().getFullYear();
   const native = isNativeApp();
-  // The Gift link is shown only while the API says a gift can be bought; with
-  // no gift price ids set, /gift would only explain that gifts are unavailable.
-  const giftsOffered = useGiftAvailability() === 'available';
+  // The Gift link is shown while the API says a gift can be bought, and while
+  // sales are off: /gift is then the only page where a buyer with no household
+  // can read the codes already paid for, so the link stays, under a name that
+  // sells nothing. With no gift price ids set, /gift would only explain that
+  // gifts are unavailable, so there is no link.
+  const gifts = useGiftAvailability();
   const shown = (link: FooterLink) =>
     !(native && WEB_ONLY_LINKS.has(link.to ?? link.href ?? '')) &&
-    (link.to !== '/gift' || giftsOffered);
+    (link.to !== '/gift' || gifts === 'available' || gifts === 'payments-off');
+  const labelKeyFor = (link: FooterLink) =>
+    link.to === '/gift' && gifts !== 'available' ? 'giftLanding.eyebrow' : link.labelKey;
   // On the home page "Features" is an in-page anchor, as it always was there.
   const hrefFor = (href: string) =>
     pathname === '/' && href.startsWith('/#') ? href.slice(1) : href;
@@ -111,7 +116,7 @@ export function Footer() {
                   <li key={link.labelKey}>
                     {link.to ? (
                       <Link to={link.to} className={LINK_CLASS}>
-                        {t(link.labelKey)}
+                        {t(labelKeyFor(link))}
                       </Link>
                     ) : (
                       <a href={hrefFor(link.href!)} className={LINK_CLASS}>

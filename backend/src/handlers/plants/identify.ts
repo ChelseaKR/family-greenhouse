@@ -24,7 +24,7 @@ import {
   identifyTopUpSummary,
   identifyUpgradeTargetName,
 } from '../../models/identifyTopUp.js';
-import { paymentsAreAvailable } from '../../config/commercialStatus.js';
+import { webSalesAreAvailable } from '../../config/commercialStatus.js';
 import { logger } from '../../utils/logger.js';
 import { successResponse } from '../../utils/response.js';
 
@@ -115,7 +115,7 @@ export const identify = createHandler(
           // pointed at one). A failed credit read never reaches here (it is
           // the 503 below).
           const topUp = creditHouseholdId
-            ? identifyTopUpSummary(paymentsAreAvailable(), upstreamConfigured)
+            ? identifyTopUpSummary(webSalesAreAvailable(), upstreamConfigured)
             : null;
           const topUpAvailable = topUp?.available === true;
           throw createHttpError(

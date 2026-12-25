@@ -27,6 +27,7 @@ import { isNativeApp } from '@/lib/platform';
 import { sessionVaultAvailable } from '@/services/sessionVault';
 import { isAuthRejectionStatus } from '@/lib/authRejection';
 import { nativePlanNoteKey } from '@/services/appStoreAvailability';
+import { PAID_PLANS_PAUSED_ON_WEB } from '@/config/commercialStatus';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
@@ -258,9 +259,14 @@ export function getErrorMessage(error: unknown): string {
   const message = serverErrorMessage(error);
   // A 402 is the plan refusing something, and its message usually ends by
   // telling a web reader to upgrade or buy. Inside the apps, which cannot sell
-  // a plan (Guideline 3.1.1), those sentences are dropped and the rest — what
-  // the plan allows, what to remove first — is kept.
-  if (isNativeApp() && axios.isAxiosError(error) && error.response?.status === 402) {
+  // a plan (Guideline 3.1.1), and on the website while it sells none, those
+  // sentences are dropped and the rest — what the plan allows, what to remove
+  // first — is kept.
+  if (
+    axios.isAxiosError(error) &&
+    error.response?.status === 402 &&
+    (isNativeApp() || PAID_PLANS_PAUSED_ON_WEB)
+  ) {
     return withoutPurchaseCalls(message);
   }
   return message;
@@ -271,7 +277,8 @@ export function getErrorMessage(error: unknown): string {
  * a sentence that starts with "Upgrade", "Buy" or "Choose a paid plan", and a
  * trailing ", or upgrade …" clause. When nothing else is left, the app's
  * neutral line (`nativePlanNoteKey`): "Plan changes aren't available in the
- * app.", or in the iPhone app that sells plans, where to find them.
+ * app.", or in the iPhone app that sells plans, where to find them. The website
+ * says that new paid plans are paused.
  */
 export function withoutPurchaseCalls(message: string): string {
   const kept = message
@@ -279,7 +286,10 @@ export function withoutPurchaseCalls(message: string): string {
     .filter((sentence) => !/^(upgrade|buy|choose a paid plan)\b/i.test(sentence.trim()))
     .map((sentence) => sentence.replace(/,\s*or (upgrade|choose a paid plan)\b[^.!?]*/i, ''));
   const text = kept.join(' ').trim();
-  return text || i18n.t(nativePlanNoteKey());
+  if (text) return text;
+  return i18n.t(
+    PAID_PLANS_PAUSED_ON_WEB && !isNativeApp() ? 'commercialHold.headline' : nativePlanNoteKey()
+  );
 }
 
 function serverErrorMessage(error: unknown): string {

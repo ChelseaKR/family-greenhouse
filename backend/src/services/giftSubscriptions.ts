@@ -24,7 +24,7 @@
  * household read and the live-subscription rule from there.
  */
 import type Stripe from 'stripe';
-import { assertPaymentActivityAllowed } from '../config/commercialStatus.js';
+import { assertWebSalesAllowed } from '../config/commercialStatus.js';
 import {
   GIFT_PRICE_ENV,
   GIFT_SUBSCRIPTION_PURCHASE_KIND,
@@ -61,9 +61,9 @@ export const GIFT_NOT_CONFIGURED = 'GIFT_NOT_CONFIGURED';
 export const GIFT_MONTHS_INVALID = 'GIFT_MONTHS_INVALID';
 
 export async function createGiftCheckoutSession(args: GiftCheckoutArgs): Promise<{ url: string }> {
-  // Same gate as every other payment surface: refuse before configuration,
+  // Same gate as every new Stripe Checkout: refuse before configuration,
   // DynamoDB, or Stripe.
-  assertPaymentActivityAllowed();
+  assertWebSalesAllowed();
   if (!isValidGiftMonths(args.months)) {
     throw new Error(`${GIFT_MONTHS_INVALID}: a gift is between 1 and 12 months`);
   }

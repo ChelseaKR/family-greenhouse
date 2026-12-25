@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { GiftLandingPage } from '@/features/gift/GiftLandingPage';
+import en from '@/i18n/locales/en/translation.json';
 import { useAuthStore } from '@/store/authStore';
 import type { GiftPurchase, Plan, PlanCatalog } from '@/services/billingService';
 
@@ -23,6 +24,19 @@ vi.mock('@/services/billingService', async () => {
 });
 
 import { billingService } from '@/services/billingService';
+
+// What the build was told about website sales (commercial-status.json): open,
+// until a test of the pause says otherwise.
+const build = vi.hoisted(() => ({ webSalesPaused: false }));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get WEB_SALES_PAUSED() {
+    return build.webSalesPaused;
+  },
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return build.webSalesPaused;
+  },
+}));
 
 const PLANS: Plan[] = [
   {
@@ -122,6 +136,7 @@ describe('GiftLandingPage', () => {
 
   afterEach(() => {
     Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
+    build.webSalesPaused = false;
   });
 
   it('is browsable with no account: a logged-out visitor gets a sign-in prompt, not a form that would only 401', async () => {
@@ -220,6 +235,159 @@ describe('GiftLandingPage', () => {
       renderPage();
       expect(await screen.findByText('Gifts are not available yet')).toBeInTheDocument();
     });
+  });
+
+  /**
+   * Nothing can be bought here: website sales are paused in this build
+   * (`webSalesPaused`), or the API has payments off. The page stops selling and
+   * stops asking for sign-ups, says why, and keeps a buyer's codes readable.
+   */
+  describe('while website sales are paused', () => {
+    // From the catalog: reopening sales rewrites this one sentence.
+    const NOTICE = en.commercialHold.message;
+    const CODES =
+      'Gift codes that were already bought still work. A household admin enters the code in Settings → Plan status.';
+    /** The catalog as the website reads it then: nothing for sale, no price. */
+    const paused: PlanCatalog = {
+      ...CATALOG,
+      paymentsAvailable: false,
+      webSalesPaused: true,
+      portalAvailable: true,
+      plans: PLANS.map(({ monthlyPrice: _withheld, ...plan }) => plan),
+      giftSubscriptions: {
+        ...CATALOG.giftSubscriptions!,
+        plans: CATALOG.giftSubscriptions!.plans.map((p) => ({ ...p, available: false })),
+      },
+    };
+
+    /** Everything on the page that would sell a gift or ask for an account to buy one. */
+    function expectNothingSold() {
+      expect(screen.queryByText('Give a Family Greenhouse gift')).not.toBeInTheDocument();
+      expect(screen.queryByText('How it works')).not.toBeInTheDocument();
+      expect(screen.queryByText('Sign in to send a gift')).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Create a free account' })).not.toBeInTheDocument();
+      expect(screen.queryByTestId('gift-landing-purchase-form')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Buy gift/ })).not.toBeInTheDocument();
+      expect(document.body.textContent).not.toMatch(/\$\s*\d/);
+    }
+
+    beforeEach(() => {
+      build.webSalesPaused = true;
+      vi.mocked(billingService.listPlans).mockResolvedValue(paused);
+    });
+
+    it('says so to a visitor without waiting for the catalog, and offers only a sign-in', async () => {
+      // Never answers: the notice must not depend on the API.
+      vi.mocked(billingService.listPlans).mockReturnValue(new Promise(() => {}));
+      renderPage();
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Gifts' })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: 'New paid plans are paused' })
+      ).toBeInTheDocument();
+      expect(screen.getByText(NOTICE)).toBeInTheDocument();
+      expect(screen.getByText(CODES)).toBeInTheDocument();
+      expectNothingSold();
+      // A buyer's codes are one sign-in away, and the sign-in comes back here.
+      expect(screen.getByRole('heading', { name: "Gifts you've bought" })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+        'href',
+        '/login?redirect=%2Fgift'
+      );
+      expect(billingService.listGiftPurchases).not.toHaveBeenCalled();
+      // What a search result or a shared link says about the page.
+      await waitFor(() => expect(document.title).toBe('Gifts — Family Greenhouse'));
+      expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
+        'content',
+        "Gifts aren't available right now."
+      );
+    });
+
+    it('keeps a signed-in buyer\u2019s codes readable, with nothing to buy beside them', async () => {
+      signIn(null);
+      vi.mocked(billingService.listGiftPurchases).mockResolvedValue([PURCHASE]);
+      renderPage();
+
+      expect(await screen.findByText('FG-0123-4567-89AB-CDEF')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Copy code' })).toBeInTheDocument();
+      expect(screen.getByTestId('gift-landing-purchases')).toHaveTextContent(
+        /3 months of Garden, bought/
+      );
+      expect(screen.getByText(NOTICE)).toBeInTheDocument();
+      expect(screen.getByText(CODES)).toBeInTheDocument();
+      expectNothingSold();
+      // Signed in already, so there is no sign-in to offer.
+      expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
+    });
+
+    it('still shows the codes when the catalog cannot be read, and asks for it once', async () => {
+      signIn(null);
+      vi.mocked(billingService.listPlans).mockRejectedValue(new Error('network'));
+      vi.mocked(billingService.listGiftPurchases).mockResolvedValue([PURCHASE]);
+      renderPage();
+
+      expect(await screen.findByText('FG-0123-4567-89AB-CDEF')).toBeInTheDocument();
+      // The plan's name is the catalog's; without one the tier id is what was read.
+      expect(screen.getByTestId('gift-landing-purchases')).toHaveTextContent(
+        /3 months of garden, bought/
+      );
+      expect(screen.getByText(NOTICE)).toBeInTheDocument();
+      expect(screen.queryByText('Gifts are not available yet')).not.toBeInTheDocument();
+      // A failed read must not be retried by the page remounting its form.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(vi.mocked(billingService.listPlans).mock.calls.length).toBeLessThanOrEqual(2);
+    });
+
+    it('tells a buyer sent back from Stripe that the code is on its way', async () => {
+      signIn(null);
+      renderPage(['/gift?status=success&purchase=gift']);
+
+      expect(
+        await screen.findByText(
+          'Thanks — your gift code will appear here as soon as the payment is confirmed. This can take a moment.'
+        )
+      ).toBeInTheDocument();
+      expectNothingSold();
+    });
+
+    it('says the buyer has no gifts rather than showing an empty list', async () => {
+      signIn(null);
+      renderPage();
+
+      expect(await screen.findByText("You haven't bought any gifts yet.")).toBeInTheDocument();
+      expectNothingSold();
+    });
+
+    it('negative control: the same visit with sales open sells the gift', async () => {
+      build.webSalesPaused = false;
+      vi.mocked(billingService.listPlans).mockResolvedValue(CATALOG);
+      signIn(null);
+      renderPage();
+
+      expect(await screen.findByRole('button', { name: /Buy gift for/ })).toBeInTheDocument();
+      expect(screen.getByText('Give a Family Greenhouse gift')).toBeInTheDocument();
+      expect(screen.queryByText(NOTICE)).not.toBeInTheDocument();
+      expect(screen.queryByText(CODES)).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(document.title).toBe('Send a Family Greenhouse gift subscription')
+      );
+    });
+  });
+
+  it('with payments off at the API (sales not paused in the build): the fallback notice, and the codes', async () => {
+    signIn(null);
+    vi.mocked(billingService.listPlans).mockResolvedValue({ ...CATALOG, paymentsAvailable: false });
+    vi.mocked(billingService.listGiftPurchases).mockResolvedValue([PURCHASE]);
+    renderPage();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Payments are temporarily unavailable' })
+    ).toBeInTheDocument();
+    expect(await screen.findByText('FG-0123-4567-89AB-CDEF')).toBeInTheDocument();
+    expect(screen.queryByText('How it works')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Buy gift/ })).not.toBeInTheDocument();
+    // This notice is not about the website's pause, so it does not cite it.
+    expect(document.body.textContent).not.toMatch(/not sold on the website/);
   });
 
   it('is not offered in the native app', async () => {

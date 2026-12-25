@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
 import { Trans, useTranslation } from 'react-i18next';
 import { LegalShell } from './LegalShell';
-import termsEffective from './termsEffective.json' with { type: 'json' };
+// Named import: the file's content hash is for the release check, not for browsers.
+import { effectiveDate } from './termsEffective.json' with { type: 'json' };
 import { HELLO_EMAIL, HELLO_MAILTO, SUPPORT_EMAIL, SUPPORT_MAILTO } from './contacts';
 import { useMetaTags } from '@/hooks/useMetaTags';
 
@@ -45,7 +46,7 @@ export function TermsPage() {
   });
 
   return (
-    <LegalShell title={t('legal.terms.title')} effectiveDate={termsEffective.effectiveDate}>
+    <LegalShell title={t('legal.terms.title')} effectiveDate={effectiveDate}>
       <p className="lead">
         <Trans
           i18nKey="legal.terms.lead"

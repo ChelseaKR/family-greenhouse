@@ -104,6 +104,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  isAdmin.mockReturnValue(false);
 });
 
 describe('noCardTrialNoticeKind', () => {
@@ -206,6 +207,9 @@ describe('NoCardTrialNotice', () => {
   it('before the end: the date, and exactly what changes', async () => {
     const sub = trialEndingIn(2 * DAY, 'active');
     vi.mocked(billingService.getCurrentSubscription).mockResolvedValue(sub);
+    // Plans are on sale here (the catalog says so), which is what the line
+    // about checkout waits for.
+    isAdmin.mockReturnValue(true);
     renderNotice('billing');
     const date = formatDate(sub.noCardTrial!.endsAt, { month: 'long' });
 
@@ -316,6 +320,9 @@ describe('NoCardTrialNotice inside the native (Capacitor) shells', () => {
   it('on Plan status: what changes, but no "choosing a paid plan goes through checkout" line', async () => {
     const sub = trialEndingIn(2 * DAY, 'active');
     vi.mocked(billingService.getCurrentSubscription).mockResolvedValue(sub);
+    // An admin with payments on, so it is the app, not a missing right to
+    // buy, that leaves the line out.
+    isAdmin.mockReturnValue(true);
     renderNotice('billing');
     const date = formatDate(sub.noCardTrial!.endsAt, { month: 'long' });
 
@@ -512,6 +519,23 @@ describe('NoCardTrialNotice: what keeping Garden costs, on the dashboard', () =>
     renderNotice('dashboard');
     expect(await screen.findByRole('link', { name: 'Plans and billing' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /a month/ })).not.toBeInTheDocument();
+  });
+
+  it('on Plan status with no plan for sale: what changes, without the line about checkout', () => {
+    // Website sales paused, or payments off: Settings passes `canBuy` false.
+    const sub = trialEndingIn(2 * DAY, 'active');
+    renderView(sub, { placement: 'billing', canBuy: false, plans: CATALOG.plans });
+    const paused = screen.getByTestId('no-card-trial-notice');
+    expect(paused).toHaveAttribute('data-kind', 'endingSoon');
+    expect(screen.getByText('When it ends:')).toBeInTheDocument();
+    expect(paused).not.toHaveTextContent(/checkout|needs a card/);
+    cleanup();
+
+    // Negative control: with plans on sale the same notice says it.
+    renderView(sub, { placement: 'billing', canBuy: true, plans: CATALOG.plans });
+    expect(screen.getByTestId('no-card-trial-notice')).toHaveTextContent(
+      'Choosing a paid plan replaces this trial with a subscription, which goes through checkout and needs a card.'
+    );
   });
 
   it('is never shown inside the apps (Guideline 3.1.1)', () => {

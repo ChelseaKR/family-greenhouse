@@ -47,15 +47,18 @@ vi.mock('../../../src/utils/dynamodb.js', () => ({
 }));
 
 // Same runtime-gate stand-in the billing service tests use.
-vi.mock('../../../src/config/commercialStatus.js', () => ({
-  assertPaymentActivityAllowed: () => {
+vi.mock('../../../src/config/commercialStatus.js', () => {
+  const gate = () => {
     if (process.env.PAYMENTS_ENABLED !== '1') {
       const error = new Error('Payment activity is disabled') as Error & { code?: string };
       error.code = 'PAYMENTS_DISABLED';
       throw error;
     }
-  },
-}));
+  };
+  // The pause on website sales has its own suite, against the real switch:
+  // webSalesPause.test.ts.
+  return { assertPaymentActivityAllowed: gate, assertWebSalesAllowed: gate };
+});
 
 vi.mock('../../../src/services/billing.js', async () => {
   const actual = await vi.importActual<typeof import('../../../src/services/billing.js')>(

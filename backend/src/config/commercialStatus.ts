@@ -34,6 +34,21 @@ export function paymentsAreAvailable(): boolean {
   return isPaymentActivityAllowed(COMMERCIAL_HOLD_ACTIVE, process.env.PAYMENTS_ENABLED);
 }
 
+/**
+ * New sales through Stripe on the website: plans, gifts and identification
+ * packs. Narrower than `paymentsAreAvailable` on purpose. Pausing it leaves
+ * Apple In-App Purchase, the billing portal and existing subscriptions alone,
+ * which `PAYMENTS_ENABLED=0` would not. Terraform sets `WEB_SALES_PAUSED` from
+ * `webSalesPaused` in commercial-status.json, the value the website reads.
+ */
+export function webSalesArePaused(): boolean {
+  return process.env.WEB_SALES_PAUSED === '1';
+}
+
+export function webSalesAreAvailable(): boolean {
+  return paymentsAreAvailable() && !webSalesArePaused();
+}
+
 export class PaymentActivityDisabledError extends Error {
   readonly code = 'PAYMENTS_DISABLED';
 
@@ -45,6 +60,13 @@ export class PaymentActivityDisabledError extends Error {
 
 export function assertPaymentActivityAllowed(): void {
   if (!paymentsAreAvailable()) {
+    throw new PaymentActivityDisabledError();
+  }
+}
+
+/** Guards every new Stripe Checkout. The billing portal uses the check above. */
+export function assertWebSalesAllowed(): void {
+  if (!webSalesAreAvailable()) {
     throw new PaymentActivityDisabledError();
   }
 }

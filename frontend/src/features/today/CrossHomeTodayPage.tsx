@@ -31,7 +31,7 @@ import { ClaimControls, CoveringBadge, UpForGrabsBadge } from '@/features/tasks/
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/store/authStore';
 import { getErrorMessage } from '@/services/api';
-import { COMMERCIAL_HOLD_ACTIVE } from '@/config/commercialStatus';
+import { PAID_PLANS_PAUSED_ON_WEB } from '@/config/commercialStatus';
 import {
   CROSS_HOME_TODAY_QUERY_KEY,
   crossHomeTodayService,
@@ -172,7 +172,7 @@ function LockedCard() {
     <Card>
       <CardHeader title={t('today.lockedTitle')} description={t('today.lockedDescription')} />
       <Alert variant="info">
-        {COMMERCIAL_HOLD_ACTIVE ? t('today.lockedPaused') : t('today.lockedUpgrade')}
+        {PAID_PLANS_PAUSED_ON_WEB ? t('today.lockedPaused') : t('today.lockedUpgrade')}
       </Alert>
       <Link to="/settings/billing" className={buttonStyles({ className: 'mt-4' })}>
         {t('today.viewPlanStatus')}

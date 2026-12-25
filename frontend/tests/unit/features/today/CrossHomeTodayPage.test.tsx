@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -9,6 +9,19 @@ import { useAuthStore, type User } from '@/store/authStore';
 import { useToastStore } from '@/store/toastStore';
 import i18n, { ensureLanguageCatalog } from '@/i18n';
 import { server } from '../../../msw/server';
+
+// What the build was told about website sales (commercial-status.json): open,
+// until a test of the pause says otherwise.
+const build = vi.hoisted(() => ({ webSalesPaused: false }));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get WEB_SALES_PAUSED() {
+    return build.webSalesPaused;
+  },
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return build.webSalesPaused;
+  },
+}));
 
 const API = 'http://localhost:4000';
 
@@ -149,6 +162,40 @@ describe('CrossHomeTodayPage', () => {
     // Document-wide, and so independent of which live-region role the
     // upgrade card carries: a 402 must never be reported as a crash.
     expect(screen.queryByText(/unexpected error/i)).not.toBeInTheDocument();
+  });
+
+  it('while website sales are paused, the 402 card says so instead of inviting an upgrade', async () => {
+    const locked = () =>
+      server.use(
+        http.get(`${API}/me/today`, () =>
+          HttpResponse.json(
+            { message: 'Today across your homes is included with the Greenhouse plan.' },
+            { status: 402 }
+          )
+        )
+      );
+    // The whole sentence. It may not go on to say that this is out of reach: a
+    // gift code or the iPhone app can still move a household to Greenhouse.
+    const PAUSED = 'New paid plans are not sold on the website right now.';
+    build.webSalesPaused = true;
+    try {
+      locked();
+      const { unmount } = renderPage();
+      expect(await screen.findByText(PAUSED)).toBeInTheDocument();
+      expect(screen.queryByText(/Upgrade any one of your households/)).not.toBeInTheDocument();
+      // Plan status is still one tap away: an existing plan is managed there.
+      expect(screen.getByRole('link', { name: 'View plan status' })).toBeInTheDocument();
+      unmount();
+
+      // Negative control: with sales open the same 402 invites the upgrade.
+      build.webSalesPaused = false;
+      locked();
+      renderPage();
+      expect(await screen.findByText(/Upgrade any one of your households/)).toBeInTheDocument();
+      expect(screen.queryByText(PAUSED)).not.toBeInTheDocument();
+    } finally {
+      build.webSalesPaused = false;
+    }
   });
 
   it('inside the iOS app, explains Greenhouse on a 402 with no call to upgrade', async () => {

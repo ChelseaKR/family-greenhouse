@@ -14,6 +14,16 @@ let isAdmin = true;
 vi.mock('@/hooks/useActiveHouseholdId', () => ({ useActiveHouseholdId: () => 'hh-1' }));
 vi.mock('@/hooks/useActiveHouseholdRole', () => ({ useIsHouseholdAdmin: () => isAdmin }));
 
+// What the build was told about website sales (commercial-status.json): open,
+// until a test of the pause says otherwise.
+const build = vi.hoisted(() => ({ webSalesPaused: false }));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return build.webSalesPaused;
+  },
+}));
+
 /**
  * Settings → Account → Restore a household from an archive (#669). What this
  * pins: a wrong file is answered before any upload, the upload carries one
@@ -86,6 +96,7 @@ describe('ArchiveImportCard', () => {
   beforeEach(() => {
     isAdmin = true;
     requests = [];
+    build.webSalesPaused = false;
   });
 
   function answer(respond: (body: Record<string, unknown>) => Response) {
@@ -254,6 +265,27 @@ describe('ArchiveImportCard', () => {
       )
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Restore into this household' })).toBeNull();
+  });
+
+  it('while website sales are paused: says the plan-cap refusal without telling the reader to upgrade', async () => {
+    build.webSalesPaused = true;
+    answer(() =>
+      HttpResponse.json({
+        ...PREVIEW,
+        counts: { ...PREVIEW.counts, activePlants: 23 },
+        planLimit: { planName: 'Seedling', limit: 20, currentActivePlants: 0, fits: false },
+        canImport: false,
+      })
+    );
+    renderCard();
+    await chooseFile(exportFile());
+    await userEvent.click(await screen.findByRole('button', { name: 'Check this export' }));
+    expect(
+      await screen.findByText(
+        'This export has 23 active plants and the Seedling plan allows 20, so nothing will be restored into this household.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/upgrade/i)).toBeNull();
   });
 
   it('in the app: says the plan-cap refusal without telling the reader to upgrade', async () => {

@@ -129,6 +129,7 @@ describe('GiftSubscriptionCard', () => {
       url: 'https://checkout.stripe.test/gift',
     });
     renderCard();
+    expect(screen.getByText(/^Pay once for months of Garden or Greenhouse/)).toBeInTheDocument();
     // Defaults: Garden, 3 months → 3 × $4.99 = $14.97 (never $14.970000000000002).
     expect(screen.getByTestId('gift-total')).toHaveTextContent('3 × $4.99 a month = $14.97');
     await userEvent.selectOptions(screen.getByLabelText('Months'), '12');
@@ -165,6 +166,37 @@ describe('GiftSubscriptionCard', () => {
     expect(screen.queryByRole('button', { name: /Buy gift/ })).not.toBeInTheDocument();
     // Redeeming does not depend on payments being on.
     expect(screen.getByLabelText('Gift code')).toBeInTheDocument();
+  });
+
+  it('while website sales are paused: no gift to buy, the codes already bought, and a code still redeems', async () => {
+    const { billingService } = await import('@/services/billingService');
+    vi.mocked(billingService.listGiftPurchases).mockResolvedValue([PURCHASE]);
+    vi.mocked(billingService.redeemGiftCode).mockResolvedValue({
+      planId: 'garden',
+      endsAt: '2027-01-01T09:30:00.000Z',
+    });
+    // What Settings hands the card during a pause: payments off for the
+    // website, every tier unavailable, and no price on any plan.
+    renderCard({
+      paymentsAvailable: false,
+      offer: { ...OFFER, plans: OFFER.plans.map((plan) => ({ ...plan, available: false })) },
+      plans: PLANS.map(({ monthlyPrice: _withheld, ...plan }) => plan),
+    });
+
+    expect(screen.getByText("Gifts aren't available right now.")).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Buy gift/ })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Months')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('gift-total')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Pay once/)).not.toBeInTheDocument();
+    // A code paid for before the pause is still there to pass on.
+    await screen.findByTestId('gift-purchases');
+    expect(screen.getByTestId('gift-code')).toHaveTextContent('FG-0123-4567-89AB-CDEF');
+    // And a code someone was given still redeems.
+    await userEvent.type(screen.getByLabelText('Gift code'), 'FG-0123-4567-89AB-CDEF');
+    await userEvent.click(screen.getByRole('button', { name: 'Redeem' }));
+    await screen.findByTestId('gift-redeemed');
+    expect(billingService.redeemGiftCode).toHaveBeenCalledWith({ code: 'FG-0123-4567-89AB-CDEF' });
+    expect(billingService.createGiftCheckout).not.toHaveBeenCalled();
   });
 
   it('shows a running gift with its end date, and that nothing is charged or renewed', () => {

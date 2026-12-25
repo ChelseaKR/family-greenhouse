@@ -2880,7 +2880,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '503':
-          description: Payment activity is paused, so there is nothing an admin could do with the request
+          description: Payment activity or website sales are paused. The request is refused; nothing is recorded and no admin is notified
           content:
             application/json:
               schema:
@@ -3077,6 +3077,10 @@ paths:
   /billing/plans:
     get:
       summary: Public list of subscription plans
+      description: >-
+        `webSalesPaused` is true while the website sells nothing new: `identifyTopUp` and every gift
+        tier are then unavailable, and the three checkout routes answer 503. `paymentsAvailable` and
+        the plan prices do not change with it, because the iPhone app sells through Apple.
       tags: [Billing]
       security: []
       responses:
@@ -3113,7 +3117,7 @@ paths:
           description: >-
             Already subscribed (use the portal), the tier is already owned outright, or a checkout is
             already in progress (`details.code` = CHECKOUT_PENDING).
-        '503': { description: Payments paused }
+        '503': { description: Payments or website sales paused }
   /billing/top-up/checkout:
     post:
       summary: Start a one-time Stripe checkout for an identification top-up pack (admin only)
@@ -3144,7 +3148,7 @@ paths:
             description: Top-up pack not for sale in this environment (`details.code` = TOP_UP_NOT_CONFIGURED or IDENTIFICATION_NOT_CONFIGURED),
           }
         '403': { description: Admin-only }
-        '503': { description: Payments paused }
+        '503': { description: Payments or website sales paused }
   /billing/gift/checkout:
     post:
       summary: Start a one-time Stripe checkout for a gift subscription (any signed-in member)
@@ -3177,7 +3181,7 @@ paths:
           {
             description: Tier cannot be given in this environment (`details.code` = GIFT_NOT_CONFIGURED) or months out of range (GIFT_MONTHS_INVALID),
           }
-        '503': { description: Payments paused }
+        '503': { description: Payments or website sales paused }
   /billing/gift/redeem:
     post:
       summary: Redeem a gift code onto the active household (admin only)
@@ -3477,7 +3481,7 @@ paths:
             Monthly allowance exhausted, or none bundled, and no top-up credit left. `details` carries
             `code: IDENTIFY_BUDGET_EXHAUSTED`, `allowance` (the metered monthly allowance; 0 is a plan that
             bundles none and has nothing to reset), `planName`, `topUpAvailable` (true only when the caller has a household,
-            payments are on, and a top-up price is configured), `credits` (IdentifyCreditBalance with a
+            payments are on, website sales are not paused, and a top-up price is configured), `credits` (IdentifyCreditBalance with a
             real 0, or null when credits were not consulted), and `topUp` ({ credits, priceUsd } or null).
         '502': { description: Plant.id upstream failed }
         '503': { description: Metering unavailable; nothing was charged and nothing was reserved }

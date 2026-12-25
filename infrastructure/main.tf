@@ -271,6 +271,7 @@ module "api" {
   stripe_price_id_gift_greenhouse_month = var.stripe_price_id_gift_greenhouse_month
   stripe_automatic_tax_enabled          = var.stripe_automatic_tax_enabled
   payments_enabled                      = var.payments_enabled
+  web_sales_paused                      = jsondecode(file("${path.module}/../commercial-status.json")).webSalesPaused
   app_store_billing_enabled             = var.app_store_billing_enabled
   app_store_environments                = var.app_store_environments
 }

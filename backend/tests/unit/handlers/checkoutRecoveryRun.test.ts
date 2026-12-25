@@ -9,6 +9,7 @@ const SUMMARY = {
   attempted: 3,
   truncated: false,
   stale: 1,
+  tooOld: 0,
   sent: 1,
   alreadySent: 0,
   noRecipient: 0,

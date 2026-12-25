@@ -10,14 +10,14 @@
 
 **A shared plant-care journal for the whole household** — a collaborative houseplant tracker with per-plant watering schedules, recurring care tasks (water, fertilize, prune…), and reminders that find the right person in the browser or by email, so nobody has to ask "did you water the Monstera?" ever again.
 
-🌿 **Live app (free accounts; paid plans on the web):** **[familygreenhouse.net](https://familygreenhouse.net)** &nbsp;·&nbsp; 📚 **Docs:** [`docs/`](docs/) &nbsp;·&nbsp; 🧭 **Start here:** [`docs/development.md`](docs/development.md)
+🌿 **Live app (free accounts):** **[familygreenhouse.net](https://familygreenhouse.net)** &nbsp;·&nbsp; 📚 **Docs:** [`docs/`](docs/) &nbsp;·&nbsp; 🧭 **Start here:** [`docs/development.md`](docs/development.md)
 
 <!-- commercial-status:start -->
 <!-- Generated from commercial-status.json by scripts/check-commercial-status.mjs.
      Edit the JSON and run `npm run commercial:check -- --write`; do not edit this block. -->
 
-> **Commercial status — effective September 1, 2026.**
-> Free account registration is open. Paid plans are available on the web; purchases and plan changes are made by a household admin in Settings.
+> **Commercial status — new website sales are paused.**
+> New paid plans, gifts and identification packs are not sold on the website right now. Existing plans continue, and a household admin can still manage or cancel one in Settings.
 > The dated transitions, and the two gates that control payment activity, are in
 > [`docs/COMMERCIAL-STATUS.md`](docs/COMMERCIAL-STATUS.md).
 
@@ -77,7 +77,7 @@ Headline features that are wired end-to-end:
 - **Tasks**: types (water/fertilize/prune/repot/custom), recurring frequency, complete/snooze/edit, assigned-to lookups
 - **Care history**: per-plant + household activity feed
 - **Notifications**: browser pop-ups, web push (VAPID) and email (SES), each one configurable per user under Settings → Notifications
-- **Plan architecture**: Seedling/Garden/Greenhouse caps are enforced server-side; paid Garden and Greenhouse plans are sold through Stripe Checkout, and payment creation is fail-closed unless **both** gates are open — `commercialHoldActive: false` in `commercial-status.json` and `PAYMENTS_ENABLED` equal to the exact string `"1"` at runtime (`isPaymentActivityAllowed`, `backend/src/config/commercialStatus.ts`)
+- **Plan architecture**: Seedling/Garden/Greenhouse caps are enforced server-side; when website sales are open, paid Garden and Greenhouse plans are bought through Stripe Checkout, and payment creation is fail-closed unless **both** gates are open — `commercialHoldActive: false` in `commercial-status.json` and `PAYMENTS_ENABLED` equal to the exact string `"1"` at runtime (`isPaymentActivityAllowed`, `backend/src/config/commercialStatus.ts`). `webSalesPaused` in the same file refuses new website Checkouts and leaves the billing portal, existing subscriptions and Apple In-App Purchase running
 
 <!-- SMS (SNS) is left out of the Notifications line above, and out of the headline, on purpose.
      It is built but switched off: production leaves sms_notifications_enabled empty

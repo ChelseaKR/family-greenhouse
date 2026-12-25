@@ -224,6 +224,8 @@ import {
   COMMERCIAL_HOLD_ACTIVE,
   COMMERCIAL_HOLD_EFFECTIVE_DATE,
   paymentsAreAvailable,
+  webSalesAreAvailable,
+  webSalesArePaused,
   publicRegistrationIsAvailable,
 } from './config/commercialStatus.js';
 
@@ -3422,7 +3424,7 @@ app.post(
           'You are an admin of this household — you can change the plan yourself in Settings → Billing.',
       });
     }
-    if (!paymentsAreAvailable()) {
+    if (!webSalesAreAvailable()) {
       return res.status(503).json({ message: 'Payments are currently paused.' });
     }
     const feature = (req as any).validatedBody.feature as UpgradeFeature;
@@ -6989,13 +6991,14 @@ app.get('/billing/plans', (_req, res) => {
   // real contract or publish prices while the commercial hold is active.
   res.json({
     paymentsAvailable,
+    webSalesPaused: webSalesArePaused(),
     commercialHold: {
       active: COMMERCIAL_HOLD_ACTIVE,
       effectiveDate: COMMERCIAL_HOLD_EFFECTIVE_DATE,
     },
     plans: Object.values(PLANS).map((plan) => planSummary(plan, paymentsAvailable)),
-    identifyTopUp: identifyTopUpSummary(paymentsAvailable, isPlantIdentificationConfigured()),
-    giftSubscriptions: giftSubscriptionSummary(paymentsAvailable),
+    identifyTopUp: identifyTopUpSummary(webSalesAreAvailable(), isPlantIdentificationConfigured()),
+    giftSubscriptions: giftSubscriptionSummary(webSalesAreAvailable()),
   });
 });
 

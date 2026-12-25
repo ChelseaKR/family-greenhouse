@@ -268,6 +268,8 @@ export function LockedFeature({
               )
             ) : native ? (
               <p className="text-sm text-gray-600">{t('settings.billing.nativeUnavailable')}</p>
+            ) : ask.role === 'admin' && ask.paymentsKnown && !ask.paymentsAvailable ? (
+              <p className="text-sm text-gray-600">{t('settings.billing.holdTitle')}</p>
             ) : ask.role === 'admin' ? (
               <div className="space-y-2">
                 <Link to={CHANGE_PLAN_ROUTE} className={buttonStyles({})}>

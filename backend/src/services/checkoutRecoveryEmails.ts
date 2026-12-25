@@ -16,7 +16,8 @@
  * doc in `services/billing.ts`) is not visited at all. That is also why this
  * job coexists with #790 without contradiction: it can only ever email about a
  * checkout the in-app notice would ALSO be showing right now, never one it
- * would stay silent about.
+ * would stay silent about. The one limit it adds, `MAX_ATTEMPT_AGE_MS`, is an
+ * upper one, so it can only make this job quieter than the notice.
  *
  * ## What it never touches
  *
@@ -45,6 +46,9 @@
  *     identifier of an attempt this module has, because
  *     `HouseholdSubscription.staleCheckout` deliberately never leaks the raw
  *     Stripe Session id (same discipline #790's tests pin);
+ *   - the claimed marker expires after `MARKER_TTL_SECONDS` but the pending
+ *     checkout itself has no end date, so `MAX_ATTEMPT_AGE_MS` stops this job
+ *     looking at an attempt long before the marker for it is gone;
  *   - one admin's failed/suppressed send never blocks the household's other
  *     admins, the same property `services/billingEmails.ts` keeps for the
  *     money-lifecycle emails.
@@ -64,6 +68,7 @@ import { DeleteCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import { dynamodb, TABLE_NAME } from '../utils/dynamodb.js';
 import { logger } from '../utils/logger.js';
 import { firstAllowedOrigin } from '../middleware/cors.js';
+import { webSalesArePaused } from '../config/commercialStatus.js';
 import { getHouseholdSubscription } from './billing.js';
 import * as householdService from './householdService.js';
 import * as emailNotifier from './emailNotifier.js';
@@ -79,6 +84,11 @@ const EMAIL_LEASE_SECONDS = 5 * 60;
  *  outlives any realistic "I'll finish this later" gap and matches the TTL
  *  `billingEmails.ts` uses for its own per-recipient markers. */
 const MARKER_TTL_SECONDS = 30 * 24 * 60 * 60;
+/** Nobody is emailed about an attempt older than this. Keep it well under
+ *  `MARKER_TTL_SECONDS`: once the marker has expired, only this limit stops a
+ *  second email about the same attempt, and reopening website sales after a
+ *  long pause would otherwise send them all in one run. */
+const MAX_ATTEMPT_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 function householdPartition(householdId: string): string {
   return `HOUSEHOLD#${householdId}`;
@@ -218,6 +228,9 @@ export interface CheckoutRecoveryRunSummary {
   truncated: boolean;
   /** Households whose marker read genuinely `stale` this run. */
   stale: number;
+  /** Stale households left alone because the attempt is past
+   *  `MAX_ATTEMPT_AGE_MS`. */
+  tooOld: number;
   /** Recovery emails SES accepted. */
   sent: number;
   /** Recipient slots already claimed — the exactly-once guard doing its job,
@@ -238,6 +251,7 @@ function emptySummary(): CheckoutRecoveryRunSummary {
     attempted: 0,
     truncated: false,
     stale: 0,
+    tooOld: 0,
     sent: 0,
     alreadySent: 0,
     noRecipient: 0,
@@ -341,6 +355,11 @@ async function processHousehold(
     const subscription = await getHouseholdSubscription(householdId);
     if (!subscription.staleCheckout) return;
     summary.stale += 1;
+    const { startedAt } = subscription.staleCheckout;
+    if (now.getTime() - Date.parse(startedAt) > MAX_ATTEMPT_AGE_MS) {
+      summary.tooOld += 1;
+      return;
+    }
 
     const members = await householdService.getHouseholdMembers(householdId);
     const recipients = adminRecipients(members);
@@ -354,13 +373,7 @@ async function processHousehold(
     }
 
     for (const recipient of recipients) {
-      await sendToRecipient(
-        householdId,
-        subscription.staleCheckout.startedAt,
-        recipient,
-        now,
-        summary
-      );
+      await sendToRecipient(householdId, startedAt, recipient, now, summary);
     }
   } catch (err) {
     summary.errors += 1;
@@ -383,6 +396,16 @@ export async function runCheckoutRecoveryEmails(
   options: FanOutOptions = {}
 ): Promise<CheckoutRecoveryRunSummary> {
   const summary = emptySummary();
+  // While the website sells nothing new, the email would invite the household
+  // back to a checkout that refuses it. Nothing is read and no marker is
+  // written, so an attempt still recent when sales reopen can be emailed then.
+  if (webSalesArePaused()) {
+    logger.info(
+      { msg: 'checkout_recovery.web_sales_paused' },
+      'checkout_recovery.web_sales_paused'
+    );
+    return summary;
+  }
   const ids = await householdService.listAllHouseholdIds();
   const fanOut = await fanOutHouseholds(
     'checkoutRecovery',

@@ -30,7 +30,8 @@ Shared modules live under `infrastructure/modules/`.
 - A Stripe account for payment activity. `isPaymentActivityAllowed` requires
   both `commercialHoldActive: false` in `commercial-status.json` and
   `PAYMENTS_ENABLED` equal to the exact string `"1"`; billing stays inert while
-  its keys and price IDs are blank, whatever those two say
+  its keys and price IDs are blank, whatever those two say. `webSalesPaused` in
+  the same file stops new website Checkouts only
 - A Sentry project (optional but recommended)
 - An SES verified domain identity (out-of-sandbox)
 

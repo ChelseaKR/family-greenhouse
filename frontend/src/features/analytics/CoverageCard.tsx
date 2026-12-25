@@ -23,9 +23,9 @@ import { billingService, effectivePlanId } from '@/services/billingService';
 import { formatDate } from '@/i18n/format';
 import { getErrorMessage } from '@/services/api';
 import { toast } from '@/store/toastStore';
-import { COMMERCIAL_HOLD_ACTIVE } from '@/config/commercialStatus';
+import { COMMERCIAL_HOLD_ACTIVE, PAID_PLANS_PAUSED_ON_WEB } from '@/config/commercialStatus';
 import { useActionChooser } from '@/features/plants/useActionChooser';
-import { hasNativePresent } from '@/lib/platform';
+import { hasNativePresent, isNativeApp } from '@/lib/platform';
 
 /** An action sheet holds ten actions, and one of them is Cancel. */
 const MAX_SHEET_BACKUPS = 9;
@@ -259,7 +259,7 @@ export function CoverageCard() {
               {t('analytics.coverage.lockedDescription')}
             </p>
             <Alert variant="info" className="mt-3">
-              {COMMERCIAL_HOLD_ACTIVE
+              {(isNativeApp() ? COMMERCIAL_HOLD_ACTIVE : PAID_PLANS_PAUSED_ON_WEB)
                 ? t('analytics.coverage.lockedPaused')
                 : t('analytics.coverage.lockedUpgrade')}
             </Alert>

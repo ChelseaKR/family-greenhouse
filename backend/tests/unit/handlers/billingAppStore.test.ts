@@ -29,6 +29,8 @@ vi.mock('../../../src/services/appStoreBilling.js', async () => {
     getOrCreateAccountToken: vi.fn(),
     appStoreBlocksWebCheckout: vi.fn(),
     applyNotification: vi.fn(),
+    verifyTransaction: vi.fn(),
+    applyVerifiedTransaction: vi.fn(),
   };
 });
 
@@ -88,6 +90,7 @@ beforeEach(async () => {
 afterEach(() => {
   delete process.env.PAYMENTS_ENABLED;
   delete process.env.APP_STORE_BILLING_ENABLED;
+  delete process.env.WEB_SALES_PAUSED;
 });
 
 describe('POST /billing/app-store/purchase-intent', () => {
@@ -205,5 +208,88 @@ describe('the web checkout and GET /billing/me', () => {
       state: 'active',
     });
     expect(body.usageDetail.maxPlants).toBe(200);
+  });
+});
+
+describe('while website sales are paused (WEB_SALES_PAUSED=1)', () => {
+  const noAuth = {
+    requestContext: { identity: { sourceIp: '10.0.0.1' } },
+  } as Partial<APIGatewayProxyEvent>;
+
+  beforeEach(() => {
+    process.env.WEB_SALES_PAUSED = '1';
+  });
+
+  it('the iPhone app can still start an Apple purchase, with the same answer as before', async () => {
+    const { purchaseIntent } = await import('../../../src/handlers/billing/appStore.js');
+    vi.mocked(appStoreBilling.purchaseRefusal).mockResolvedValue(null);
+    vi.mocked(appStoreBilling.getOrCreateAccountToken).mockResolvedValue('token-1');
+
+    const paused = await call(purchaseIntent, event({ planId: 'garden' }));
+    process.env.WEB_SALES_PAUSED = '0';
+    const open = await call(purchaseIntent, event({ planId: 'garden' }));
+
+    expect(paused.statusCode).toBe(200);
+    expect(JSON.parse(paused.body)).toEqual({
+      productId: 'net.familygreenhouse.app.garden.monthly',
+      appAccountToken: 'token-1',
+    });
+    expect(paused.body).toBe(open.body);
+  });
+
+  it('a purchase the app finished or restored is still verified, applied and entitled', async () => {
+    const { postTransactions } = await import('../../../src/handlers/billing/appStore.js');
+    const tx = { originalTransactionId: 'otx-1' } as ReturnType<
+      typeof appStoreBilling.verifyTransaction
+    >;
+    vi.mocked(appStoreBilling.verifyTransaction).mockReturnValue(tx);
+    vi.mocked(appStoreBilling.applyVerifiedTransaction).mockResolvedValue({ outcome: 'applied' });
+    vi.mocked(billing.getHouseholdSubscription).mockResolvedValue({
+      planId: 'seedling',
+      appStore: {
+        planId: 'garden',
+        productId: 'net.familygreenhouse.app.garden.monthly',
+        expiresAt: '2999-01-01T00:00:00.000Z',
+        environment: 'Production',
+      },
+    });
+
+    const res = await call(postTransactions, event({ signedTransactions: ['a.b.c'] }));
+
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body)).toMatchObject({
+      results: [{ outcome: 'applied' }],
+      entitledPlanId: 'garden',
+    });
+    expect(appStoreBilling.applyVerifiedTransaction).toHaveBeenCalledWith(tx, null, 'hh-1');
+  });
+
+  it('Apple renewals and cancellations are still applied', async () => {
+    const { notifications } = await import('../../../src/handlers/billing/appStore.js');
+    vi.mocked(appStoreBilling.applyNotification).mockResolvedValue({
+      outcome: 'applied',
+      householdId: 'hh-1',
+      notificationType: 'DID_RENEW',
+    });
+    const res = await call(notifications, event({ signedPayload: 'a.b.c' }, noAuth));
+    expect(res.statusCode).toBe(200);
+    expect(appStoreBilling.applyNotification).toHaveBeenCalledTimes(1);
+  });
+
+  it('negative control: the same requests are refused once payments themselves are off', async () => {
+    // Shows the tests above can fail: these routes are gated, by the broader
+    // switch, which the pause leaves open.
+    const appStore = await import('../../../src/handlers/billing/appStore.js');
+    process.env.PAYMENTS_ENABLED = '0';
+    expect((await call(appStore.purchaseIntent, event({ planId: 'garden' }))).statusCode).toBe(404);
+    expect(
+      (await call(appStore.postTransactions, event({ signedTransactions: ['a.b.c'] }))).statusCode
+    ).toBe(404);
+    expect(
+      (await call(appStore.notifications, event({ signedPayload: 'a.b.c' }, noAuth))).statusCode
+    ).toBe(404);
+    expect(appStoreBilling.getOrCreateAccountToken).not.toHaveBeenCalled();
+    expect(appStoreBilling.applyVerifiedTransaction).not.toHaveBeenCalled();
+    expect(appStoreBilling.applyNotification).not.toHaveBeenCalled();
   });
 });

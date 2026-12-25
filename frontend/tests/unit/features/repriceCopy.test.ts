@@ -31,9 +31,19 @@ describe('the repriced Garden plan, as the public copy states it', () => {
   it('is stated with the catalog prices in the help FAQ and llms.txt', () => {
     const help = read('frontend/src/features/help/helpContent.tsx').replace(/\s+/g, ' ');
     expect(help).toContain(`Garden is $${MONTHLY} a month or $${ANNUAL} a year`);
-    expect(read('frontend/public/llms.txt')).toContain(
-      `Garden is $${MONTHLY} a month or $${ANNUAL} a year`
-    );
+    // llms.txt is generated for the state commercial-status.json is in: while
+    // website sales are paused it lists no price at all
+    // (frontend/scripts/llms-txt.test.mjs holds it to that), and with sales
+    // open it has to state this one.
+    const { webSalesPaused } = json('commercial-status.json');
+    expect(typeof webSalesPaused).toBe('boolean');
+    if (webSalesPaused) {
+      expect(read('frontend/public/llms.txt')).not.toMatch(/\$\d/);
+    } else {
+      expect(read('frontend/public/llms.txt')).toContain(
+        `Garden is $${MONTHLY} a month or $${ANNUAL} a year`
+      );
+    }
     for (const stale of ['$4.99 a month', '$39.99']) {
       expect(read('frontend/public/llms.txt')).not.toContain(stale);
     }
@@ -65,6 +75,31 @@ describe('the repriced Garden plan, as the public copy states it', () => {
     expect(esT.legal.terms.oneTimePurchases.packs).toContain(
       'La identificación de plantas no está incluida en el plan Garden; se vende como un paquete de 20 identificaciones'
     );
+  });
+
+  // The Terms are written by hand, so flipping `webSalesPaused` does not move
+  // them. Without this, Checkout could reopen under Terms that still say
+  // nothing new is sold, or close under Terms that still offer it.
+  it('says in the Terms that new plans are not sold on the website exactly while they are not', () => {
+    const { webSalesPaused } = json('commercial-status.json');
+    expect(typeof webSalesPaused).toBe('boolean');
+    const NOT_SOLD = {
+      en: /not sold on our website/i,
+      es: /no se venden planes de pago nuevos\b[^.;]* en nuestro sitio web/i,
+    };
+    // Each pattern still finds the sentence it looks for, or "absent" would
+    // prove nothing once sales are open.
+    expect('New paid plans are not sold on our website right now;').toMatch(NOT_SOLD.en);
+    expect('no se venden planes de pago nuevos en nuestro sitio web;').toMatch(NOT_SOLD.es);
+    for (const locale of ['en', 'es'] as const) {
+      const terms = json(`frontend/src/i18n/locales/${locale}/legal.json`) as any;
+      expect(
+        NOT_SOLD[locale].test(terms.legal.terms.planStatus.body),
+        `commercial-status.json has webSalesPaused: ${webSalesPaused}, and the ${locale} Terms ` +
+          '(legal.terms.planStatus.body) say the opposite. docs/COMMERCIAL-STATUS.md has the ' +
+          'wording for both states.'
+      ).toBe(webSalesPaused);
+    }
   });
 
   it('sends an upgrade ask for identifications to Greenhouse, never to Garden', () => {

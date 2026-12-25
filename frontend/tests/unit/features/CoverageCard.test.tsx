@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { http, HttpResponse } from 'msw';
 import i18n from '@/i18n';
+import en from '@/i18n/locales/en/translation.json';
+import es from '@/i18n/locales/es/translation.json';
 import { CoverageCard } from '@/features/analytics/CoverageCard';
 import { useAuthStore } from '@/store/authStore';
 import { useToastStore } from '@/store/toastStore';
@@ -19,6 +21,19 @@ vi.mock('@/services/nativeChrome', () => ({
       new Promise((resolve) => {
         native.pending.push({ request, answer: resolve });
       }),
+  },
+}));
+
+// What the build was told about website sales (commercial-status.json): open,
+// until a test of the pause says otherwise.
+const build = vi.hoisted(() => ({ webSalesPaused: false }));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get WEB_SALES_PAUSED() {
+    return build.webSalesPaused;
+  },
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return build.webSalesPaused;
   },
 }));
 
@@ -186,6 +201,51 @@ describe('CoverageCard — settled states', () => {
       '/settings/billing'
     );
     expect(screen.queryByText(/couldn.t check coverage/i)).not.toBeInTheDocument();
+  });
+
+  describe('what the locked card says about getting it', () => {
+    // The whole sentence. It may not go on to say that this is out of reach: a
+    // gift code or the iPhone app can still give the household Garden.
+    const PAUSED = 'New paid plans are paused right now.';
+    const UPGRADE = 'Included with Garden and Greenhouse households.';
+    afterEach(() => {
+      build.webSalesPaused = false;
+      delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+    });
+
+    it('with sales open: which plans include it', async () => {
+      renderCard({ coverage: 'locked', plan: 'off' });
+      expect(await screen.findByText(UPGRADE)).toBeInTheDocument();
+      expect(screen.queryByText(PAUSED)).not.toBeInTheDocument();
+    });
+
+    it('while website sales are paused: that they are, not an invitation', async () => {
+      build.webSalesPaused = true;
+      renderCard({ coverage: 'locked', plan: 'off' });
+      expect(await screen.findByText(PAUSED)).toBeInTheDocument();
+      expect(screen.queryByText(UPGRADE)).not.toBeInTheDocument();
+    });
+
+    it('in the apps the website\u2019s pause is not cited: the iPhone app can still sell a plan', async () => {
+      build.webSalesPaused = true;
+      (window as unknown as { Capacitor?: unknown }).Capacitor = {
+        isNativePlatform: () => true,
+        getPlatform: () => 'ios',
+      };
+      renderCard({ coverage: 'locked', plan: 'off' });
+      expect(await screen.findByText(UPGRADE)).toBeInTheDocument();
+      expect(screen.queryByText(PAUSED)).not.toBeInTheDocument();
+    });
+
+    it('the paused sentence names no website, because the apps show it under the full hold', () => {
+      expect(en.analytics.coverage.lockedPaused).toBe(PAUSED);
+      for (const catalog of [en, es]) {
+        expect(catalog.analytics.coverage.lockedPaused).not.toMatch(/website|\bweb\b/i);
+      }
+      // Control: the same check does catch the sentence the website-only card uses.
+      expect(en.today.lockedPaused).toMatch(/website/i);
+      expect(es.today.lockedPaused).toMatch(/\bweb\b/i);
+    });
   });
 
   // The E2E console gate (responsive-ux.spec.ts) fails the build on any

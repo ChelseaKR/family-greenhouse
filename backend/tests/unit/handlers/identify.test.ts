@@ -53,6 +53,7 @@ describe('plants identify handler', () => {
       source: 'allowance',
     });
     delete process.env.PAYMENTS_ENABLED;
+    delete process.env.WEB_SALES_PAUSED;
     delete process.env.STRIPE_PRICE_ID_IDENTIFY_TOP_UP;
     const plantIdentification = await import('../../../src/services/plantIdentification.js');
     vi.mocked(plantIdentification.isPlantIdentificationConfigured).mockReturnValue(true);
@@ -363,6 +364,39 @@ describe('plants identify handler', () => {
     const res = (await identify(householdEvent(), ctx, () => {})) as APIGatewayProxyResult;
     expect(res.statusCode).toBe(402);
     expect(JSON.parse(res.body).details).toMatchObject({ topUpAvailable: false, topUp: null });
+  });
+
+  it('does NOT offer the pack while website sales are paused, with payments on and a price configured', async () => {
+    await warmHousehold();
+    process.env.PAYMENTS_ENABLED = '1';
+    process.env.STRIPE_PRICE_ID_IDENTIFY_TOP_UP = 'price_topup';
+    const { identify } = await import('../../../src/handlers/plants/identify.js');
+    const refuse = async () => {
+      const exceeded = new identifyBudget.IdentifyBudgetExceededError();
+      Object.assign(exceeded, { credits: { remaining: 0, expiresAt: null } });
+      vi.mocked(identifyBudget.reserveIdentification).mockRejectedValueOnce(exceeded);
+      const res = (await identify(householdEvent(), ctx, () => {})) as APIGatewayProxyResult;
+      expect(res.statusCode).toBe(402);
+      return JSON.parse(res.body) as { message: string; details: Record<string, unknown> };
+    };
+
+    process.env.WEB_SALES_PAUSED = '1';
+    const paused = await refuse();
+    expect(paused.details).toMatchObject({ topUpAvailable: false, topUp: null });
+    // No pack and no price in the sentence either: the checkout would refuse.
+    expect(paused.message).toBe(
+      'Identification is not included in Garden. Upgrade to Greenhouse for a monthly allowance.'
+    );
+    expect(paused.message).not.toMatch(/\$|pack/);
+
+    // Negative control: nothing else changes, and the pack is offered again.
+    process.env.WEB_SALES_PAUSED = '0';
+    const open = await refuse();
+    expect(open.details).toMatchObject({
+      topUpAvailable: true,
+      topUp: { credits: 20, priceUsd: 1.99 },
+    });
+    expect(open.message).toMatch(/Buy the 20-identification pack for \$1\.99/);
   });
 
   it('publishes which pool paid and the balance left after a credit spend', async () => {

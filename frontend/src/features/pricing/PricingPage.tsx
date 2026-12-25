@@ -8,7 +8,7 @@ import { pricingJsonLd, pricingQuestions } from './pricingJsonLd';
 import { isNativeApp } from '@/lib/platform';
 import { useTranslation } from 'react-i18next';
 import { useGiftAvailability } from '@/features/gift/useGiftAvailability';
-import { PUBLIC_REGISTRATION_AVAILABLE, COMMERCIAL_HOLD_ACTIVE } from '@/config/commercialStatus';
+import { PUBLIC_REGISTRATION_AVAILABLE, PAID_PLANS_PAUSED_ON_WEB } from '@/config/commercialStatus';
 
 /**
  * The "why would I pay for a plant app" band. Four claims, each one true of
@@ -46,7 +46,7 @@ export function PricingPage() {
   const giftsOffered = useGiftAvailability() === 'available';
   // Which of the three commercial states the hero and metadata describe. The
   // copy is `pricingPage.*` in the catalogs (#467).
-  const state = COMMERCIAL_HOLD_ACTIVE
+  const state = PAID_PLANS_PAUSED_ON_WEB
     ? PUBLIC_REGISTRATION_AVAILABLE
       ? 'heldOpen'
       : 'heldClosed'
@@ -120,7 +120,7 @@ export function PricingPage() {
 
       {/* Positioning, not a purchase claim: it explains what paid tiers are
           for, which stays true whether or not checkout is open right now. */}
-      {!COMMERCIAL_HOLD_ACTIVE && (
+      {!PAID_PLANS_PAUSED_ON_WEB && (
         <>
           <section className="mt-16 mx-auto max-w-4xl">
             <h2 className="font-serif text-2xl tracking-tight text-ink text-center">
@@ -143,7 +143,9 @@ export function PricingPage() {
 
       <section className="mt-16 max-w-2xl mx-auto">
         <h2 className="font-serif text-2xl tracking-tight text-ink">
-          {COMMERCIAL_HOLD_ACTIVE ? t('pricingStatus.headingHeld') : t('pricingStatus.headingOpen')}
+          {PAID_PLANS_PAUSED_ON_WEB
+            ? t('pricingStatus.headingHeld')
+            : t('pricingStatus.headingOpen')}
         </h2>
         <dl className="mt-6 space-y-6">
           {pricingQuestions().map(({ id, question, answer }) => (

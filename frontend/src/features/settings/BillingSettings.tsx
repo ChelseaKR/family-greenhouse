@@ -244,6 +244,8 @@ export function BillingSettings() {
   const plans = plansQuery.data?.plans ?? EMPTY_PLANS;
   // Fail closed if an old or malformed API response omits the status field.
   const paymentsAvailable = plansQuery.data?.paymentsAvailable === true;
+  // Managing or canceling a plan must outlive a pause on new sales.
+  const portalAvailable = plansQuery.data?.portalAvailable ?? paymentsAvailable;
   // Which plan the household is on, as a settled three-state read (ADR 0010),
   // the same shape as useSpaces (#534) and CoverageCard (#417).
   //
@@ -330,8 +332,10 @@ export function BillingSettings() {
   // instant a new checkout starts, so the two cannot describe the same
   // Session, but showing "you didn't finish" beside "hang on, you just paid"
   // would contradict itself, so it is guarded directly rather than trusting
-  // that invariant silently.
-  const staleCheckout = isAdmin && !awaitingEntitlement ? subQuery.data?.staleCheckout : undefined;
+  // that invariant silently. Not while nothing is sold here either: the notice
+  // ends by inviting another try.
+  const staleCheckout =
+    isAdmin && !awaitingEntitlement && paymentsAvailable ? subQuery.data?.staleCheckout : undefined;
   // Reads a status Stripe actually sent; an ABSENT status is never a failed
   // payment. Two stages (#593): while Stripe retries (`past_due`) the
   // household keeps its plan and the copy says so; once Stripe gives up
@@ -347,7 +351,7 @@ export function BillingSettings() {
   const paymentLapsed = isPaymentLapsed(subQuery.data);
   // Exactly the condition the portal button below renders on, so the notice
   // never tells someone to press a control that is not on their screen.
-  const canOpenPortal = paymentsAvailable && !native && !!subQuery.data?.stripeCustomerId;
+  const canOpenPortal = portalAvailable && !native && !!subQuery.data?.stripeCustomerId;
   // The free trial is once per HOUSEHOLD, not once per checkout, so the
   // sentence above the purchase buttons cannot be unconditional (#602): a
   // household that cancelled — or was dunned to the end of its subscription —
@@ -377,14 +381,17 @@ export function BillingSettings() {
         ? 'settings.billing.changePlanDescriptionTrialUsed'
         : 'settings.billing.changePlanDescription';
   // The identification top-up pack (ADR 0019). Shown when it is for sale
-  // here, or when the household already holds credits it should be able to
-  // see. Older backends publish neither; then nothing renders.
+  // here, when the household already holds credits it should be able to see,
+  // or when someone has just paid for one and the credits are on their way.
+  // Older backends publish neither; then nothing renders.
   const topUpOffer = plansQuery.data?.identifyTopUp;
   const identifyCredits = subQuery.data?.identifyCredits;
   const showTopUp =
     !native &&
     !!topUpOffer &&
-    (topUpOffer.available || (!!identifyCredits && identifyCredits.remaining > 0));
+    (topUpOffer.available ||
+      returnedFromTopUp ||
+      (!!identifyCredits && identifyCredits.remaining > 0));
 
   return (
     <div className="space-y-6">
@@ -396,14 +403,16 @@ export function BillingSettings() {
           <SparklesIcon className="h-5 w-5 shrink-0 mt-0.5 text-primary-700" />
           <div>
             <p className="font-semibold">{t('settings.billing.holdTitle')}</p>
-            {/* Same split as CommercialHoldNotice: cite the repository hold
-                only while it is actually in force. Once it lifts, this banner
-                means "this environment cannot take payments right now", and
-                the hold's own message no longer describes that. */}
+            {/* Same split as CommercialHoldNotice: cite the repository's
+                message only while it is true. Without a hold it belongs to the
+                pause on new website sales, when the portal is still open, and
+                it says a plan can be managed or canceled here. With the portal
+                shut too, this banner means "this environment cannot take
+                payments right now". */}
             <p className="mt-1 text-sm">
-              {/* The hold message says paid plans are available on the web,
-                  which the apps must not say (Guideline 3.1.1). */}
-              {COMMERCIAL_HOLD_ACTIVE && !native
+              {/* The message is about the website, which the apps must not
+                  cite (Guideline 3.1.1). */}
+              {(COMMERCIAL_HOLD_ACTIVE || portalAvailable) && !native
                 ? t('commercialHold.message')
                 : t('commercialHold.unavailableMessage')}
             </p>
@@ -475,6 +484,7 @@ export function BillingSettings() {
         placement="billing"
         subscription={subQuery.data}
         plans={plansQuery.data?.plans}
+        canBuy={paymentsAvailable}
       />
       <Card>
         <CardHeader
@@ -538,10 +548,13 @@ export function BillingSettings() {
               : paymentFailing
                 ? t('settings.billing.currentPlanUnpaid', { plan: planRead.planName })
                 : noCardTrialEnds
-                  ? t('settings.billing.noCardTrial.currentPlan', {
-                      plan: planRead.planName,
-                      date: noCardTrialEnds,
-                    })
+                  ? t(
+                      // Only the first says an admin can choose a paid plan.
+                      paymentsAvailable
+                        ? 'settings.billing.noCardTrial.currentPlan'
+                        : 'settings.billing.noCardTrial.startedTitle',
+                      { plan: planRead.planName, date: noCardTrialEnds }
+                    )
                   : t('settings.billing.currentPlan', {
                       plan: appStorePlanName ?? planRead.planName,
                     })}
@@ -591,14 +604,17 @@ export function BillingSettings() {
           (appStoreInApp ? null : (
             <p className="mt-4 text-sm text-gray-600">{t('settings.billing.nativeUnavailable')}</p>
           ))}
-        {!paymentsAvailable && (
+        {/* Only with payments off at the API. A pause on website sales has the
+            notice above, and a gift code can still be redeemed further down.
+            Not for a plan Apple bills: the notice below says where to manage it. */}
+        {!paymentsAvailable && !portalAvailable && !appStorePlanId && (
           <p className="mt-4 text-sm text-gray-600">{t('settings.billing.noActionAvailable')}</p>
         )}
         {/* The portal is the ONLY way to change or cancel a live subscription;
             the API rejects a second purchase with 409 to avoid billing a
             household twice. Shown whenever a Stripe customer exists, including
             after cancellation, so past customers can still reach invoices. */}
-        {paymentsAvailable && !native && subQuery.data?.stripeCustomerId && (
+        {canOpenPortal && (
           <div className="mt-4">
             <Button
               variant="secondary"

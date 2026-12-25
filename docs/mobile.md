@@ -945,10 +945,14 @@ route a price or a purchase prompt could take into the app was closed:
   aren't available in the app."
 
 Each has a test from both sides (in the app: absent; on the website:
-unchanged). The Terms page (legal text, owner decision) is the one exception:
-since the In-App Purchase change it says "Paid plans are available on our
-website and, on iPhone, through Apple In-App Purchase. Purchases made through
-Apple are billed and managed by Apple under Apple's terms."
+unchanged). The Terms page (legal text, owner decision) is the one exception.
+While website sales are paused it says "New paid plans and identification packs
+are not sold on our website right now; anything already bought there continues
+on these terms. On iPhone, paid plans are available through Apple In-App
+Purchase." App builds up to 5502 carry the Terms from before the pause: "Paid
+plans are available on our website and, on iPhone, through Apple In-App
+Purchase." Both go on: "Purchases made through Apple are billed and managed by
+Apple under Apple's terms."
 
 ## In-App Purchase (ADR 0041)
 

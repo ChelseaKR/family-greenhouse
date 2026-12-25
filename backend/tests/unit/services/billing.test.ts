@@ -129,15 +129,18 @@ vi.mock('../../../src/services/billingEmails.js', () => ({
 // repository hold. Keep the exact runtime env gate in place while treating the
 // status decision as reviewed-off for those mechanics tests. The real shared
 // status and full allow/deny matrix have their own config test.
-vi.mock('../../../src/config/commercialStatus.js', () => ({
-  assertPaymentActivityAllowed: () => {
+vi.mock('../../../src/config/commercialStatus.js', () => {
+  const gate = () => {
     if (process.env.PAYMENTS_ENABLED !== '1') {
       const error = new Error('Payment activity is disabled') as Error & { code?: string };
       error.code = 'PAYMENTS_DISABLED';
       throw error;
     }
-  },
-}));
+  };
+  // The pause on website sales has its own suite, against the real switch:
+  // webSalesPause.test.ts.
+  return { assertPaymentActivityAllowed: gate, assertWebSalesAllowed: gate };
+});
 
 afterEach(() => {
   delete process.env.PAYMENTS_ENABLED;
