@@ -551,6 +551,7 @@ locals {
     STRIPE_PRICE_ID_GIFT_GREENHOUSE_MONTH = var.stripe_price_id_gift_greenhouse_month
     STRIPE_AUTOMATIC_TAX_ENABLED          = var.stripe_automatic_tax_enabled
     PAYMENTS_ENABLED                      = var.payments_enabled
+    WEB_SALES_PAUSED                      = var.web_sales_paused ? "1" : "0"
     APP_STORE_BILLING_ENABLED             = var.app_store_billing_enabled
     APP_STORE_ENVIRONMENTS                = var.app_store_environments
     POSTHOG_KEY                           = var.posthog_key
@@ -626,6 +627,7 @@ locals {
   identify_top_up_offer_environment = {
     STRIPE_PRICE_ID_IDENTIFY_TOP_UP = var.stripe_price_id_identify_top_up
     PAYMENTS_ENABLED                = var.payments_enabled
+    WEB_SALES_PAUSED                = var.web_sales_paused ? "1" : "0"
   }
 
   # Plant passport import (#676): the variable exists only when the switch is
@@ -716,7 +718,9 @@ locals {
     # SES only — reads billing.getHouseholdSubscription (DynamoDB) and mails
     # through emailNotifier.ts like reminders/digests, no Stripe key needed:
     # it never creates or touches a Stripe object.
-    checkoutRecovery = local.email_environment
+    checkoutRecovery = merge(local.email_environment, {
+      WEB_SALES_PAUSED = var.web_sales_paused ? "1" : "0"
+    })
 
     # Reads the stored reply (replies/ in the inbound bucket) and answers it
     # through emailNotifier, so it needs the send config and the bucket — and

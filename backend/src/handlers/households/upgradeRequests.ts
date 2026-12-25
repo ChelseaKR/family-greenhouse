@@ -13,7 +13,8 @@
  *        household already has the feature, or it has no admin to ask
  *   429  this member already asked for this feature inside the 7-day window
  *        (the body carries `nextAllowedAt` when the marker could be read)
- *   503  payment activity is paused — an ask the admin cannot act on is noise
+ *   503  payment activity or website sales are paused: the note would send the
+ *        admin to a plan page that sells nothing
  */
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import createHttpError from 'http-errors';
@@ -29,7 +30,7 @@ import { userRateLimit } from '../../middleware/rateLimit.js';
 import { validateBody, ValidatedEvent } from '../../middleware/validation.js';
 import * as upgradeRequests from '../../services/upgradeRequests.js';
 import { UPGRADE_FEATURES } from '../../models/upgradeFeatures.js';
-import { paymentsAreAvailable } from '../../config/commercialStatus.js';
+import { webSalesAreAvailable } from '../../config/commercialStatus.js';
 import { createdResponse } from '../../utils/response.js';
 import { audit } from '../../utils/auditLog.js';
 import { logger } from '../../utils/logger.js';
@@ -60,9 +61,10 @@ export const createUpgradeRequest = createHandler(
         'You are an admin of this household — you can change the plan yourself in Settings → Billing.'
       );
     }
-    // Same guard, same message as checkout: while payments are paused there
-    // is nothing an admin could do with the request.
-    if (!paymentsAreAvailable()) {
+    // Same guard, same message as checkout: while payments or website sales
+    // are paused, the note would send the admin to a plan page that sells
+    // nothing. Only the website sends these; the apps never offer the ask.
+    if (!webSalesAreAvailable()) {
       throw createHttpError(503, 'Payments are currently paused.', { expose: true });
     }
 

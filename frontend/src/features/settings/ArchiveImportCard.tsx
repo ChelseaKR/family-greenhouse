@@ -17,6 +17,7 @@ import {
 } from '@/services/archiveImportService';
 import { formatDate } from '@/i18n/format';
 import { isNativeApp } from '@/lib/platform';
+import { PAID_PLANS_PAUSED_ON_WEB } from '@/config/commercialStatus';
 import { ARCHIVE_MAX_BYTES, archiveUpload, readArchiveFile, uploadBytes } from './archiveFile';
 import type { ArchiveFile, ArchiveFileError } from './archiveFile';
 
@@ -50,13 +51,16 @@ const ERROR_KEYS: Record<ArchiveFileError | string, string> = {
 
 /**
  * The two plan-limit refusals tell a web reader to upgrade. Inside the apps,
- * which cannot sell a plan (Guideline 3.1.1), they say what happened without
- * that call to action (`overLimitInApp`, `stoppedAtLimitInApp`).
+ * which cannot sell a plan (Guideline 3.1.1), and on the website while it
+ * sells none, they say what happened without that call to action
+ * (`overLimitInApp`, `stoppedAtLimitInApp`).
  */
 const IN_APP_VARIANTS = new Set(['overLimit', 'stoppedAtLimit']);
 
 function errorKey(key: string): string {
-  return isNativeApp() && IN_APP_VARIANTS.has(key) ? `${key}InApp` : key;
+  return (isNativeApp() || PAID_PLANS_PAUSED_ON_WEB) && IN_APP_VARIANTS.has(key)
+    ? `${key}InApp`
+    : key;
 }
 
 type Details = Record<string, unknown> & {

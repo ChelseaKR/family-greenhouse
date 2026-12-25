@@ -72,6 +72,12 @@ function giftTotal(monthlyPrice: number, months: number): number {
  * one. A visitor who isn't signed in gets a sign-in/register prompt that
  * returns them here via the app's existing `?redirect=` convention, instead
  * of a form that would only 401 on submit.
+ *
+ * While nothing can be bought here (website sales paused, or payments off) the
+ * page sells nothing and asks nobody to sign up: it shows the status notice,
+ * says where a code already bought is redeemed (no payment gate stops that),
+ * and keeps a buyer's codes readable, behind a plain sign-in.
+ * `GiftPurchaseForm` leaves that notice to this page.
  */
 export function GiftLandingPage() {
   const { t } = useTranslation();
@@ -80,10 +86,11 @@ export function GiftLandingPage() {
   const [searchParams] = useSearchParams();
   const returnedFromPurchase = searchParams.get('status') === 'success';
   const availability = useGiftAvailability();
+  const paused = availability === 'payments-off';
 
   useMetaTags({
-    title: t('giftLanding.metaTitle'),
-    description: t('giftLanding.metaDescription'),
+    title: paused ? `${t('giftLanding.eyebrow')} — Family Greenhouse` : t('giftLanding.metaTitle'),
+    description: t(paused ? 'giftSubscription.notForSale' : 'giftLanding.metaDescription'),
     canonical: siteUrl('/gift'),
   });
 
@@ -94,11 +101,10 @@ export function GiftLandingPage() {
     return <Navigate to="/settings/billing" replace />;
   }
 
-  // No gift price is configured (the payments gate is handled further down by
-  // the commercial-hold notice): say so plainly instead
-  // of showing steps and a sign-in prompt that lead to a checkout the API
-  // refuses with 400 GIFT_NOT_CONFIGURED. Waiting on the catalog shows the
-  // spinner; a catalog that cannot be read is treated as unavailable.
+  // No gift price is configured: say so plainly instead of showing steps and
+  // a sign-in prompt that lead to a checkout the API refuses with 400
+  // GIFT_NOT_CONFIGURED. Waiting on the catalog shows the spinner; a catalog
+  // that cannot be read is treated as unavailable.
   if (availability === 'loading' || availability === 'unavailable') {
     return (
       <PublicShell>
@@ -117,6 +123,37 @@ export function GiftLandingPage() {
             </Card>
           )}
         </div>
+      </PublicShell>
+    );
+  }
+
+  const signIn = (
+    <Link
+      to={`/login?redirect=${encodeURIComponent('/gift')}`}
+      className={buttonStyles({ variant: 'secondary', size: 'lg' })}
+    >
+      {t('giftLanding.signInCta')}
+    </Link>
+  );
+
+  if (paused) {
+    return (
+      <PublicShell>
+        <PageIntro title={t('giftLanding.eyebrow')} />
+        <CommercialHoldNotice className="mx-auto mt-10 max-w-2xl" />
+        <p className="mt-8 text-sm text-gray-700">{t('giftLanding.codesStillWork')}</p>
+        {isAuthenticated ? (
+          <GiftPurchaseForm returnedFromPurchase={returnedFromPurchase} />
+        ) : (
+          // Signed out, a buyer's codes are one sign-in away. No account is
+          // offered: there is nothing to buy with a new one.
+          <section className="mt-8">
+            <h2 className="text-sm font-semibold text-gray-900">
+              {t('giftSubscription.purchasesTitle')}
+            </h2>
+            <p className="mt-2">{signIn}</p>
+          </section>
+        )}
       </PublicShell>
     );
   }
@@ -168,12 +205,7 @@ export function GiftLandingPage() {
               >
                 {t('giftLanding.registerCta')}
               </Link>
-              <Link
-                to={`/login?redirect=${encodeURIComponent('/gift')}`}
-                className={buttonStyles({ variant: 'secondary', size: 'lg' })}
-              >
-                {t('giftLanding.signInCta')}
-              </Link>
+              {signIn}
             </div>
           </Card>
         )}
@@ -249,9 +281,76 @@ function GiftPurchaseForm({ returnedFromPurchase }: { returnedFromPurchase: bool
     );
   }
 
-  if (!plansQuery.data || !paymentsAvailable) {
-    return <CommercialHoldNotice className="mx-auto max-w-2xl" />;
-  }
+  // The buyer's own gifts, each with its code. Shown whether or not anything
+  // is for sale: a code already paid for has to stay readable, and for a buyer
+  // with no household this page is the only place it is.
+  const purchases = (
+    <section className="mt-8" aria-labelledby="gift-landing-purchases-heading">
+      <h2 id="gift-landing-purchases-heading" className="text-sm font-semibold text-gray-900">
+        {t('giftSubscription.purchasesTitle')}
+      </h2>
+      {returnedFromPurchase && (
+        <Alert variant="info" className="mt-2">
+          <p>{t('giftSubscription.purchaseReturned')}</p>
+        </Alert>
+      )}
+      {purchasesQuery.isError ? (
+        <p className="mt-2 text-sm text-gray-600">{t('giftSubscription.purchasesUnavailable')}</p>
+      ) : purchasesQuery.isSuccess && purchasesQuery.data.length === 0 ? (
+        <p className="mt-2 text-sm text-gray-600">{t('giftSubscription.purchasesEmpty')}</p>
+      ) : purchasesQuery.isSuccess ? (
+        <ul className="mt-2 space-y-3" data-testid="gift-landing-purchases">
+          {purchasesQuery.data.map((purchase) => (
+            <li key={purchase.stripeSessionId} className="rounded-md border border-gray-200 p-3">
+              <p className="text-sm text-gray-900">
+                {t('giftSubscription.purchaseLine', {
+                  months: purchase.months,
+                  plan: planName(plans, purchase.planId),
+                  date: formatDate(purchase.purchasedAt),
+                })}
+              </p>
+              <p className="mt-1 flex flex-wrap items-center gap-2">
+                <span className="text-xs uppercase text-gray-600">
+                  {t('giftSubscription.codeLabel')}
+                </span>
+                <code className="font-mono text-sm tracking-wider">{purchase.code}</code>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void copy(purchase)}
+                >
+                  {copied === purchase.stripeSessionId
+                    ? t('giftSubscription.codeCopied')
+                    : t('giftSubscription.copyCode')}
+                </Button>
+              </p>
+              <p className="mt-1 text-xs text-gray-600">
+                {purchase.status === 'redeemed' && purchase.redeemedAt
+                  ? t('giftSubscription.status.redeemed', {
+                      date: formatDate(purchase.redeemedAt),
+                    })
+                  : purchase.status === 'redeemed'
+                    ? t('giftSubscription.status.redeemedNoDate')
+                    : purchase.status === 'expired'
+                      ? t('giftSubscription.status.expired', {
+                          date: formatDate(purchase.redeemBy),
+                        })
+                      : purchase.status === 'unredeemed'
+                        ? t('giftSubscription.status.unredeemed', {
+                            date: formatDate(purchase.redeemBy),
+                          })
+                        : t('giftSubscription.status.unknown')}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+
+  // Nothing is for sale; the page above this form already says so.
+  if (!plansQuery.data || !paymentsAvailable) return purchases;
 
   return (
     <div data-testid="gift-landing-purchase-form">
@@ -344,68 +443,7 @@ function GiftPurchaseForm({ returnedFromPurchase }: { returnedFromPurchase: bool
         )}
       </Card>
 
-      <section className="mt-8" aria-labelledby="gift-landing-purchases-heading">
-        <h2 id="gift-landing-purchases-heading" className="text-sm font-semibold text-gray-900">
-          {t('giftSubscription.purchasesTitle')}
-        </h2>
-        {returnedFromPurchase && (
-          <Alert variant="info" className="mt-2">
-            <p>{t('giftSubscription.purchaseReturned')}</p>
-          </Alert>
-        )}
-        {purchasesQuery.isError ? (
-          <p className="mt-2 text-sm text-gray-600">{t('giftSubscription.purchasesUnavailable')}</p>
-        ) : purchasesQuery.isSuccess && purchasesQuery.data.length === 0 ? (
-          <p className="mt-2 text-sm text-gray-600">{t('giftSubscription.purchasesEmpty')}</p>
-        ) : purchasesQuery.isSuccess ? (
-          <ul className="mt-2 space-y-3" data-testid="gift-landing-purchases">
-            {purchasesQuery.data.map((purchase) => (
-              <li key={purchase.stripeSessionId} className="rounded-md border border-gray-200 p-3">
-                <p className="text-sm text-gray-900">
-                  {t('giftSubscription.purchaseLine', {
-                    months: purchase.months,
-                    plan: planName(plans, purchase.planId),
-                    date: formatDate(purchase.purchasedAt),
-                  })}
-                </p>
-                <p className="mt-1 flex flex-wrap items-center gap-2">
-                  <span className="text-xs uppercase text-gray-600">
-                    {t('giftSubscription.codeLabel')}
-                  </span>
-                  <code className="font-mono text-sm tracking-wider">{purchase.code}</code>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => void copy(purchase)}
-                  >
-                    {copied === purchase.stripeSessionId
-                      ? t('giftSubscription.codeCopied')
-                      : t('giftSubscription.copyCode')}
-                  </Button>
-                </p>
-                <p className="mt-1 text-xs text-gray-600">
-                  {purchase.status === 'redeemed' && purchase.redeemedAt
-                    ? t('giftSubscription.status.redeemed', {
-                        date: formatDate(purchase.redeemedAt),
-                      })
-                    : purchase.status === 'redeemed'
-                      ? t('giftSubscription.status.redeemedNoDate')
-                      : purchase.status === 'expired'
-                        ? t('giftSubscription.status.expired', {
-                            date: formatDate(purchase.redeemBy),
-                          })
-                        : purchase.status === 'unredeemed'
-                          ? t('giftSubscription.status.unredeemed', {
-                              date: formatDate(purchase.redeemBy),
-                            })
-                          : t('giftSubscription.status.unknown')}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
+      {purchases}
     </div>
   );
 }

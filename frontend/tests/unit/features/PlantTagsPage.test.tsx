@@ -5,7 +5,7 @@
  * The rest pins the plan gate and that a printed label carries a real QR code
  * for the tag's own URL rather than a placeholder.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
@@ -16,6 +16,15 @@ import { useAuthStore } from '@/store/authStore';
 import { server } from '../../msw/server';
 
 const API = 'http://localhost:4000';
+
+// Website sales are open unless a test flips this (tests/setup.ts starts every file that way).
+const build = vi.hoisted(() => ({ webSalesPaused: false }));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return build.webSalesPaused;
+  },
+}));
 const TOKEN = 'a3f9'.repeat(16);
 
 const monsteraTag = {
@@ -62,6 +71,10 @@ function tagsResponse(overrides: Record<string, unknown> = {}) {
 }
 
 describe('PlantTagsPage', () => {
+  afterEach(() => {
+    build.webSalesPaused = false;
+  });
+
   beforeEach(() => {
     useAuthStore.setState({
       accessToken: 'access-1',
@@ -207,33 +220,63 @@ describe('PlantTagsPage', () => {
     expect(screen.queryByRole('button', { name: /Print the sheet/ })).not.toBeInTheDocument();
   });
 
-  it('inside the iOS app, shows the locked plan with no link to the plans', async () => {
-    (window as unknown as { Capacitor?: unknown }).Capacitor = {
-      isNativePlatform: () => true,
-      getPlatform: () => 'ios',
-    };
-    try {
-      server.use(
-        http.get(`${API}/households/hh-1/plant-tags`, () =>
-          HttpResponse.json(
-            tagsResponse({
-              tags: [],
-              allowance: { enabled: false, max: 0, used: 0 },
-              planId: 'seedling',
-            })
-          )
+  it('while website sales are paused, says so and links to no plans page', async () => {
+    build.webSalesPaused = true;
+    server.use(
+      http.get(`${API}/households/hh-1/plant-tags`, () =>
+        HttpResponse.json(
+          tagsResponse({
+            tags: [],
+            allowance: { enabled: false, max: 0, used: 0 },
+            planId: 'seedling',
+          })
         )
-      );
-      renderPage();
+      )
+    );
+    renderPage();
 
-      expect(await screen.findByText('Plant tags come with the Garden plan')).toBeInTheDocument();
-      expect(screen.getByText("Plan changes aren't available in the app.")).toBeInTheDocument();
-      expect(screen.queryByRole('link', { name: 'See the plans' })).not.toBeInTheDocument();
-      expect(document.querySelector('a[href="/pricing"]')).toBeNull();
-    } finally {
-      delete (window as unknown as { Capacitor?: unknown }).Capacitor;
-    }
+    expect(await screen.findByText('Plant tags come with the Garden plan')).toBeInTheDocument();
+    expect(
+      screen.getByText('New paid plans are not sold on the website right now.')
+    ).toBeInTheDocument();
+    expect(document.querySelector('a[href="/pricing"]')).toBeNull();
   });
+
+  it.each([
+    ['open', false],
+    ['paused', true],
+  ])(
+    'inside the iOS app (website sales %s), shows the locked plan with no link to the plans',
+    async (_state, paused) => {
+      build.webSalesPaused = paused;
+      (window as unknown as { Capacitor?: unknown }).Capacitor = {
+        isNativePlatform: () => true,
+        getPlatform: () => 'ios',
+      };
+      try {
+        server.use(
+          http.get(`${API}/households/hh-1/plant-tags`, () =>
+            HttpResponse.json(
+              tagsResponse({
+                tags: [],
+                allowance: { enabled: false, max: 0, used: 0 },
+                planId: 'seedling',
+              })
+            )
+          )
+        );
+        renderPage();
+
+        expect(await screen.findByText('Plant tags come with the Garden plan')).toBeInTheDocument();
+        expect(screen.getByText("Plan changes aren't available in the app.")).toBeInTheDocument();
+        expect(screen.queryByText(/not sold on the website/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'See the plans' })).not.toBeInTheDocument();
+        expect(document.querySelector('a[href="/pricing"]')).toBeNull();
+      } finally {
+        delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+      }
+    }
+  );
 
   it('offers a label for each untagged plant and issues one on click', async () => {
     const issued = vi.fn();

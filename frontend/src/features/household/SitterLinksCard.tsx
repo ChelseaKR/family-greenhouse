@@ -9,6 +9,7 @@ import {
   TrashIcon,
 } from '@heroicons/react/24/outline';
 import { isNativeApp } from '@/lib/platform';
+import { PAID_PLANS_PAUSED_ON_WEB } from '@/config/commercialStatus';
 import { shareLinkNatively } from '@/services/nativeShare';
 import { householdService, type CreatedSitterLink } from '@/services/householdService';
 import { billingService, effectivePlanId } from '@/services/billingService';
@@ -410,8 +411,9 @@ export function SitterLinksCard({
           {limits?.planId === 'seedling' && awayReason === null && endingSoonStep !== 'upgrade' && (
             <p className="text-xs text-gray-600">
               {t('household.sitterLinks.seedlingHint')}
-              {/* No "see plans" link in the apps (Guideline 3.1.1). */}
-              {!native && (
+              {/* No "see plans" link in the apps (Guideline 3.1.1), or while
+                  the website sells no plans. */}
+              {!native && !PAID_PLANS_PAUSED_ON_WEB && (
                 <>
                   {' '}
                   <Link

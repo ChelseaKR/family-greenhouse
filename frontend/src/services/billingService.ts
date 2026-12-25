@@ -1,6 +1,11 @@
 import { api } from './api';
 import { track } from './analytics';
-import { COMMERCIAL_HOLD_ACTIVE, COMMERCIAL_HOLD_EFFECTIVE_DATE } from '@/config/commercialStatus';
+import { isNativeApp } from '@/lib/platform';
+import {
+  COMMERCIAL_HOLD_ACTIVE,
+  COMMERCIAL_HOLD_EFFECTIVE_DATE,
+  WEB_SALES_PAUSED,
+} from '@/config/commercialStatus';
 
 export type PlanId = 'seedling' | 'garden' | 'greenhouse';
 
@@ -130,7 +135,12 @@ export interface GiftPurchase {
 }
 
 export interface PlanCatalog {
+  /** On the website this is false while web sales are paused; see `listPlans`. */
   paymentsAvailable: boolean;
+  /** The API's own payments gate: manage or cancel stays open when sales pause. */
+  portalAvailable?: boolean;
+  /** Absent from older backends. */
+  webSalesPaused?: boolean;
   commercialHold: {
     active: boolean;
     effectiveDate: string;
@@ -483,7 +493,28 @@ export const billingService = {
         ),
       };
     }
-    return response.data;
+    const { data } = response;
+    // What the API says about payments decides the manage-or-cancel portal,
+    // which stays open when only new website sales are paused.
+    const portalAvailable = data.paymentsAvailable === true;
+    // The apps keep the API's answer: the iPhone app sells through Apple. The
+    // website also trusts its own build, so a page deployed ahead of the API
+    // (or reading a cached catalog) still offers nothing.
+    if (isNativeApp() || !(data.webSalesPaused === true || WEB_SALES_PAUSED)) {
+      return { ...data, portalAvailable };
+    }
+    return {
+      ...data,
+      portalAvailable,
+      paymentsAvailable: false,
+      // As the API does when payments are off: no price without a way to pay it.
+      plans: data.plans.map((plan) => ({
+        ...plan,
+        monthlyPrice: undefined,
+        annualPrice: undefined,
+        lifetimePrice: undefined,
+      })),
+    };
   },
 
   async getCurrentSubscription(): Promise<SubscriptionState> {

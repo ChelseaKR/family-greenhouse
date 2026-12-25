@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import { QueryClient, QueryClientContext, useQuery } from '@tanstack/react-query';
 import { billingService } from '@/services/billingService';
 import { isNativeApp } from '@/lib/platform';
+import { WEB_SALES_PAUSED } from '@/config/commercialStatus';
 
 /**
  * Whether this deployment can sell a gift right now.
@@ -16,8 +17,14 @@ import { isNativeApp } from '@/lib/platform';
  * Fails closed: while the catalog is loading, when it cannot be read, or when
  * it carries no gift offer (an older API), nothing is offered. `loading` lets
  * the /gift page wait instead of flashing "not available". `payments-off` is
- * the payments gate (commercial hold) rather than a missing price id; the
- * /gift page keeps showing its own commercial-hold notice for that case.
+ * the payments gate (commercial hold, or a pause on website sales) rather than
+ * a missing price id; the /gift page shows the status notice for that case,
+ * and a buyer's own codes.
+ *
+ * A build that ships with website sales paused answers `payments-off` without
+ * waiting for the catalog: no answer from the API can put a gift on sale in
+ * it. So the prerendered /gift page already carries the notice, and a catalog
+ * that cannot be read never turns into "gifts are not opened yet".
  */
 export type GiftAvailability = 'loading' | 'available' | 'payments-off' | 'unavailable';
 
@@ -43,6 +50,7 @@ export function useGiftAvailability(): GiftAvailability {
     provided ?? NO_PROVIDER_CLIENT
   );
   if (native || provided === undefined) return 'unavailable';
+  if (WEB_SALES_PAUSED) return 'payments-off';
   if (plansQuery.isPending) return 'loading';
   const data = plansQuery.data;
   if (!data) return 'unavailable';

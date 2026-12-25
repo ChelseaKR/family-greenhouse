@@ -17,7 +17,7 @@
  * customer lookup from there.
  */
 import type Stripe from 'stripe';
-import { assertPaymentActivityAllowed } from '../config/commercialStatus.js';
+import { assertWebSalesAllowed } from '../config/commercialStatus.js';
 import {
   IDENTIFY_TOP_UP_PACK,
   IDENTIFY_TOP_UP_PURCHASE_KIND,
@@ -55,9 +55,9 @@ export const IDENTIFICATION_NOT_CONFIGURED = 'IDENTIFICATION_NOT_CONFIGURED';
 export async function createIdentifyTopUpCheckoutSession(
   args: IdentifyTopUpCheckoutArgs
 ): Promise<{ url: string }> {
-  // Same gate as every other payment surface: refuse before configuration,
+  // Same gate as every new Stripe Checkout: refuse before configuration,
   // DynamoDB, or Stripe.
-  assertPaymentActivityAllowed();
+  assertWebSalesAllowed();
   const priceId = identifyTopUpPriceId();
   if (!priceId) {
     throw new Error(

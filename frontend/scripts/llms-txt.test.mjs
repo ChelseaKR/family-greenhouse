@@ -11,7 +11,8 @@
  *
  * The prices in it are checked against PLAN_PRICES (planPrices.ts, which its
  * own test holds to the backend catalog), so a price change that forgets this
- * file fails here instead of telling assistants a stale number.
+ * file fails here instead of telling assistants a stale number. While
+ * `webSalesPaused` is true in commercial-status.json it must list none.
  *
  * Each negative control applies a sabotage, asserts the sabotage changed the
  * input, and then asserts the check names the fault.
@@ -74,20 +75,39 @@ test('llms.txt has no placeholder and makes no tracking claim', () => {
   assert.doesNotMatch(TEXT, /no tracking/i);
 });
 
-test('llms.txt prices match the plan catalog', () => {
+test('llms.txt prices match the plan catalog, and none is listed while website sales are paused', () => {
   const source = readFileSync(
     join(FRONTEND_ROOT, 'src', 'features', 'pricing', 'planPrices.ts'),
     'utf8'
   );
+  const paid = [];
   for (const name of ['Garden', 'Greenhouse']) {
     const m = source.match(new RegExp(`name: '${name}',\\s*monthly: ([0-9.]+)`));
     assert.ok(m, `${name} monthly price in planPrices.ts`);
-    assert.ok(TEXT.includes(`${name} is $${m[1]} a month`), `${name} $${m[1]}`);
+    paid.push(`${name} is $${m[1]} a month`);
   }
   assert.match(source, /name: 'Seedling', monthly: 0,/);
   const annual = source.match(/name: 'Garden',\s*monthly: [0-9.]+,\s*annual: ([0-9.]+)/);
   assert.ok(annual, 'Garden annual price in planPrices.ts');
-  assert.ok(TEXT.includes(`or $${annual[1]} a year`), `Garden $${annual[1]} a year`);
+  paid.push(`or $${annual[1]} a year`);
+
+  const { webSalesPaused } = JSON.parse(readFileSync(join(REPO, 'commercial-status.json'), 'utf8'));
+  assert.equal(typeof webSalesPaused, 'boolean', 'commercial-status.json says which state this is');
+  const PAUSED = 'are not sold on the website right now';
+  if (webSalesPaused) {
+    // The pricing page shows no paid price while the website sells nothing
+    // new, and this file defers to that page. Reopening sales flips the flag,
+    // and the other branch then demands the prices back.
+    assert.ok(TEXT.includes(PAUSED), 'says the website is not selling');
+    assert.doesNotMatch(TEXT, /\$\d/, 'lists no dollar amount');
+    // Negative control: the price sentence this branch forbids is one it finds.
+    const withPrice = TEXT.replace(PAUSED, `are sold. ${paid[0]}`);
+    assert.notEqual(withPrice, TEXT);
+    assert.match(withPrice, /\$\d/);
+  } else {
+    for (const phrase of paid) assert.ok(TEXT.includes(phrase), phrase);
+    assert.ok(!TEXT.includes(PAUSED), 'does not say sales are paused');
+  }
 });
 
 test('llms.txt states the free limits in the pricing page\u2019s own words', () => {

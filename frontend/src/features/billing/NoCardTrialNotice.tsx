@@ -89,7 +89,9 @@ export function NoCardTrialNoticeView({
   placement: NoCardTrialPlacement;
   subscription: SubscriptionState | null | undefined;
   plans: Plan[] | undefined;
-  /** The viewer may start a plan checkout: an admin, with payments on. */
+  /** The viewer may start a plan checkout: an admin, with payments on. In
+   *  Settings it is only whether plans are sold here, which decides the line
+   *  about checkout. */
   canBuy?: boolean;
 }) {
   const { t } = useTranslation();
@@ -190,7 +192,7 @@ export function NoCardTrialNoticeView({
             </ul>
           </>
         )}
-        {placement === 'billing' && kind !== 'ended' && !native && (
+        {placement === 'billing' && kind !== 'ended' && !native && canBuy && (
           <p>{t(key('subscribeReplaces'))}</p>
         )}
         {keepGardenLabel && (

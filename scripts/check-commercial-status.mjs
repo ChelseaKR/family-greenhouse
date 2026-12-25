@@ -44,6 +44,15 @@
  * every invocation, so a pattern that has quietly stopped matching anything
  * fails here rather than passing silently.
  *
+ * `webSalesPaused` is the narrower switch: the website sells nothing new while
+ * everything already sold keeps working. Its heading carries no date, because
+ * the pause begins when a release ships it and `effectiveDate` is the day the
+ * hold was lifted. While it is true, `PROHIBITED_WHILE_WEB_SALES_PAUSED` keeps
+ * README prose from saying plans are sold on the web, and `publicMessage` must
+ * say what is not sold; once it is false the message may not say so any more.
+ * That Terraform passes the switch on is checked by
+ * `backend/tests/unit/config/webSalesPauseWiring.test.ts`, not here.
+ *
  * Usage:
  *   node scripts/check-commercial-status.mjs            # check (exit 1 on drift)
  *   node scripts/check-commercial-status.mjs --write     # regenerate the block
@@ -52,6 +61,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const STATUS_FILE = 'commercial-status.json';
 const README = 'README.md';
+/** What `publicMessage` says exactly while `webSalesPaused` is true. */
+const SAYS_WEB_SALES_PAUSED = /not sold on the website/i;
 const START = '<!-- commercial-status:start -->';
 const END = '<!-- commercial-status:end -->';
 
@@ -96,12 +107,35 @@ export function renderBanner(status) {
   if (typeof status.publicMessage !== 'string' || status.publicMessage.trim() === '') {
     throw new Error(`${STATUS_FILE}: publicMessage must be a non-empty string`);
   }
-  if (typeof status.commercialHoldActive !== 'boolean') {
-    throw new Error(`${STATUS_FILE}: commercialHoldActive must be a boolean`);
+  // The website ships these values as they are, so the string "false" would
+  // read as true there. Terraform reads `webSalesPaused` too, and a missing key
+  // fails there at plan time.
+  for (const key of ['commercialHoldActive', 'webSalesPaused', 'publicRegistrationAvailable']) {
+    if (typeof status[key] !== 'boolean') {
+      throw new Error(`${STATUS_FILE}: ${key} must be a boolean`);
+    }
   }
+  // The message is the banner's text and the website's pause notice. The flag
+  // cannot rewrite it, so a flip that forgets the words is refused here, by
+  // `--write` too. A hold brings its own message.
+  if (
+    !status.commercialHoldActive &&
+    SAYS_WEB_SALES_PAUSED.test(status.publicMessage) !== status.webSalesPaused
+  ) {
+    throw new Error(
+      `${STATUS_FILE}: webSalesPaused is ${status.webSalesPaused}, but publicMessage ` +
+        `${status.webSalesPaused ? 'does not say' : 'still says'} that something is "not sold on ` +
+        'the website". Change publicMessage and the matching `commercialHold.message` in ' +
+        'frontend/src/i18n/locales; docs/COMMERCIAL-STATUS.md lists every step.'
+    );
+  }
+  // Formatted in every state, so a malformed date is refused in every state.
+  const effective = formatEffectiveDate(status.effectiveDate);
   const heading = status.commercialHoldActive
-    ? `**Commercial status — paid activity is on hold, effective ${formatEffectiveDate(status.effectiveDate)}.**`
-    : `**Commercial status — effective ${formatEffectiveDate(status.effectiveDate)}.**`;
+    ? `**Commercial status — paid activity is on hold, effective ${effective}.**`
+    : status.webSalesPaused
+      ? '**Commercial status — new website sales are paused.**'
+      : `**Commercial status — effective ${effective}.**`;
   return [
     START,
     '<!-- Generated from commercial-status.json by scripts/check-commercial-status.mjs.',
@@ -173,8 +207,23 @@ const PROHIBITED_WHILE_OPEN = [
   },
 ];
 
+/**
+ * Phrasings that cannot be true of the README while `webSalesPaused` is true.
+ * The same kind of denylist, with the same sample rule.
+ */
+const PROHIBITED_WHILE_WEB_SALES_PAUSED = [
+  {
+    pattern:
+      /paid\s+plans\s+(?:are\s+)?(?:(?:available|sold|on\s+sale)\s+)?on\s+(?:the|our)\s+web/i,
+    sample: 'Live app (free accounts; paid plans on the web):',
+    why: 'says paid plans are sold on the website',
+  },
+];
+
 /** A pattern that matches nothing is not a check. Assert each still fires. */
-export function assertPatternsStillMatch(entries = PROHIBITED_WHILE_OPEN) {
+export function assertPatternsStillMatch(
+  entries = [...PROHIBITED_WHILE_OPEN, ...PROHIBITED_WHILE_WEB_SALES_PAUSED]
+) {
   if (entries.length === 0) throw new Error('the prohibited-phrase list is empty');
   const dead = entries.filter((entry) => !entry.pattern.test(entry.sample));
   if (dead.length > 0) {
@@ -203,8 +252,25 @@ export function proseOutsideBanner(readme) {
   return readme.slice(0, start) + readme.slice(end + END.length);
 }
 
-export function findProhibited(readme, status, entries = PROHIBITED_WHILE_OPEN) {
-  if (status.commercialHoldActive === true) return [];
+/** The phrasings that are false in this state, each with the JSON fact that makes it so. */
+export function prohibitedFor(status) {
+  return [
+    ...(status.commercialHoldActive === true
+      ? []
+      : PROHIBITED_WHILE_OPEN.map((entry) => ({
+          ...entry,
+          because: 'commercialHoldActive is false',
+        }))),
+    ...(status.webSalesPaused === true
+      ? PROHIBITED_WHILE_WEB_SALES_PAUSED.map((entry) => ({
+          ...entry,
+          because: 'webSalesPaused is true',
+        }))
+      : []),
+  ];
+}
+
+export function findProhibited(readme, status, entries = prohibitedFor(status)) {
   const prose = normalizeProse(proseOutsideBanner(readme));
   return entries.filter((entry) => entry.pattern.test(prose));
 }
@@ -260,7 +326,7 @@ function main(argv) {
   for (const entry of findProhibited(readme, status)) {
     failures.push(
       `${README} still ${entry.why} outside the generated block (${entry.pattern}), while ` +
-        `${STATUS_FILE} says commercialHoldActive is false. Correct the sentence.`
+        `${STATUS_FILE} says ${entry.because}. Correct the sentence.`
     );
   }
 
@@ -272,7 +338,7 @@ function main(argv) {
 
   console.log(
     `${README}'s commercial-status banner is derived from ${STATUS_FILE} ` +
-      `(commercialHoldActive: ${status.commercialHoldActive}), and no prose outside it contradicts the JSON.`
+      `(commercialHoldActive: ${status.commercialHoldActive}, webSalesPaused: ${status.webSalesPaused}), and no prose outside it contradicts the JSON.`
   );
   return 0;
 }
@@ -281,4 +347,4 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   process.exit(main(process.argv.slice(2)));
 }
 
-export { PROHIBITED_WHILE_OPEN, START, END };
+export { PROHIBITED_WHILE_OPEN, PROHIBITED_WHILE_WEB_SALES_PAUSED, START, END };

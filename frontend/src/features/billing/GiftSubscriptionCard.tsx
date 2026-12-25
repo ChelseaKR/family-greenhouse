@@ -181,7 +181,10 @@ export function GiftSubscriptionCard({
   return (
     <div data-testid="gift-subscription-card">
       <Card variant="paper">
-        <CardHeader title={t('giftSubscription.title')} description={t('giftSubscription.body')} />
+        <CardHeader
+          title={t('giftSubscription.title')}
+          description={givable.length > 0 ? t('giftSubscription.body') : undefined}
+        />
 
         {gift?.state === 'active' && (
           <div data-testid="gift-active-notice">

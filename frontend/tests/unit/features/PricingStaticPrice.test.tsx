@@ -4,7 +4,9 @@ import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18n, { ensureLanguageCatalog } from '@/i18n';
+import en from '@/i18n/locales/en/translation.json';
 import { PricingGrid } from '@/features/pricing/PricingGrid';
+import { PricingPage } from '@/features/pricing/PricingPage';
 import { PLAN_PRICES } from '@/features/pricing/planPrices';
 import type { PlanCatalog } from '@/services/billingService';
 
@@ -16,11 +18,17 @@ import type { PlanCatalog } from '@/services/billingService';
  * backend/src/models/plans.ts by planPrices.test.ts) and must never outlive an
  * answer from the API that says payments are unavailable.
  */
-const flags = vi.hoisted(() => ({ hold: false }));
+const flags = vi.hoisted(() => ({ hold: false, paused: false }));
 vi.mock('@/config/commercialStatus', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
   get COMMERCIAL_HOLD_ACTIVE() {
     return flags.hold;
+  },
+  get WEB_SALES_PAUSED() {
+    return flags.paused;
+  },
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return flags.hold || flags.paused;
   },
 }));
 vi.mock('@/services/billingService', async () => {
@@ -81,6 +89,7 @@ describe('the /pricing price is in the static text', () => {
   });
   beforeEach(async () => {
     flags.hold = false;
+    flags.paused = false;
     const { billingService } = await import('@/services/billingService');
     vi.mocked(billingService.listPlans).mockReset();
   });
@@ -146,6 +155,91 @@ describe('the /pricing price is in the static text', () => {
   it('negative control: with the hold off the same render does contain a price', () => {
     flags.hold = false;
     expect(renderToString(tree(newClient()))).toMatch(/\$\s*\d/);
+  });
+
+  it('states no price while website sales are paused, and says so without a date', () => {
+    flags.paused = true;
+    const html = renderToString(tree(newClient()));
+    const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    expect(html).not.toMatch(/\$\s*\d/);
+    expect(text).toContain('New paid plans are paused');
+    // From the catalog: reopening sales rewrites this one sentence.
+    expect(text).toContain(en.commercialHold.message);
+    // The pause has no date: only the repository hold cites one.
+    expect(text).not.toMatch(/Effective/i);
+    expect(html).not.toContain('<time');
+  });
+
+  it('the paused page asks the API nothing: the notice is static', async () => {
+    flags.paused = true;
+    const { billingService } = await import('@/services/billingService');
+    render(tree(newClient()));
+    expect(screen.getByRole('heading', { name: 'New paid plans are paused' })).toBeInTheDocument();
+    expect(screen.queryByTestId('plan-price-line')).not.toBeInTheDocument();
+    expect(billingService.listPlans).not.toHaveBeenCalled();
+  });
+
+  it('the whole /pricing page while website sales are paused: free sign-up and the notice, no buying copy', async () => {
+    flags.paused = true;
+    const { billingService } = await import('@/services/billingService');
+    // An API that has not heard of the pause: the page must not sell from it.
+    vi.mocked(billingService.listPlans).mockResolvedValue(catalog());
+    render(
+      <QueryClientProvider client={newClient()}>
+        <MemoryRouter>
+          <PricingPage />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Start with a free account' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Free accounts include one home, everyone in it and up to 8 plants. New paid plans are not sold on the website right now.'
+      )
+    ).toBeInTheDocument();
+    // Free accounts are still offered.
+    expect(screen.getAllByRole('link', { name: 'Sign up free' }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'New paid plans are paused' })).toBeInTheDocument();
+    // Nothing that explains or leads to a purchase.
+    expect(screen.queryByText('Why a paid plan')).not.toBeInTheDocument();
+    expect(screen.queryByText('Where do I buy?')).not.toBeInTheDocument();
+    expect(screen.queryByText('How does the trial work?')).not.toBeInTheDocument();
+    expect(screen.getByText('Is this a paid offer?')).toBeInTheDocument();
+    // That question is about lifting the repository hold, which is not on.
+    expect(screen.queryByText('Can billing be reactivated automatically?')).not.toBeInTheDocument();
+    // The footer's catalog read settles; it must not bring a gift link or a price.
+    await waitFor(() => expect(billingService.listPlans).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole('link', { name: 'Gift a subscription' })).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/\$\s*\d/);
+    await waitFor(() =>
+      expect(document.title).toBe('Free accounts and plan status — Family Greenhouse')
+    );
+  });
+
+  it('negative control: with sales open the same page explains paid plans and how to buy', async () => {
+    const { billingService } = await import('@/services/billingService');
+    vi.mocked(billingService.listPlans).mockResolvedValue(catalog());
+    render(
+      <QueryClientProvider client={newClient()}>
+        <MemoryRouter>
+          <PricingPage />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Priced per household, not per person' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Why a paid plan')).toBeInTheDocument();
+    expect(screen.getByText('Where do I buy?')).toBeInTheDocument();
+    expect(await screen.findByText('$5.49')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'New paid plans are paused' })
+    ).not.toBeInTheDocument();
   });
 
   it('shows the line while the catalog is in flight and removes it when the API says unavailable', async () => {

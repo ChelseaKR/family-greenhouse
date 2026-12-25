@@ -71,7 +71,7 @@
         "service": "<strong>The service, as described.</strong> We try to keep the app available, accurate, and free of basic bugs. We don’t promise zero downtime; see <em>Limitations</em> below.",
         "data": "<strong>Your data, treated with care.</strong> See our <privacyLink>Privacy Policy</privacyLink> for the specifics.",
         "notice": "<strong>No mid-period cuts to what you paid for.</strong> We do not reduce a paid plan’s features or usage limits during a period you have already paid for. Free-plan limits can change, and have. Bug fixes and improvements ship continuously.",
-        "plans": "<strong>A free tier, and paid plans you choose.</strong> Family Greenhouse accepts free Seedling accounts for one home, with no limit on people, and up to 8 plants. A household created before October 24, 2026 keeps the free plant limit it signed up with, 20 plants, for as long as it is on Seedling. Paid Garden and Greenhouse plans are also available; nothing is charged unless a household admin buys one."
+        "plans": "<strong>A free tier, and paid plans you choose.</strong> Family Greenhouse accepts free Seedling accounts for one home, with no limit on people, and up to 8 plants. A household created before October 24, 2026 keeps the free plant limit it signed up with, 20 plants, for as long as it is on Seedling. There are also paid Garden and Greenhouse plans; nothing is charged unless a household admin buys one."
       },
       "fromYou": {
         "heading": "What we expect from you",
@@ -86,7 +86,7 @@
       },
       "planStatus": {
         "heading": "Plan status",
-        "body": "Free account registration is open. The paid Garden plan is billed monthly or yearly; the paid Greenhouse plan is billed monthly. Yearly Greenhouse billing, the one-time Garden lifetime purchase and the prices Garden was sold at before are no longer sold; households already on one keep it, at the price and on the terms they bought it at. Purchases, upgrades, and plan changes are made by a household admin in <em>Settings → Billing</em>; the free trials that can come before a first charge are set out under <em>Free trials</em> below. Paid plans are available on our website and, on iPhone, through Apple In-App Purchase. Purchases made through Apple are billed and managed by Apple under Apple's terms. If you believe a billing event affected you, email us so it can be investigated and resolved directly."
+        "body": "Free account registration is open. The paid Garden plan is billed monthly or yearly; the paid Greenhouse plan is billed monthly. Yearly Greenhouse billing, the one-time Garden lifetime purchase and the prices Garden was sold at before are no longer sold; households already on one keep it, at the price and on the terms they bought it at. Purchases, upgrades, and plan changes are made by a household admin in <em>Settings → Billing</em>; the free trials that can come before a first charge are set out under <em>Free trials</em> below. New paid plans and identification packs are not sold on our website right now; anything already bought there continues on these terms. On iPhone, paid plans are available through Apple In-App Purchase. Purchases made through Apple are billed and managed by Apple under Apple's terms. If you believe a billing event affected you, email us so it can be investigated and resolved directly."
       },
       "trial": {
         "heading": "Free trials",
@@ -112,7 +112,7 @@
       "oneTimePurchases": {
         "heading": "One-time purchases",
         "body": "Not everything is a subscription. A one-time purchase is charged once and does not renew, so there is nothing recurring to cancel. A household admin buys it and it belongs to the household, not to the person who paid.",
-        "packs": "Plant identification is not included in the Garden plan; it is sold as a pack of 20 identifications, and that pack is a purchase of this kind. Its identifications sit on top of any monthly allowance your plan includes and are drawn on only once that allowance is spent; they carry over from month to month and expire 12 months after the purchase. Canceling a subscription or dropping to the free plan does not take them away — they stay with the household and can still be spent there. If the household itself is erased, when its last member deletes their account, anything unused goes with it. The withdrawn Garden lifetime purchase is the other kind: a single payment that does not expire and keeps its plan permanently."
+        "packs": "Plant identification is not included in the Garden plan; when it is for sale, it is sold as a pack of 20 identifications, and that pack is a purchase of this kind. Its identifications sit on top of any monthly allowance your plan includes and are drawn on only once that allowance is spent; they carry over from month to month and expire 12 months after the purchase. Canceling a subscription or dropping to the free plan does not take them away — they stay with the household and can still be spent there. If the household itself is erased, when its last member deletes their account, anything unused goes with it. The withdrawn Garden lifetime purchase is the other kind: a single payment that does not expire and keeps its plan permanently."
       },
       "refunds": {
         "heading": "Refunds",

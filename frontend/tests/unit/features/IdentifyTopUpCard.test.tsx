@@ -75,6 +75,7 @@ describe('IdentifyTopUpCard', () => {
 
     expect(screen.getByText('20 identifications for $1.99')).toBeInTheDocument();
     expect(screen.getByText(/Credits are valid for 365 days from purchase/)).toBeInTheDocument();
+    expect(screen.getByText(/^Buy a one-time pack/)).toBeInTheDocument();
 
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Buy 20 for $1.99' }));
@@ -139,7 +140,12 @@ describe('IdentifyTopUpCard', () => {
         balance: { remaining: 3, expiresAt: null },
       });
       expect(
-        screen.getByText("Plant identification isn't included in Garden.")
+        screen.getByRole('heading', { name: "Plant identification isn't included in Garden." })
+      ).toBeInTheDocument();
+      // The card also says packs are not available, so it may not say they are sold.
+      expect(screen.queryByText(/sold separately/)).toBeNull();
+      expect(
+        screen.getByText("Identification packs aren't available right now.")
       ).toBeInTheDocument();
       expect(screen.queryByText(/\$1\.99/)).toBeNull();
       expect(screen.queryByRole('button', { name: /Buy/ })).toBeNull();
@@ -181,6 +187,7 @@ describe('IdentifyTopUpCard', () => {
   it('offers no purchase when the pack is not for sale, but keeps the balance visible', () => {
     renderCard({ available: false, balance: { remaining: 3, expiresAt: null } });
     expect(screen.queryByRole('button', { name: /Buy/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Buy a one-time pack/)).not.toBeInTheDocument();
     expect(
       screen.getByText("Identification packs aren't available right now.")
     ).toBeInTheDocument();

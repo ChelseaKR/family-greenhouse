@@ -60,6 +60,8 @@ import {
   COMMERCIAL_HOLD_ACTIVE,
   COMMERCIAL_HOLD_EFFECTIVE_DATE,
   paymentsAreAvailable,
+  webSalesAreAvailable,
+  webSalesArePaused,
   isPaymentActivityDisabledError,
 } from '../../config/commercialStatus.js';
 
@@ -139,10 +141,14 @@ type GiftRedeemInput = z.infer<typeof giftRedeemSchema>;
 // deploy is reflected without a cache bust.
 export const listPlans = createHandler((): Promise<APIGatewayProxyResult> => {
   const paymentsAvailable = paymentsAreAvailable();
+  const webSalesAvailable = webSalesAreAvailable();
   return Promise.resolve(
     cacheableResponse(
       {
         paymentsAvailable,
+        // Read by the website only. `paymentsAvailable` stays true while web
+        // sales are paused, because the iPhone app sells through Apple.
+        webSalesPaused: webSalesArePaused(),
         commercialHold: {
           active: COMMERCIAL_HOLD_ACTIVE,
           effectiveDate: COMMERCIAL_HOLD_EFFECTIVE_DATE,
@@ -153,15 +159,15 @@ export const listPlans = createHandler((): Promise<APIGatewayProxyResult> => {
         // repriced tier is never advertised at an amount checkout refuses.
         plans: ALL_PLANS.map((plan) => billing.planSummary(plan, paymentsAvailable, process.env)),
         // The identification top-up offer, on the same fail-closed terms as
-        // the plan prices: `available` is true only when payments are on, a
-        // Stripe price is configured, AND this process holds the vendor key
+        // the plan prices: `available` is true only when website sales are on,
+        // a Stripe price is configured, AND this process holds the vendor key
         // the credits would be spent against; the amount appears only when
-        // payments are on.
-        identifyTopUp: identifyTopUpSummary(paymentsAvailable, isPlantIdentificationConfigured()),
+        // website sales are on.
+        identifyTopUp: identifyTopUpSummary(webSalesAvailable, isPlantIdentificationConfigured()),
         // Gift subscriptions (ADR 0028), on the same terms. The per-month
         // amount is the tier's monthlyPrice above; this says only which tiers
         // can be given here and for how long.
-        giftSubscriptions: giftSubscriptionSummary(paymentsAvailable),
+        giftSubscriptions: giftSubscriptionSummary(webSalesAvailable),
       },
       {
         maxAgeSeconds: 300,

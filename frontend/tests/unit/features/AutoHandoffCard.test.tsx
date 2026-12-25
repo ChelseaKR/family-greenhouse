@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -9,6 +9,15 @@ import { billingService } from '@/services/billingService';
 import { server } from '../../msw/server';
 
 const API = 'http://localhost:4000';
+
+// Website sales are open unless a test flips this (tests/setup.ts starts every file that way).
+const build = vi.hoisted(() => ({ webSalesPaused: false }));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return build.webSalesPaused;
+  },
+}));
 
 vi.mock('@/services/billingService', async () => ({
   // The real tier resolver: the card gates on it (ADR 0027).
@@ -69,6 +78,9 @@ describe('AutoHandoffCard', () => {
   beforeEach(() => {
     vi.mocked(billingService.listPlans).mockResolvedValue(catalog() as never);
   });
+  afterEach(() => {
+    build.webSalesPaused = false;
+  });
 
   it('renders the locked state, not the control, on a plan without the toolkit', async () => {
     vi.mocked(billingService.getCurrentSubscription).mockResolvedValue({
@@ -82,25 +94,48 @@ describe('AutoHandoffCard', () => {
     expect(screen.queryByLabelText('Put a task up for grabs after')).not.toBeInTheDocument();
   });
 
-  it('inside the iOS app, renders the locked state with no button to the plans', async () => {
-    (window as unknown as { Capacitor?: unknown }).Capacitor = {
-      isNativePlatform: () => true,
-      getPlatform: () => 'ios',
-    };
-    try {
-      vi.mocked(billingService.getCurrentSubscription).mockResolvedValue({
-        planId: 'seedling',
-      } as never);
-      renderCard();
-      expect(
-        await screen.findByText('Auto-handoff is part of the Garden household toolkit.')
-      ).toBeInTheDocument();
-      expect(screen.getByText("Plan changes aren't available in the app.")).toBeInTheDocument();
-      expect(screen.queryByRole('link', { name: 'See plans' })).not.toBeInTheDocument();
-    } finally {
-      delete (window as unknown as { Capacitor?: unknown }).Capacitor;
-    }
+  it('while website sales are paused, says so and shows no button to the plans', async () => {
+    build.webSalesPaused = true;
+    vi.mocked(billingService.getCurrentSubscription).mockResolvedValue({
+      planId: 'seedling',
+    } as never);
+    renderCard();
+    expect(
+      await screen.findByText('Auto-handoff is part of the Garden household toolkit.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('New paid plans are not sold on the website right now.')
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
+
+  it.each([
+    ['open', false],
+    ['paused', true],
+  ])(
+    'inside the iOS app (website sales %s), renders the locked state with no button to the plans',
+    async (_state, paused) => {
+      build.webSalesPaused = paused;
+      (window as unknown as { Capacitor?: unknown }).Capacitor = {
+        isNativePlatform: () => true,
+        getPlatform: () => 'ios',
+      };
+      try {
+        vi.mocked(billingService.getCurrentSubscription).mockResolvedValue({
+          planId: 'seedling',
+        } as never);
+        renderCard();
+        expect(
+          await screen.findByText('Auto-handoff is part of the Garden household toolkit.')
+        ).toBeInTheDocument();
+        expect(screen.getByText("Plan changes aren't available in the app.")).toBeInTheDocument();
+        expect(screen.queryByText(/not sold on the website/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'See plans' })).not.toBeInTheDocument();
+      } finally {
+        delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+      }
+    }
+  );
 
   it('lets a Garden admin turn the rule on, offering nothing below the 5-day floor', async () => {
     vi.mocked(billingService.getCurrentSubscription).mockResolvedValue({

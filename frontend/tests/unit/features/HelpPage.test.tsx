@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HelpPage } from '@/features/help/HelpPage';
 import { HelpTopicPage } from '@/features/help/HelpTopicPage';
@@ -105,6 +105,22 @@ describe('help content', () => {
     });
   });
 
+  // The same rule for the billing topic. This answer used to end "Purchases are
+  // not available inside the iOS and Android apps", the opposite of the answer
+  // above, and with website sales paused it left a reader nowhere to buy.
+  it('the "who can buy" answer names the iPhone app, on the page and in its plain-text twin', () => {
+    const { a, text } = HELP_SECTIONS.find((s) => s.id === 'billing')!.articles.find(
+      (article) => article.id === 'who-can-buy'
+    )!;
+    const { container } = render(<>{a}</>);
+    for (const answer of [text, container.textContent!]) {
+      expect(answer).toContain(
+        'In an iPhone app version that offers Apple’s In-App Purchase, an admin can subscribe in the app. The Android app does not offer purchases.'
+      );
+      expect(answer).not.toContain('not available inside the iOS and Android apps');
+    }
+  });
+
   describe('the identify-photo answer (ADR 0042)', () => {
     const article = (native: boolean) =>
       visibleSections(native)
@@ -138,6 +154,97 @@ describe('help content', () => {
       vi.mocked(isNativeApp).mockReturnValue(false);
       render(<>{article(false).a}</>);
       expect(screen.getByText(/\$1\.99/)).toBeInTheDocument();
+    });
+  });
+
+  // The help text is fixed when its module loads, so the paused state is read
+  // from a fresh copy of the module with the status switched.
+  describe('while website sales are paused', () => {
+    const LEAD =
+      'New paid plans, gifts and identification packs are not sold on the website right now. ';
+
+    async function pausedHelp() {
+      vi.resetModules();
+      vi.doMock('@/config/commercialStatus', async (importOriginal) => ({
+        ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+        WEB_SALES_PAUSED: true,
+        PAID_PLANS_PAUSED_ON_WEB: true,
+      }));
+      return import('@/features/help/helpContent');
+    }
+    afterEach(() => {
+      vi.doUnmock('@/config/commercialStatus');
+      vi.resetModules();
+    });
+
+    // [article, how its answer still begins, what the line comes right before]
+    it.each([
+      ['whats-free', 'The free Seedling plan', 'People are free on every plan.'],
+      ['who-can-buy', 'Only an admin of that household', 'Plans belong to households'],
+      ['billing-cadence', `${LEAD}Garden is $2.99 a month`, 'Garden is $2.99 a month'],
+      ['free-trial', 'Yes, two kinds.', 'If you choose a paid plan during those 14 days'],
+    ])(
+      'answers %s first and says once that nothing is sold, on the page and in its plain-text twin',
+      async (id, begins, before) => {
+        const billing = (await pausedHelp())
+          .visibleSections(false)
+          .find((s) => s.id === 'billing')!;
+        const article = billing.articles.find((a) => a.id === id)!;
+        const { container } = render(<>{article.a}</>);
+        for (const answer of [article.text, container.textContent!]) {
+          expect(answer.startsWith(begins)).toBe(true);
+          expect(answer).toContain(LEAD + before);
+          expect(answer.split(LEAD)).toHaveLength(2);
+        }
+      }
+    );
+
+    it('does not say identification is sold in the answer that says packs are not', async () => {
+      const billing = (await pausedHelp()).visibleSections(false).find((s) => s.id === 'billing')!;
+      const { a, text } = billing.articles.find((article) => article.id === 'whats-free')!;
+      const { container } = render(<>{a}</>);
+      for (const answer of [text, container.textContent!]) {
+        expect(answer).toContain('Plant identification is not part of the Garden plan. Export');
+        expect(answer).not.toContain('sold separately');
+      }
+      // Negative control: with sales open the answer points at the pack.
+      expect(articleText('billing', 'whats-free')).toContain(
+        'Plant identification is not part of the Garden plan: it is sold separately as a pack (see the identification question above). Export'
+      );
+    });
+
+    it('leaves the answers an existing customer needs as they are', async () => {
+      const billing = (await pausedHelp()).visibleSections(false).find((s) => s.id === 'billing')!;
+      for (const id of ['cancel', 'after-cancel', 'billing-questions']) {
+        const article = billing.articles.find((a) => a.id === id)!;
+        expect(article.text, id).toBe(articleText('billing', id));
+        expect(article.text, id).not.toContain('not sold on the website');
+      }
+    });
+
+    it('gives the website the identification answer with no price and no place to buy', async () => {
+      const { visibleSections: paused } = await pausedHelp();
+      const { text, a } = paused(false)
+        .flatMap((s) => s.articles)
+        .find((article) => article.id === 'identify-photo')!;
+      expect(text).toContain("Plant identification isn't included in Garden.");
+      expect(text).not.toMatch(/\$\d|pack|Billing|one-time purchase/i);
+      render(<>{a}</>);
+      expect(screen.queryByText(/\$1\.99/)).toBeNull();
+      // The website keeps its billing topic; the apps still have none.
+      expect(paused(false).some((s) => s.id === 'billing')).toBe(true);
+      expect(paused(true).some((s) => s.id === 'billing')).toBe(false);
+    });
+
+    it('negative control: with sales open no answer carries the line', () => {
+      for (const section of visibleSections(false)) {
+        for (const article of section.articles) {
+          expect(article.text, article.id).not.toContain('not sold on the website');
+        }
+      }
+      expect(articleText('billing', 'billing-cadence').startsWith('Garden is $2.99 a month')).toBe(
+        true
+      );
     });
   });
 

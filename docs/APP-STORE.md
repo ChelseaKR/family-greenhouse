@@ -191,9 +191,9 @@ changed since this was written):
 
 Garden was $4.99 a month until 2026-11-07 (ADR 0042); households that bought
 at $4.99 keep renewing at it. Plant identification is not included in Garden
-and is sold on the website as a 20-identification pack (ADR 0019); the App
-Store listing does not mention the pack, because it is not sold in the app
-(Guideline 3.1.1). In App Store Connect the Garden monthly product takes the
+and, while website sales are open, is sold there as a 20-identification pack
+(ADR 0019); the App Store listing does not mention the pack, because it is not
+sold in the app (Guideline 3.1.1). In App Store Connect the Garden monthly product takes the
 $2.99 USD price point and a new `net.familygreenhouse.app.garden.yearly`
 product at the $24.99 USD price point sits at the same level (ADR 0042).
 
@@ -498,10 +498,14 @@ each item it raised, re-verified today:
    "See plans" link, the trial notice's checkout line, the archive restore's
    "upgrade" wording, and the "Upgrade …" sentences in the server's plan
    refusals no longer appear in the app (`docs/mobile.md`, "Store payment
-   rules"). The Terms page (a legal text) is the one exception: it says
-   "Paid plans are available on our website and, on iPhone, through Apple
-   In-App Purchase. Purchases made through Apple are billed and managed by
-   Apple under Apple's terms." (the owner's wording for ADR 0041).
+   rules"). The Terms page (a legal text) is the one exception. While website
+   sales are paused it says "New paid plans and identification packs are not sold
+   on our website right now; anything already bought there continues on these
+   terms. On iPhone, paid plans are available through Apple In-App Purchase."
+   App builds up to 5502 carry the Terms from before the pause: "Paid plans are
+   available on our website and, on iPhone, through Apple In-App Purchase." (the
+   owner's wording for ADR 0041). Both go on: "Purchases made through Apple are
+   billed and managed by Apple under Apple's terms."
 
 ## Sources checked while writing this
 

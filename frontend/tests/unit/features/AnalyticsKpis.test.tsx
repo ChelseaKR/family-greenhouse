@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
@@ -9,6 +9,15 @@ import { useAuthStore } from '@/store/authStore';
 import { server } from '../../msw/server';
 
 const API = 'http://localhost:4000';
+
+// Website sales are open unless a test flips this (tests/setup.ts starts every file that way).
+const build = vi.hoisted(() => ({ webSalesPaused: false }));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return build.webSalesPaused;
+  },
+}));
 
 /**
  * The analytics KPI tiles are the same absence-as-zero shape the dashboard
@@ -478,6 +487,7 @@ describe('the free plan’s history-window note', () => {
   const NOTE = /Analytics on the free plan cover the last 30 days/;
 
   afterEach(() => {
+    build.webSalesPaused = false;
     delete (window as unknown as { Capacitor?: unknown }).Capacitor;
   });
 
@@ -491,6 +501,15 @@ describe('the free plan’s history-window note', () => {
       'href',
       '/settings/billing#change-plan'
     );
+  });
+
+  it('on the website while sales are paused: the same note, with no "See plans" link', async () => {
+    build.webSalesPaused = true;
+    const { container } = renderAnalytics({ failing: false, overrides: { review: FREE_REVIEW } });
+    await settled(container);
+
+    expect(await screen.findByText(NOTE)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'See plans' })).toBeNull();
   });
 
   it('in the app: the same note, with no "See plans" link (Guideline 3.1.1)', async () => {

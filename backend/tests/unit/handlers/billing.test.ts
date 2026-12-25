@@ -128,7 +128,10 @@ describe('billing handler', () => {
     delete process.env.STRIPE_PRICE_ID_GARDEN_ANNUAL_2499;
     delete process.env.STRIPE_PRICE_ID_GREENHOUSE;
     delete process.env.PAYMENTS_ENABLED;
+    delete process.env.WEB_SALES_PAUSED;
     delete process.env.STRIPE_PRICE_ID_IDENTIFY_TOP_UP;
+    delete process.env.STRIPE_PRICE_ID_GIFT_GARDEN_MONTH;
+    delete process.env.STRIPE_PRICE_ID_GIFT_GREENHOUSE_MONTH;
     delete process.env.PLANT_ID_API_KEY;
   });
 
@@ -227,6 +230,91 @@ describe('billing handler', () => {
         credits: 20,
         validityDays: 365,
         priceUsd: 1.99,
+      });
+    });
+
+    describe('while website sales are paused', () => {
+      const readCatalog = async () => {
+        const { listPlans } = await import('../../../src/handlers/billing/handler.js');
+        const res = (await listPlans(
+          buildEvent({ httpMethod: 'GET' }),
+          ctx,
+          () => {}
+        )) as APIGatewayProxyResult;
+        expect(res.statusCode).toBe(200);
+        return JSON.parse(res.body) as {
+          paymentsAvailable: boolean;
+          webSalesPaused: boolean;
+          commercialHold: unknown;
+          plans: Array<Record<string, unknown> & { id: string }>;
+          identifyTopUp: Record<string, unknown>;
+          giftSubscriptions: { plans: Array<{ planId: string; available: boolean }> };
+        };
+      };
+
+      beforeEach(() => {
+        // Everything a pack or a gift needs to be for sale, so the pause is
+        // the only reason either can read as unavailable.
+        process.env.STRIPE_PRICE_ID_IDENTIFY_TOP_UP = 'price_topup';
+        process.env.STRIPE_PRICE_ID_GIFT_GARDEN_MONTH = 'price_gift_garden';
+        process.env.STRIPE_PRICE_ID_GIFT_GREENHOUSE_MONTH = 'price_gift_greenhouse';
+      });
+
+      it('tells the website to sell nothing, and withdraws gifts and the identification pack', async () => {
+        process.env.WEB_SALES_PAUSED = '1';
+        const body = await readCatalog();
+
+        expect(body.webSalesPaused).toBe(true);
+        // No amount for the pack, the same shape as with payments off.
+        expect(body.identifyTopUp).toEqual({ available: false, credits: 20, validityDays: 365 });
+        expect(body.giftSubscriptions.plans).toEqual([
+          { planId: 'garden', available: false },
+          { planId: 'greenhouse', available: false },
+        ]);
+      });
+
+      it('leaves what the iPhone app reads exactly as it was: payments available, plans priced', async () => {
+        const fieldsTheAppReads = (body: Awaited<ReturnType<typeof readCatalog>>) => ({
+          paymentsAvailable: body.paymentsAvailable,
+          commercialHold: body.commercialHold,
+          plans: body.plans,
+        });
+        process.env.WEB_SALES_PAUSED = '0';
+        const open = fieldsTheAppReads(await readCatalog());
+        process.env.WEB_SALES_PAUSED = '1';
+        const paused = fieldsTheAppReads(await readCatalog());
+
+        expect(paused).toEqual(open);
+        expect(paused.paymentsAvailable).toBe(true);
+        expect(paused.plans.find((plan) => plan.id === 'garden')).toMatchObject({
+          monthlyPrice: 2.99,
+          annualPrice: 24.99,
+        });
+      });
+
+      it('negative control: with the pause off, the same environment sells both', async () => {
+        process.env.WEB_SALES_PAUSED = '0';
+        const body = await readCatalog();
+
+        expect(body.webSalesPaused).toBe(false);
+        expect(body.identifyTopUp).toEqual({
+          available: true,
+          credits: 20,
+          validityDays: 365,
+          priceUsd: 1.99,
+        });
+        expect(body.giftSubscriptions.plans).toEqual([
+          { planId: 'garden', available: true },
+          { planId: 'greenhouse', available: true },
+        ]);
+      });
+
+      it('reports the pause even when payments are off, so the website never reads it as lifted', async () => {
+        process.env.WEB_SALES_PAUSED = '1';
+        delete process.env.PAYMENTS_ENABLED;
+        const body = await readCatalog();
+        expect(body.paymentsAvailable).toBe(false);
+        expect(body.webSalesPaused).toBe(true);
       });
     });
 

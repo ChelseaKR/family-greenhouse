@@ -1,5 +1,15 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { provisionAccount, uiLogin, ProvisionedAccount } from './helpers';
+
+/**
+ * Whether the build under test ships with website sales paused
+ * (`webSalesPaused` in commercial-status.json). The page says something
+ * different in each state, and these tests hold it to the one declared.
+ */
+const { webSalesPaused } = JSON.parse(
+  readFileSync(new URL('../../../commercial-status.json', import.meta.url), 'utf8')
+) as { webSalesPaused: boolean };
 
 /** The catalog's capability flags per tier (backend/src/models/plans.ts). */
 const OFF = {
@@ -56,13 +66,21 @@ const FEATURES = {
  *    no yearly or one-time amount, no "not available" tab and no "coming back"
  *    note. The local API cannot open its runtime gate, so this test routes the
  *    catalog response to the exact shape production now publishes.
+ *
+ * While website sales are paused the page publishes no price in either case:
+ * it shows the pause notice, and an API that says payments are open must not
+ * change that.
  */
 test.describe('Public plan-status page', () => {
   test('publishes no price while the API withholds payment activity', async ({ page }) => {
     await page.goto('/pricing');
 
     await expect(
-      page.getByRole('heading', { name: /payments are temporarily unavailable/i })
+      page.getByRole('heading', {
+        name: webSalesPaused
+          ? /new paid plans are paused/i
+          : /payments are temporarily unavailable/i,
+      })
     ).toBeVisible({ timeout: 15000 });
     // The hold is lifted, so the notice must not cite it or its date.
     await expect(page.locator('body')).not.toContainText(/commercial hold effective/i);
@@ -154,6 +172,16 @@ test.describe('Public plan-status page', () => {
     );
     await page.goto('/pricing');
 
+    if (webSalesPaused) {
+      // The API says payments are open; the paused website still sells nothing.
+      await expect(page.getByRole('heading', { name: /new paid plans are paused/i })).toBeVisible({
+        timeout: 15000,
+      });
+      await expect(page.locator('body')).not.toContainText(/\$\s*\d/);
+      await expect(page.getByRole('link', { name: /choose garden/i })).toHaveCount(0);
+      return;
+    }
+
     await expect(page.getByText('$4.99')).toBeVisible({ timeout: 15000 });
     await expect(page.getByText('$9.99')).toBeVisible();
     // Monthly is the only cadence, so there is nothing to toggle between.
@@ -184,7 +212,7 @@ test.describe('In-app plan status', () => {
     await page.goto('/settings/billing');
     await expect(page).toHaveURL(/\/settings\/billing$/);
 
-    await expect(page.getByText(/paid plan changes are paused/i)).toBeVisible({
+    await expect(page.getByText(/new paid plans are paused/i)).toBeVisible({
       timeout: 15000,
     });
     await expect(page.getByRole('group', { name: /billing interval/i })).toHaveCount(0);

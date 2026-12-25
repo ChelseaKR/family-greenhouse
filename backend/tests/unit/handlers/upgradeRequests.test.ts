@@ -64,6 +64,7 @@ beforeEach(async () => {
   process.env.FRONTEND_URL = 'https://test.familygreenhouse.net';
   process.env.ALLOWED_ORIGIN = 'https://test.familygreenhouse.net';
   process.env.PAYMENTS_ENABLED = '1';
+  delete process.env.WEB_SALES_PAUSED;
   const { __resetMembershipCacheForTests } = await import('../../../src/middleware/auth.js');
   __resetMembershipCacheForTests();
   const { __resetRateLimitForTests } = await import('../../../src/middleware/rateLimit.js');
@@ -118,6 +119,22 @@ describe('POST /households/{id}/upgrade-requests', () => {
     expect(res.statusCode).toBe(503);
     expect(JSON.parse(res.body).message).toBe('Payments are currently paused.');
     expect(upgradeRequests.requestUpgrade).not.toHaveBeenCalled();
+  });
+
+  it('503s while website sales are paused: the admin could not buy what is being asked for', async () => {
+    const upgradeRequests = await import('../../../src/services/upgradeRequests.js');
+    process.env.WEB_SALES_PAUSED = '1';
+    const paused = await invoke(buildEvent(memberClaims));
+    expect(paused.statusCode).toBe(503);
+    expect(JSON.parse(paused.body).message).toBe('Payments are currently paused.');
+    // No email or push reaches an admin for a purchase the website refuses.
+    expect(upgradeRequests.requestUpgrade).not.toHaveBeenCalled();
+
+    // Negative control: the same request goes through with the pause off.
+    process.env.WEB_SALES_PAUSED = '0';
+    const open = await invoke(buildEvent(memberClaims));
+    expect(open.statusCode).toBe(201);
+    expect(upgradeRequests.requestUpgrade).toHaveBeenCalledTimes(1);
   });
 
   it('400s an unknown feature id — the vocabulary is closed', async () => {

@@ -1,18 +1,21 @@
 # Billing
 
-> **Status — paid plans are live.** The commercial hold of July 14, 2026 was
-> lifted on September 1, 2026 (`commercialHoldActive: false` in
-> `commercial-status.json`) and the production runtime gate opened on
-> September 2, 2026 (`payments_enabled = "1"`, release 0.23.3). Stripe
-> Checkout and the customer portal are on for the hosted web app. The two gates
-> below still decide, on every request, whether a session can be created; see
-> [`COMMERCIAL-STATUS.md`](./COMMERCIAL-STATUS.md) for their current values
-> and the kill switch.
+> **Status — new website sales are paused** (`webSalesPaused: true` in
+> `commercial-status.json`): Stripe Checkout refuses new plans, gifts and
+> identification packs. Billing itself is live: the commercial hold of July 14,
+> 2026 was lifted on September 1, 2026 (`commercialHoldActive: false` in the same
+> file) and the production runtime gate opened on September 2, 2026
+> (`payments_enabled = "1"`, release 0.23.3), so the customer portal, existing
+> subscriptions and Apple In-App Purchase keep working. The two gates below and
+> the website switch decide, on every request, whether a session can be created;
+> see [`COMMERCIAL-STATUS.md`](./COMMERCIAL-STATUS.md) for their current values,
+> the kill switch, and how to reopen sales.
 
 The architecture is Stripe-backed subscriptions and three plans with per-tier
 caps. Whenever either gate is shut — the repository hold or an environment's
 runtime gate — public plan responses omit prices and the API refuses to create
-new Checkout or customer-portal Sessions. Neither gate covers webhook handling,
+new Checkout or customer-portal Sessions. `webSalesPaused` refuses only the
+Checkouts. None of the three covers webhook handling,
 so a correctly configured environment always processes cancellation and other
 supported, already-originated Stripe events; a webhook cannot initiate a
 purchase.
@@ -371,7 +374,7 @@ Checkout and the portal are `requireAdmin`, so a plain member who hits a paid fe
 - resolves **every** admin of the household from the membership rows (never the requester), and sends each an email through SES plus a browser/native push through the normal notifier fan-out, both naming the feature;
 - records an `upgrade.requested` row in the household activity feed so the ask stays visible in-app;
 - refuses a repeat for the same member + feature inside **7 days** with a DynamoDB conditional Put on `HOUSEHOLD#{id} / UPGRADE_REQUEST#{feature}#{userId}` (429, `details.nextAllowedAt`), which is also what bounds the feature's cost to at most one SES send per admin per member per feature per week;
-- answers 409 to an admin (they hold the real controls), 409 when the plan already includes the feature, and 503 while payment activity is paused — an ask nobody can act on is noise.
+- answers 409 to an admin (they hold the real controls), 409 when the plan already includes the feature, and 503 while payment activity or website sales are paused, because the note would send the admin to a plan page that sells nothing. Every deployed environment answers 503 today whatever the switches say: Terraform gives the `households` function neither `PAYMENTS_ENABLED` nor `WEB_SALES_PAUSED`. If that is ever fixed it needs both, or requests would go out during a pause.
 
 Nothing on this path touches Stripe. Delivery flags in the response are honest: `emailDelivered: false` means no email left the building (failed or unconfigured), and the card says so instead of claiming success.
 
@@ -694,7 +697,8 @@ For this to work in API Gateway:
 
 The frontend needs no Stripe key. The Stripe integration uses the variables
 below, but two independent controls sit ahead of them on every request: the
-repository hold must be inactive and `PAYMENTS_ENABLED` must be exactly `1`.
+repository hold must be inactive and `PAYMENTS_ENABLED` must be exactly `1`. A
+new Checkout also needs `WEB_SALES_PAUSED` not to be `1`.
 
 | Var(s)                                                           | How it's set                                                                                                                                 |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -706,6 +710,7 @@ repository hold must be inactive and `PAYMENTS_ENABLED` must be exactly `1`.
 | `STRIPE_WEBHOOK_SECRET`                                          | GitHub Actions secret → `TF_VAR_stripe_webhook_secret`                                                                                       |
 | `commercial-status.json`                                         | committed shared status; `commercialHoldActive: false` since 2026-09-01                                                                      |
 | `PAYMENTS_ENABLED`                                               | Terraform `payments_enabled`; defaults `"0"`, set to `"1"` in the production and staging tfvars                                              |
+| `WEB_SALES_PAUSED`                                               | Terraform, from `webSalesPaused` in `commercial-status.json`: `"1"` while true, `"0"` otherwise; no tfvars entry                             |
 
 Empty values keep Stripe inert (the pre-billing behavior), so a half-finished
 setup never breaks the app. An empty MONTHLY id makes a plan unbuyable; an empty
@@ -824,9 +829,10 @@ $1.99**, one-time, valid 12 months from purchase, never auto-renewed.
 
 - **Offer:** `GET /billing/plans` publishes `identifyTopUp`
   (`{ available, credits, validityDays, priceUsd? }`). `available` is true
-  only when payments are on AND `STRIPE_PRICE_ID_IDENTIFY_TOP_UP` is set AND
-  the process answering holds `PLANT_ID_API_KEY`; `priceUsd` appears only
-  when payments are on — the same fail-closed rule as the plan prices.
+  only when payments are on, website sales are not paused,
+  `STRIPE_PRICE_ID_IDENTIFY_TOP_UP` is set AND the process answering holds
+  `PLANT_ID_API_KEY`; `priceUsd` appears only while the first two hold — the
+  same fail-closed rule as the plan prices.
   **Credits nobody can spend are not for sale:** with no vendor key,
   `POST /plants/identify` answers "not configured" and consumes nothing, so
   a pack sold in that state is $1.99 for twenty identifications that cannot
@@ -1011,8 +1017,9 @@ a subscription month earns because it is metered the same way.
 
 - **Offer:** `GET /billing/plans` publishes `giftSubscriptions`
   (`{ minMonths, maxMonths, redeemWindowDays, plans: [{ planId, available }] }`).
-  `available` per tier is true only when payments are on AND that tier's gift
-  price env (`STRIPE_PRICE_ID_GIFT_GARDEN_MONTH` / `_GREENHOUSE_MONTH`) is set.
+  `available` per tier is true only when payments are on, website sales are not
+  paused, AND that tier's gift price env (`STRIPE_PRICE_ID_GIFT_GARDEN_MONTH` /
+  `_GREENHOUSE_MONTH`) is set.
   The per-month amount is the tier's `monthlyPrice`, already on the catalog.
 - **Purchase:** `POST /billing/gift/checkout` `{ planId, months }` — any member,
   not admin-only, because it charges the **buyer's own card** and changes nothing
@@ -1062,8 +1069,9 @@ a subscription month earns because it is metered the same way.
 - **The card trial** (`trialConsumedAt`) is neither consumed nor granted by a
   gift. **Cancellation at period end** is a live subscription and is refused
   under `GIFT_HOUSEHOLD_SUBSCRIBED`. **`commercialHoldActive` / `PAYMENTS_ENABLED`**
-  gate the purchase (like every payment surface) and not the redemption, which
-  originates no payment — the same reasoning as webhook handling.
+  and `webSalesPaused` gate the purchase (like every new Checkout) and not the
+  redemption, which originates no payment — the same reasoning as webhook
+  handling.
 - **Ending:** on the clock at `giftEndsAt`. The downgrade contract below applies
   unchanged; nothing is deleted. `GET /billing/me` publishes
   `gift: { planId, endsAt, state } | null` and never the raw attributes.

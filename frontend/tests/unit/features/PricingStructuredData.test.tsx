@@ -27,32 +27,40 @@ interface AppNode {
   aggregateRating?: unknown;
 }
 
+interface StatusFlags {
+  hold: boolean;
+  registration: boolean;
+  /** Website sales paused (`webSalesPaused`), independent of the hold. */
+  paused?: boolean;
+}
+
+/** The config module as it reads for a stated status. */
+function statusModule({ hold, registration, paused = false }: StatusFlags) {
+  return {
+    COMMERCIAL_HOLD_ACTIVE: hold,
+    WEB_SALES_PAUSED: paused,
+    PAID_PLANS_PAUSED_ON_WEB: hold || paused,
+    COMMERCIAL_HOLD_EFFECTIVE_DATE: '2026-09-01',
+    PUBLIC_REGISTRATION_AVAILABLE: registration,
+  };
+}
+
 /**
  * Build the payload against a stated commercial status rather than whatever
- * `commercial-status.json` happens to hold today. Both flags are real
- * switches an owner flips, and each one changes what may be advertised.
+ * `commercial-status.json` happens to hold today. Each flag is a real switch
+ * an owner flips, and each one changes what may be advertised.
  */
-async function jsonLdWith(flags: { hold: boolean; registration: boolean }) {
+async function jsonLdWith(flags: StatusFlags) {
   vi.resetModules();
-  vi.doMock('@/config/commercialStatus', () => ({
-    COMMERCIAL_HOLD_ACTIVE: flags.hold,
-    COMMERCIAL_HOLD_EFFECTIVE_DATE: '2026-09-01',
-    COMMERCIAL_HOLD_MESSAGE: 'Paid plans are paused.',
-    PUBLIC_REGISTRATION_AVAILABLE: flags.registration,
-  }));
+  vi.doMock('@/config/commercialStatus', () => statusModule(flags));
   const { pricingJsonLd } = await import('@/features/pricing/pricingJsonLd');
   return pricingJsonLd();
 }
 
 /** The same, with a translator that returns the key, so a test can read which strings were used. */
-async function questionKeysWith(flags: { hold: boolean; registration: boolean }) {
+async function questionKeysWith(flags: StatusFlags) {
   vi.resetModules();
-  vi.doMock('@/config/commercialStatus', () => ({
-    COMMERCIAL_HOLD_ACTIVE: flags.hold,
-    COMMERCIAL_HOLD_EFFECTIVE_DATE: '2026-09-01',
-    COMMERCIAL_HOLD_MESSAGE: 'Paid plans are paused.',
-    PUBLIC_REGISTRATION_AVAILABLE: flags.registration,
-  }));
+  vi.doMock('@/config/commercialStatus', () => statusModule(flags));
   const { pricingJsonLd } = await import('@/features/pricing/pricingJsonLd');
   return faqPairs(pricingJsonLd((key) => key)).map((pair) => pair.question);
 }
@@ -166,6 +174,17 @@ describe('/pricing structured data', () => {
     expect(JSON.stringify(payload)).not.toMatch(/"price":"(?!0\.00")/);
   });
 
+  it('publishes only the free tier while website sales are paused', async () => {
+    const payload = await jsonLdWith({ hold: false, paused: true, registration: true });
+    const offers = appNode(payload).offers!;
+
+    expect(offers).toHaveLength(1);
+    expect(offers[0].name).toBe('Seedling');
+    expect(offers[0].price).toBe('0.00');
+    // The website takes no money for a new plan, so it advertises no amount.
+    expect(JSON.stringify(payload)).not.toMatch(/"price":"(?!0\.00")/);
+  });
+
   it('offers nothing at all when the hold is on and registration is closed', async () => {
     const payload = await jsonLdWith({ hold: true, registration: false });
     // The key is absent rather than an empty array: an Offer-less
@@ -217,6 +236,21 @@ describe('/pricing questions in the structured data', () => {
     ]);
     // No trial or card answer is published for plans nobody can buy.
     expect(held).not.toContain('pricingStatus.trialQuestion');
+  });
+
+  it('while only website sales are paused: the paused-plans question, without the one about the hold lifting', async () => {
+    const paused = await questionKeysWith({ hold: false, paused: true, registration: true });
+    expect(paused).toEqual([
+      'pricingStatus.freeAccountQuestion',
+      'pricingStatus.paidOfferQuestion',
+      'pricingStatus.dataQuestion',
+    ]);
+    // Billing keeps running for plans already bought, so nothing is "reactivated".
+    expect(paused).not.toContain('pricingStatus.reactivationQuestion');
+    // No trial, card or where-to-buy answer for plans nobody can buy here.
+    for (const key of ['trial', 'card', 'change', 'where']) {
+      expect(paused).not.toContain(`pricingStatus.${key}Question`);
+    }
   });
 
   it('drops the account question when nobody may sign up', async () => {

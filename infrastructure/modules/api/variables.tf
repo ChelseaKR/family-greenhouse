@@ -193,6 +193,13 @@ variable "payments_enabled" {
   default     = "0"
 }
 
+# Read from commercial-status.json by the root module. The website imports the
+# same key, so one release tells both the same thing.
+variable "web_sales_paused" {
+  description = "True refuses new Stripe Checkouts (plans, gifts, identification packs). Apple In-App Purchase, the billing portal and existing subscriptions keep working."
+  type        = bool
+}
+
 # Apple In-App Purchase for the iPhone app (ADR 0041). Off by default; the
 # backend compares it to the exact string "1" and also requires payments to be
 # available (payments_enabled above and the repository commercial status).

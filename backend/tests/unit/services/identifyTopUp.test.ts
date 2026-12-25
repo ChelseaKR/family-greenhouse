@@ -51,15 +51,18 @@ vi.mock('../../../src/utils/dynamodb.js', () => ({
 }));
 
 // Same runtime-gate stand-in the billing service tests use.
-vi.mock('../../../src/config/commercialStatus.js', () => ({
-  assertPaymentActivityAllowed: () => {
+vi.mock('../../../src/config/commercialStatus.js', () => {
+  const gate = () => {
     if (process.env.PAYMENTS_ENABLED !== '1') {
       const error = new Error('Payment activity is disabled') as Error & { code?: string };
       error.code = 'PAYMENTS_DISABLED';
       throw error;
     }
-  },
-}));
+  };
+  // The pause on website sales has its own suite, against the real switch:
+  // webSalesPause.test.ts.
+  return { assertPaymentActivityAllowed: gate, assertWebSalesAllowed: gate };
+});
 
 import { dynamodb } from '../../../src/utils/dynamodb.js';
 
@@ -161,6 +164,10 @@ describe('createIdentifyTopUpCheckoutSession', () => {
     expect(params.metadata).not.toHaveProperty('interval');
     expect(params).not.toHaveProperty('subscription_data');
     expect(params.customer).toBeUndefined();
+    // No limit of its own, so Stripe's 24-hour default applies: a page opened
+    // just before website sales pause can still be paid the next day.
+    // docs/COMMERCIAL-STATUS.md gives the owner that number.
+    expect(params).not.toHaveProperty('expires_at');
   });
 
   it('reuses the household Stripe customer when one exists', async () => {

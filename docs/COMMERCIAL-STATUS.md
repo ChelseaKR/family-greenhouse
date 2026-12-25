@@ -5,7 +5,8 @@
 **Paid-activity hold lifted:** September 1, 2026 — `commercialHoldActive: false` in `commercial-status.json` (PR #369)
 **Production payment gate opened:** September 2, 2026 — `payments_enabled = "1"` in the production tfvars (PR #377, release 0.23.3)
 **Annual and lifetime withdrawn from sale:** September 2, 2026 — [ADR 0012](adr/0012-plant-id-unit-cost-withdraws-annual-and-lifetime.md); `withdrawnIntervals` in `backend/src/models/plans.ts`
-**Status:** Free accounts open; paid Garden and Greenhouse plans on sale on the web, **monthly only**
+**Website sales paused:** from the first release that ships `webSalesPaused: true` in `commercial-status.json`. The owner's cutoff is December 31, 2026: nothing new is sold on the website after that day. No code waits for the date, so sales stop on the day of the production deploy, and any release cut from `main` before the cutoff stops them early. `CHANGELOG.md` names the release
+**Status:** Free accounts open; nothing new sold on the website. Existing subscriptions, the billing portal and Apple In-App Purchase are not affected. The rest of this section describes web sales as they work when they are open
 
 Family Greenhouse accepts free Seedling accounts for one home with up to 2
 people and 8 plants; no credit card is required. Paid Garden and Greenhouse
@@ -16,8 +17,9 @@ that never had it gets a 14-day trial on its first subscription; the trial is
 once per household (`trialConsumedAt` survives cancellation, so a household that
 resubscribes is charged at once; see `checkoutTrialFor` in
 `backend/src/models/checkoutTrial.ts`), and a household admin manages
-the plan from Settings → Billing via the Stripe customer portal. Paid plans are
-not sold inside the mobile apps.
+the plan from Settings → Billing via the Stripe customer portal. Stripe Checkout
+is never offered inside the mobile apps; the iPhone app sells plans through Apple
+In-App Purchase ([ADR 0041](adr/0041-apple-in-app-purchase-in-the-iphone-app.md)).
 
 Every **new** household also starts a 14-day Garden trial that needs no card
 ([ADR 0027](adr/0027-no-card-garden-trial.md)). It is app-side entitlement only:
@@ -62,6 +64,10 @@ the exact string `"1"`). Both are open in production today.
 | Repository hold | `commercialHoldActive` in [`commercial-status.json`](../commercial-status.json) | `false`, `effectiveDate` `2026-09-01`; pinned by `backend/tests/unit/config/commercialStatus.test.ts`                          |
 | Runtime gate    | Terraform `payments_enabled` → Lambda `PAYMENTS_ENABLED`                        | `"1"` in `infrastructure/environments/production/terraform.tfvars` and in staging; default `"0"` at the root and module layers |
 
+- `webSalesPaused` in the same file is a third, narrower switch; the status
+  lines above say which way it is set.
+  It stops new Stripe Checkouts and leaves everything already sold alone; see
+  [Pausing and reopening website sales](#pausing-and-reopening-website-sales).
 - [`commercial-status.json`](../commercial-status.json) is the shared status
   source imported by the frontend and backend. Registration is available only
   when `publicRegistrationAvailable` is exactly `true` (it is); registration
@@ -77,7 +83,8 @@ the exact string `"1"`). Both are open in production today.
   both open it includes the price fields (`planSummary(plan, includePrices)` in
   `backend/src/models/plans.ts`); with either shut it reports `false` and omits
   every price field, and the public plan surfaces show no prices, intervals,
-  purchase, upgrade, or portal controls.
+  purchase, upgrade, or portal controls. `webSalesPaused` is published beside
+  them and changes neither, because the iPhone app reads the same catalog.
 - A **withdrawn** cadence publishes as an explicit `null` price rather than a
   number, so a current client renders "not available" instead of an offer. That
   is why `annualPrice` and `lifetimePrice` publish as `null` on every tier
@@ -87,10 +94,12 @@ the exact string `"1"`). Both are open in production today.
   well-formed request; `createCheckoutSession` raises `INTERVAL_WITHDRAWN` for
   any path that gets around the schema, and the handler maps it to the same 400. Both say "That billing option is no longer offered. Existing
   subscriptions are unaffected."
-- `POST /billing/checkout` and `POST /billing/portal` call
-  `assertPaymentActivityAllowed()` before configuration, database, or Stripe
-  access. With either gate shut they fail with 503 (`Payments are currently
-paused.` / `Billing access is currently paused.`) and originate nothing.
+- The three Checkouts (plan, gift, identification pack) call
+  `assertWebSalesAllowed()`, which is both gates and the website switch;
+  `POST /billing/portal` calls `assertPaymentActivityAllowed()`, the two gates
+  alone. Each runs before any Stripe call. When refused they answer 503
+  (`Payments are currently paused.` / `Billing access is currently paused.`)
+  and originate nothing.
   `payments_enabled` is wired root → module → Lambda environment and defaults
   to `"0"` at both layers, so a new environment never inherits live payment
   collection; production and staging each set it to `"1"` explicitly.
@@ -121,7 +130,8 @@ paused.` / `Billing access is currently paused.`) and originate nothing.
   frontend deployed ahead of its backend — or an environment whose runtime gate
   is shut — degrades to the "payments unavailable" notice
   (`CommercialHoldNotice`) instead of advertising prices the server will
-  refuse.
+  refuse. For `webSalesPaused` the website believes either one: `listPlans()`
+  sells nothing if the API or the build says so. The apps keep the API's answer.
 - Neither gate covers Stripe webhook verification for already-originated
   events such as subscription cancellation; a webhook can never originate a
   new Checkout or portal session.
@@ -129,6 +139,80 @@ paused.` / `Billing access is currently paused.`) and originate nothing.
   Stripe sessions: `/billing/checkout` and `/billing/portal` answer 503
   regardless of the gates, and tests that need a paid entitlement seed the
   in-memory fixture directly.
+
+## Pausing and reopening website sales
+
+`webSalesPaused` in `commercial-status.json` is the whole switch. The website
+imports it at build time. Terraform reads the same file and gives
+`WEB_SALES_PAUSED` (`"1"` or `"0"`) to the `billing`, `plants` and
+`checkoutRecovery` functions. No code changes in either direction.
+
+While it is `true`:
+
+- A plan, gift or identification-pack Checkout answers 503 before any Stripe
+  call or billing write. A more specific refusal can come first: 409
+  `APP_STORE_SUBSCRIBED` for a household that pays Apple, or 400 when that
+  product is not configured.
+- The website shows the pause notice where prices and buy buttons were.
+  `GET /billing/plans` reports `webSalesPaused: true`, with gifts and the pack
+  unavailable. Help articles still name prices, after a sentence saying that
+  nothing new is sold.
+- Abandoned-checkout emails stop. After reopening they cover only checkouts
+  left unfinished in the last 7 days.
+- Apple In-App Purchase, the billing portal, renewals, cancellations, webhooks,
+  gift codes already bought and credits already bought work as before.
+- A Checkout page opened before the pause can still be paid, and is honored: a
+  plan page for 30 minutes after it was opened, a gift or identification-pack
+  page for 24 hours. Only the plan Checkout sets its own limit; the other two
+  keep Stripe's default. So the last web sale can come a day after the deploy.
+  For a firm last day, deploy at least 24 hours before it ends, or expire the
+  open gift and pack Sessions through Stripe's API right after the deploy.
+- A member's request that an admin upgrade
+  (`POST /households/{id}/upgrade-requests`) is refused, but not because of the
+  pause. Terraform gives the `households` function neither `PAYMENTS_ENABLED`
+  nor `WEB_SALES_PAUSED`, so every deployed environment answers 503 with sales
+  open too. Reopening does not change that.
+
+`payments_enabled = "0"` is not a substitute: it also closes the portal and
+Apple In-App Purchase. `effectiveDate` stays the day the hold was lifted. The
+pause has no date field, so public copy says "right now".
+
+To pause or reopen, change these together and ship them in one release:
+
+1. `commercial-status.json`: `webSalesPaused` and `publicMessage`. The check in
+   step 3 refuses one without the other.
+2. `commercialHold.message` in both `frontend/src/i18n/locales` catalogs; the
+   English one must equal `publicMessage`.
+3. `npm run commercial:check -- --write`, which redraws the README banner.
+4. The cost paragraph in `frontend/scripts/llms-header.txt`, then
+   `npm run llms --workspace frontend`. Its test wants no price while paused and
+   the current prices when open.
+5. The sentence about website sales in the Terms (`legal.terms.planStatus.body`,
+   both catalogs), then `node scripts/check-terms-effective-date.mjs --pending`,
+   and `--fill` in the release PR. `repriceCopy.test.ts` refuses Terms that say
+   the opposite of the switch.
+6. The status lines at the top of this file and of `docs/billing.md`, and the
+   quotes from the Terms in `docs/APP-STORE.md` and `docs/mobile.md`.
+
+To reopen with the words that were live before the pause (release 0.55.2, commit
+`7003175f`), use these; the Terms are the owner's to approve:
+
+- `publicMessage` and the English `commercialHold.message`: "Free account
+  registration is open. Paid plans are available on the web; purchases and plan
+  changes are made by a household admin in Settings."
+- The Spanish `commercialHold.message`: "El registro de cuentas gratuitas está
+  abierto. Los planes de pago están disponibles en la web; las compras y los
+  cambios de plan los realiza una persona administradora del hogar en Ajustes."
+- The Terms in English: "Paid plans are available on our website and, on iPhone,
+  through Apple In-App Purchase."
+- The Terms in Spanish: "Los planes de pago están disponibles en nuestro sitio web
+  y, en iPhone, mediante la compra dentro de la app de Apple (In-App Purchase)."
+- The cost paragraph: `git show 7003175f:frontend/scripts/llms-header.txt`.
+
+After the deploy, `GET /billing/plans` must report the value you shipped. The
+functions sell when `WEB_SALES_PAUSED` is missing, so this is the check that it
+arrived. Each refused purchase is a 503, and `application-5xx` alarms on a single
+one: during a pause that alarm can mean an old tab was still open.
 
 ## Closing registration again
 
@@ -144,7 +228,9 @@ emergency-stop control.
 ## Reopening paid activity after a pause
 
 This is the sequence that lifted the hold on 2026-09-01/02 (PRs #369 and #377,
-release 0.23.3), kept as the runbook for reopening after any future pause.
+release 0.23.3), kept as the runbook for reopening after any future commercial hold
+or `PAYMENTS_ENABLED` shutdown. For `webSalesPaused`, use "Pausing and reopening
+website sales" above.
 Free registration does not enable payments. Reopening paid activity requires a
 new dated status decision, ownership/outside-activity review, privacy/security
 and tax review, reviewed price configuration, fresh non-production tests, and a

@@ -97,6 +97,8 @@ interface Setup {
   plansStatus?: number;
   noCardTrial?: { state: 'active' | 'ended'; endsAt: string };
   plans?: unknown[];
+  /** What the API answers while the website sells nothing new. */
+  webSalesPaused?: boolean;
 }
 
 /** Every read the card makes, and a record of the links it creates. */
@@ -107,6 +109,7 @@ function stub({
   plansStatus = 200,
   noCardTrial,
   plans = PLANS,
+  webSalesPaused = false,
 }: Setup = {}) {
   useAuthStore.setState({
     user: {
@@ -144,6 +147,7 @@ function stub({
       return plansStatus === 200
         ? HttpResponse.json({
             paymentsAvailable: true,
+            webSalesPaused,
             commercialHold: { active: false, effectiveDate: '2026-09-01' },
             plans,
           })
@@ -245,6 +249,20 @@ describe('Going away? on the sitter-link form', () => {
       '/settings/billing#change-plan'
     );
     expect(scoped.queryByRole('link', { name: /Upgrade to Garden for/ })).not.toBeInTheDocument();
+  });
+
+  it('while website sales are paused: says why there is nothing to buy, and keeps the free link', async () => {
+    const user = userEvent.setup();
+    stub({ webSalesPaused: true });
+    renderCard();
+
+    await typeLength(user, '14');
+
+    const offer = await screen.findByTestId('going-away-offer');
+    expect(within(offer).getByText('New paid plans are paused')).toBeVisible();
+    expect(within(offer).queryByRole('link')).not.toBeInTheDocument();
+    expect(offer).not.toHaveTextContent(/\$\s*\d/);
+    expect(within(offer).getByRole('button', { name: /7/ })).toBeEnabled();
   });
 
   it('never blocks the free link: one tap goes back to 7 days and the link is created', async () => {

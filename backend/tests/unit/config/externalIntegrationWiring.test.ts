@@ -56,13 +56,16 @@ describe('external integration deployment wiring', () => {
     expect(apiModule).toMatch(
       /identify_configured_environment\s*=\s*\{\s*PLANT_ID_API_KEY\s*=\s*var\.plant_id_api_key\s*\}/
     );
+    // Plus whether the website is selling at all: while it is not, the 402
+    // must not offer a pack whose checkout would refuse
+    // (webSalesPauseWiring.test.ts covers that switch).
     expect(apiModule).toMatch(
-      /identify_top_up_offer_environment\s*=\s*\{\s*STRIPE_PRICE_ID_IDENTIFY_TOP_UP\s*=\s*var\.stripe_price_id_identify_top_up\s*PAYMENTS_ENABLED\s*=\s*var\.payments_enabled\s*\}/
+      /identify_top_up_offer_environment\s*=\s*\{\s*STRIPE_PRICE_ID_IDENTIFY_TOP_UP\s*=\s*var\.stripe_price_id_identify_top_up\s*PAYMENTS_ENABLED\s*=\s*var\.payments_enabled\s*WEB_SALES_PAUSED\s*=\s*var\.web_sales_paused \? "1" : "0"\s*\}/
     );
     expect(apiModule).toMatch(
       /billing\s*=\s*merge\(local\.stripe_environment,\s*local\.email_environment,\s*local\.identify_configured_environment\)/
     );
-    // Only the two facts cross, in each direction.
+    // Only those facts cross, in each direction.
     const offer = apiModule.match(/identify_top_up_offer_environment\s*=\s*\{([^}]*)\}/)?.[1] ?? '';
     expect(offer).not.toContain('STRIPE_SECRET_KEY');
     expect(offer).not.toContain('STRIPE_WEBHOOK_SECRET');

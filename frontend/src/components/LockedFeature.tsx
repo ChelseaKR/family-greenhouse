@@ -10,6 +10,7 @@ import { buttonStyles } from '@/components/buttonStyles';
 import { useActiveHouseholdId } from '@/hooks/useActiveHouseholdId';
 import { useActiveHouseholdRole } from '@/hooks/useActiveHouseholdRole';
 import { isNativeApp } from '@/lib/platform';
+import { PAID_PLANS_PAUSED_ON_WEB } from '@/config/commercialStatus';
 import { appStorePurchasesAvailable } from '@/services/appStoreAvailability';
 import { useAuthStore } from '@/store/authStore';
 import { billingService, effectivePlanId } from '@/services/billingService';
@@ -84,7 +85,10 @@ function useUpgradeAsk(feature: UpgradeFeature) {
   const targetPlan = targetPlanId ? plans?.find((p) => p.id === targetPlanId) : undefined;
   // Fail closed on an unknown catalog: the ask is only offered once the API
   // has said payments are open. A stale or missing catalog means no button.
-  const paymentsKnown = plansQuery.data !== undefined;
+  // The website's own pause is known before that answer, or without one; the
+  // apps never cite it.
+  const paymentsKnown =
+    plansQuery.data !== undefined || (PAID_PLANS_PAUSED_ON_WEB && !isNativeApp());
   const paymentsAvailable = plansQuery.data?.paymentsAvailable === true;
 
   return {
@@ -268,6 +272,8 @@ export function LockedFeature({
               )
             ) : native ? (
               <p className="text-sm text-gray-600">{t('settings.billing.nativeUnavailable')}</p>
+            ) : ask.role === 'admin' && ask.paymentsKnown && !ask.paymentsAvailable ? (
+              <p className="text-sm text-gray-600">{t('settings.billing.holdTitle')}</p>
             ) : ask.role === 'admin' ? (
               <div className="space-y-2">
                 <Link to={CHANGE_PLAN_ROUTE} className={buttonStyles({})}>

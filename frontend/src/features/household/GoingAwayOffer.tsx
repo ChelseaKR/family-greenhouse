@@ -182,9 +182,10 @@ export function GoingAwayOffer({ householdId, reason, onUseFreeLength }: GoingAw
                   </Link>
                 )}
               </>
+            ) : isAdmin && !paymentsOn ? (
+              <p className="text-gray-600">{t('settings.billing.holdTitle')}</p>
             ) : isAdmin ? (
-              buyLabel &&
-              paymentsOn && (
+              buyLabel && (
                 <Link
                   to={CHANGE_PLAN_ROUTE}
                   // The price makes this label long; on a phone it wraps

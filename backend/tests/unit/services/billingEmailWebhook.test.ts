@@ -27,6 +27,7 @@ vi.mock('../../../src/utils/dynamodb.js', () => ({
 vi.mock('../../../src/utils/serverAnalytics.js', () => ({ capture: vi.fn() }));
 vi.mock('../../../src/config/commercialStatus.js', () => ({
   assertPaymentActivityAllowed: () => {},
+  assertWebSalesAllowed: () => {},
 }));
 vi.mock('../../../src/services/billingEmails.js', () => ({ dispatchBillingEmails: vi.fn() }));
 

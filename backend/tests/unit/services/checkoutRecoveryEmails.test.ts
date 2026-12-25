@@ -200,6 +200,7 @@ beforeEach(() => {
 
 afterEach(() => {
   delete process.env.FRONTEND_URL;
+  delete process.env.WEB_SALES_PAUSED;
 });
 
 describe('runCheckoutRecoveryEmails — the staleness threshold is enforced, not assumed', () => {
@@ -294,6 +295,48 @@ describe('runCheckoutRecoveryEmails — exactly once per checkout attempt', () =
   });
 });
 
+describe('runCheckoutRecoveryEmails — an old attempt is left alone', () => {
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  it('emails an attempt once in 90 days of runs, although its marker expires after 30', async () => {
+    seedMarker('hh-1', STALE_AGE_MS);
+    const start = Date.now();
+    let expired = 0;
+    for (let day = 0; day <= 90; day += 1) {
+      const now = new Date(start + day * DAY_MS);
+      // DynamoDB deletes a row once its `ttl` has passed. The pending checkout
+      // on the household row has none, so it is still there on day 90.
+      for (const [key, row] of rows) {
+        if (typeof row.ttl === 'number' && row.ttl * 1000 <= now.getTime()) {
+          rows.delete(key);
+          if (key.includes('CHECKOUT_RECOVERY_EMAIL#')) expired += 1;
+        }
+      }
+      await runCheckoutRecoveryEmails(now);
+    }
+    expect(emailNotifier.sendEmail).toHaveBeenCalledTimes(1);
+    // The control: the marker did go and the pending checkout did not, so only
+    // the age limit can have kept this at one.
+    expect(expired).toBe(1);
+    expect(rows.get(householdKey('hh-1'))).toHaveProperty('pendingCheckoutAt');
+  });
+
+  it('sends nothing about an attempt from just over 7 days ago, and says so in the summary', async () => {
+    const startedAt = seedMarker('hh-1', 7 * DAY_MS + 60_000);
+    const summary = await runCheckoutRecoveryEmails(new Date());
+    expect(emailNotifier.sendEmail).not.toHaveBeenCalled();
+    expect(summary).toMatchObject({ stale: 1, tooOld: 1, sent: 0, alreadySent: 0, failed: 0 });
+    expect([...rows.keys()].filter((key) => key.includes(startedAt))).toEqual([]);
+  });
+
+  it('negative control: an attempt from just under 7 days ago is still emailed', async () => {
+    seedMarker('hh-1', 7 * DAY_MS - 60_000);
+    const summary = await runCheckoutRecoveryEmails(new Date());
+    expect(emailNotifier.sendEmail).toHaveBeenCalledTimes(1);
+    expect(summary).toMatchObject({ stale: 1, tooOld: 0, sent: 1 });
+  });
+});
+
 describe('runCheckoutRecoveryEmails — who gets it', () => {
   it('emails admins only, never an ordinary member', async () => {
     vi.mocked(householdService.getHouseholdMembers).mockResolvedValue([ADMIN, MEMBER]);
@@ -340,5 +383,49 @@ describe('runCheckoutRecoveryEmails — never breaks the scheduled run', () => {
     expect(emailNotifier.sendEmail).toHaveBeenCalledWith(
       expect.objectContaining({ to: 'admin@example.com' })
     );
+  });
+});
+
+describe('runCheckoutRecoveryEmails — website sales paused', () => {
+  it('sends nothing and reads nothing while WEB_SALES_PAUSED is 1', async () => {
+    process.env.WEB_SALES_PAUSED = '1';
+    seedMarker('hh-1', STALE_AGE_MS);
+
+    const summary = await runCheckoutRecoveryEmails(new Date());
+
+    expect(emailNotifier.sendEmail).not.toHaveBeenCalled();
+    expect(summary.sent).toBe(0);
+    expect(summary.stale).toBe(0);
+    // It returns before the household directory, so no marker is written and
+    // the attempt can still be emailed once sales reopen.
+    expect(householdService.listAllHouseholdIds).not.toHaveBeenCalled();
+    expect(dynamodb.send).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, '0', '', 'true', ' 1'])(
+    'negative control: the same stale attempt is emailed when WEB_SALES_PAUSED is %s',
+    async (value) => {
+      if (value === undefined) delete process.env.WEB_SALES_PAUSED;
+      else process.env.WEB_SALES_PAUSED = value;
+      seedMarker('hh-1', STALE_AGE_MS);
+
+      const summary = await runCheckoutRecoveryEmails(new Date());
+
+      expect(emailNotifier.sendEmail).toHaveBeenCalledTimes(1);
+      expect(summary.sent).toBe(1);
+    }
+  );
+
+  it('emails the attempt after the pause lifts, because the paused runs wrote no marker', async () => {
+    seedMarker('hh-1', STALE_AGE_MS);
+    process.env.WEB_SALES_PAUSED = '1';
+    await runCheckoutRecoveryEmails(new Date());
+    await runCheckoutRecoveryEmails(new Date());
+    expect(emailNotifier.sendEmail).not.toHaveBeenCalled();
+
+    process.env.WEB_SALES_PAUSED = '0';
+    const summary = await runCheckoutRecoveryEmails(new Date());
+    expect(emailNotifier.sendEmail).toHaveBeenCalledTimes(1);
+    expect(summary.sent).toBe(1);
   });
 });

@@ -1,4 +1,8 @@
-import { COMMERCIAL_HOLD_ACTIVE, PUBLIC_REGISTRATION_AVAILABLE } from '@/config/commercialStatus';
+import {
+  COMMERCIAL_HOLD_ACTIVE,
+  PAID_PLANS_PAUSED_ON_WEB,
+  PUBLIC_REGISTRATION_AVAILABLE,
+} from '@/config/commercialStatus';
 import { SITE_URL, siteUrl } from '@/config/site';
 import { PLAN_PRICES, offeredPrices, type OfferedPrice, type PlanPrice } from './planPrices';
 
@@ -55,11 +59,11 @@ function offerFor(plan: PlanPrice, { interval, amount }: OfferedPrice): Record<s
  * Two gates, both of which exist because an Offer is a promise a crawler will
  * repeat for weeks:
  *
- *  - the commercial hold. While it is on, `PricingGrid` renders the status
- *    notice instead of amounts and checkout refuses every paid cadence, so
- *    naming a paid price here would put a number in front of a buyer that the
- *    product will not take money for. The free tier survives the hold, exactly
- *    as the page's own copy does.
+ *  - the commercial hold, or a pause on website sales. While either is on,
+ *    `PricingGrid` renders the status notice instead of amounts and checkout
+ *    refuses every paid cadence, so naming a paid price here would put a
+ *    number in front of a buyer that the website will not take money for. The
+ *    free tier survives both, exactly as the page's own copy does.
  *  - public registration. If nobody may sign up, the free tier is not on offer
  *    either — the same condition the landing page's free Offer is behind.
  *
@@ -69,7 +73,7 @@ function offerFor(plan: PlanPrice, { interval, amount }: OfferedPrice): Record<s
 function publishableOffers(): Record<string, unknown>[] {
   return PLAN_PRICES.flatMap((plan) => {
     const free = plan.monthly === 0;
-    if (COMMERCIAL_HOLD_ACTIVE && !free) return [];
+    if (PAID_PLANS_PAUSED_ON_WEB && !free) return [];
     if (free && !PUBLIC_REGISTRATION_AVAILABLE) return [];
     return offeredPrices(plan).map((price) => offerFor(plan, price));
   });
@@ -90,11 +94,16 @@ export interface PricingQuestion {
  * page does not show, or an answer worded differently from the one a person
  * reads. Which questions appear follows the same two commercial flags as the
  * rest of the page: the account question only while sign-up is open, and the
- * buying questions swapped for the paused-plans ones while the hold is on.
+ * buying questions swapped for the paused-plans ones while the hold, or a
+ * pause on website sales, is on.
  */
 export function pricingQuestions(): PricingQuestion[] {
-  const topics = COMMERCIAL_HOLD_ACTIVE
-    ? (['paidOffer', 'reactivation'] as const)
+  const topics = PAID_PLANS_PAUSED_ON_WEB
+    ? // The reactivation answer describes lifting the repository hold. A pause
+      // on website sales alone leaves billing running for existing plans.
+      COMMERCIAL_HOLD_ACTIVE
+      ? (['paidOffer', 'reactivation'] as const)
+      : (['paidOffer'] as const)
     : // `household` and `card` lead: "does everyone need to pay?" and "will
       // you take my card?" are the two questions a hesitant buyer has before
       // the ones about changing plans later.
@@ -117,7 +126,7 @@ export function pricingQuestions(): PricingQuestion[] {
     {
       id: 'data',
       question: 'pricingStatus.dataQuestion',
-      answer: COMMERCIAL_HOLD_ACTIVE
+      answer: PAID_PLANS_PAUSED_ON_WEB
         ? 'pricingStatus.dataAnswerHeld'
         : 'pricingStatus.dataAnswerOpen',
     },

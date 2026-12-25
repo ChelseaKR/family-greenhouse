@@ -6,6 +6,20 @@ vi.mock('@/services/api', () => ({
 
 vi.mock('@/services/analytics', () => ({ track: vi.fn(), setTelemetryAuthToken: vi.fn() }));
 
+// Which client is asking, and what the build was told about website sales.
+// Both default to the website with sales open; a test flips them.
+const client = vi.hoisted(() => ({ native: false, buildSaysPaused: false }));
+vi.mock('@/lib/platform', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/platform')>()),
+  isNativeApp: () => client.native,
+}));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get WEB_SALES_PAUSED() {
+    return client.buildSaysPaused;
+  },
+}));
+
 import { api } from '@/services/api';
 import { track } from '@/services/analytics';
 import { billingService, evaluatePlanLimits } from '@/services/billingService';
@@ -71,6 +85,134 @@ describe('billingService.listPlans', () => {
     expect(catalog.plans[0]).not.toHaveProperty('monthlyPrice');
     expect(catalog.plans[0]).not.toHaveProperty('annualPrice');
     expect(catalog.plans[0]).not.toHaveProperty('lifetimePrice');
+  });
+
+  it('with sales open, passes the catalog through and opens the portal on the same answer', async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({ data: SELLING });
+
+    const catalog = await billingService.listPlans();
+
+    expect(catalog.paymentsAvailable).toBe(true);
+    expect(catalog.portalAvailable).toBe(true);
+    expect(catalog.plans[0]).toMatchObject({ monthlyPrice: 2.99, annualPrice: 24.99 });
+    expect(catalog.giftSubscriptions).toEqual(SELLING.giftSubscriptions);
+  });
+
+  it('reports no portal when the API itself has payments off', async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({
+      data: { ...SELLING, paymentsAvailable: false, webSalesPaused: true },
+    });
+
+    const catalog = await billingService.listPlans();
+
+    expect(catalog.paymentsAvailable).toBe(false);
+    expect(catalog.portalAvailable).toBe(false);
+  });
+});
+
+/** What the API publishes while it is selling: payments on, prices present. */
+const SELLING = {
+  paymentsAvailable: true,
+  commercialHold: { active: false, effectiveDate: '2026-09-01' },
+  plans: [
+    {
+      id: 'garden' as const,
+      name: 'Garden',
+      description: 'A household that has to coordinate',
+      maxPlants: 200,
+      maxMembers: null,
+      limits: { members: null },
+      features: { chat: true },
+      monthlyPrice: 2.99,
+      annualPrice: 24.99,
+      lifetimePrice: null,
+    },
+  ],
+  giftSubscriptions: {
+    minMonths: 1,
+    maxMonths: 12,
+    redeemWindowDays: 365,
+    plans: [{ planId: 'garden' as const, available: true }],
+  },
+};
+
+/**
+ * Website sales paused. The API keeps `paymentsAvailable: true`, because the
+ * iPhone app sells through Apple and the billing portal stays open, and adds
+ * `webSalesPaused: true`. The website turns that into "nothing to buy here":
+ * every surface that reads `paymentsAvailable` then hides its prices and
+ * buttons without knowing about the pause.
+ */
+describe('billingService.listPlans while website sales are paused', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    client.native = false;
+    client.buildSaysPaused = false;
+  });
+
+  const paused = { ...SELLING, webSalesPaused: true };
+
+  it('on the website: nothing for sale, no price, and the portal still open', async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({ data: paused });
+
+    const catalog = await billingService.listPlans();
+
+    expect(catalog.paymentsAvailable).toBe(false);
+    // Manage or cancel follows the API's own payments answer, not the pause.
+    expect(catalog.portalAvailable).toBe(true);
+    for (const price of ['monthlyPrice', 'annualPrice', 'lifetimePrice'] as const) {
+      expect(catalog.plans[0][price], price).toBeUndefined();
+    }
+    // Limits and features are not prices: they still describe the plan.
+    expect(catalog.plans[0]).toMatchObject({
+      id: 'garden',
+      name: 'Garden',
+      limits: { members: null },
+      features: { chat: true },
+    });
+  });
+
+  it('in the apps: the API\u2019s answer stands, so Apple In-App Purchase keeps its plans', async () => {
+    client.native = true;
+    vi.mocked(api.get).mockResolvedValueOnce({ data: paused });
+
+    const catalog = await billingService.listPlans();
+
+    expect(catalog.paymentsAvailable).toBe(true);
+    expect(catalog.portalAvailable).toBe(true);
+    expect(catalog.plans[0]).toMatchObject({ monthlyPrice: 2.99, annualPrice: 24.99 });
+  });
+
+  it('trusts the build too: a paused website offers nothing even if the API has not said so', async () => {
+    client.buildSaysPaused = true;
+    // An API deployed before the pause, or a catalog cached from before it.
+    vi.mocked(api.get).mockResolvedValueOnce({ data: SELLING });
+
+    const catalog = await billingService.listPlans();
+
+    expect(catalog.paymentsAvailable).toBe(false);
+    expect(catalog.portalAvailable).toBe(true);
+    expect(catalog.plans[0].monthlyPrice).toBeUndefined();
+  });
+
+  it('a paused build changes nothing in the apps', async () => {
+    client.buildSaysPaused = true;
+    client.native = true;
+    vi.mocked(api.get).mockResolvedValueOnce({ data: SELLING });
+
+    const catalog = await billingService.listPlans();
+
+    expect(catalog.paymentsAvailable).toBe(true);
+    expect(catalog.plans[0].monthlyPrice).toBe(2.99);
+  });
+
+  it('negative control: with the pause off the same catalog sells', async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({ data: { ...SELLING, webSalesPaused: false } });
+
+    const catalog = await billingService.listPlans();
+
+    expect(catalog.paymentsAvailable).toBe(true);
+    expect(catalog.plans[0].monthlyPrice).toBe(2.99);
   });
 });
 

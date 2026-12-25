@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { CommercialHoldNotice } from '@/components/CommercialHoldNotice';
-import { COMMERCIAL_HOLD_ACTIVE } from '@/config/commercialStatus';
+import { PAID_PLANS_PAUSED_ON_WEB } from '@/config/commercialStatus';
 import { buttonStyles } from '@/components/buttonStyles';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { isNativeApp } from '@/lib/platform';
@@ -39,7 +39,7 @@ export function PricingGrid({ publishedFooter }: PricingGridProps = {}) {
   // The catalog query lives in the child, not here, so that the held surface
   // mounts no data-fetching hook at all: while the hold is on this page is
   // pure static copy and needs no query client in the tree.
-  if (COMMERCIAL_HOLD_ACTIVE) {
+  if (PAID_PLANS_PAUSED_ON_WEB) {
     return <CommercialHoldNotice className="mx-auto mt-10 max-w-2xl" />;
   }
   return <PublishedPlanCatalog publishedFooter={publishedFooter} />;

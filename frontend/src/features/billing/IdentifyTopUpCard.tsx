@@ -106,7 +106,10 @@ export function IdentifyTopUpCard({
         <CardHeader
           title={
             notIncludedIn
-              ? t('identifyTopUp.notIncludedTitle')
+              ? canOffer
+                ? t('identifyTopUp.notIncludedTitle')
+                : // "Sold separately" would be false with no pack on sale.
+                  t('identifyTopUp.notIncludedBodyNoPack', { plan: notIncludedIn })
               : variant === 'exhausted'
                 ? t('identifyTopUp.exhaustedTitle')
                 : t('identifyTopUp.title')
@@ -115,10 +118,12 @@ export function IdentifyTopUpCard({
             notIncludedIn
               ? canOffer
                 ? t('identifyTopUp.notIncludedBody', { credits, price, plan: notIncludedIn })
-                : t('identifyTopUp.notIncludedBodyNoPack', { plan: notIncludedIn })
+                : undefined
               : variant === 'exhausted'
                 ? t('identifyTopUp.exhaustedBody')
-                : t('identifyTopUp.body')
+                : canOffer
+                  ? t('identifyTopUp.body')
+                  : undefined
           }
         />
         {errorKey && (

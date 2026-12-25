@@ -16,6 +16,32 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
 
 ## [Unreleased]
 
+### Changed
+
+- The website stops selling new paid plans, gifts and identification packs.
+  Existing subscriptions, the billing portal, gift codes already bought and
+  Apple In-App Purchase are not affected. The switch is `webSalesPaused` in
+  `commercial-status.json`; `docs/COMMERCIAL-STATUS.md` lists the steps to
+  reopen.
+- While it is on, `GET /billing/plans` reports `webSalesPaused: true`, the three
+  checkout routes answer 503, and abandoned-checkout emails stop. Terraform
+  passes the switch to three functions as `WEB_SALES_PAUSED`.
+- Members do not see the button that asks an admin to upgrade while it is on.
+  Production already refused that request with sales open, and will again after
+  reopening.
+- The Terms of Service say that new paid plans and identification packs are not
+  sold on the website right now. Two more sentences, about plans and packs, now
+  stay true whether or not they are for sale. `/llms.txt` and the pricing page's
+  search data list no paid price.
+- The import and plant-label pages no longer suggest moving up a plan when a
+  limit is reached. That wording does not come back with website sales.
+
+### Fixed
+
+- **An unfinished plan checkout is emailed about only once.** The record of the
+  email expired after 30 days, and the same checkout could then be emailed
+  again. A checkout older than 7 days is now left alone.
+
 ## [0.55.2] - 2026-12-22
 
 **The problems found while getting the iPhone app ready for App Review are

@@ -396,8 +396,8 @@
   },
   "commercialHold": {
     "statusLabel": "Estado comercial",
-    "headline": "Los planes de pago están en pausa",
-    "message": "El registro de cuentas gratuitas está abierto. Los planes de pago están disponibles en la web; las compras y los cambios de plan los realiza una persona administradora del hogar en Ajustes.",
+    "headline": "Los planes de pago nuevos están en pausa",
+    "message": "Ahora mismo no se venden en la web planes de pago nuevos, regalos ni paquetes de identificaciones. Los planes existentes continúan, y una persona administradora del hogar puede seguir gestionando o cancelando el suyo en Ajustes.",
     "effectiveDate": "Pausa comercial vigente desde {{date}}.",
     "unavailableHeadline": "Los pagos no están disponibles temporalmente",
     "unavailableMessage": "Ahora mismo no se pueden comprar ni cambiar los planes de pago. Tus plantas, tu hogar y tu historial de cuidados no se ven afectados, y no se ha realizado ningún cargo."
@@ -542,7 +542,7 @@
     "headingHeld": "Qué sigue disponible",
     "headingOpen": "Preguntas frecuentes",
     "paidOfferQuestion": "¿Es esta una oferta de pago?",
-    "paidOfferAnswer": "No. Las cuentas gratuitas están disponibles, pero el sitio no acepta compras ni ofrece planes de pago por ahora.",
+    "paidOfferAnswer": "No. Las cuentas gratuitas están disponibles. Ahora mismo no se venden planes de pago nuevos en la web, y los planes ya comprados continúan.",
     "reactivationQuestion": "¿Se puede reactivar la facturación automáticamente?",
     "reactivationAnswer": "No. La reactivación requiere una decisión de estado con fecha, cambios revisados en el código y la infraestructura, verificación fuera de producción y un despliegue aprobado por separado.",
     "trialQuestion": "¿Cómo funciona la prueba gratuita?",
@@ -1260,7 +1260,7 @@
       "skipped_one": "1 fila omitida",
       "skippedRowsTitle": "Filas omitidas",
       "skippedRowLabel": "Fila {{row}} — {{name}}",
-      "planLimit": "Alcanzaste el límite de plantas de tu plan actual, así que las filas restantes se omitieron. Archiva alguna planta que ya no cuides, o sube de plan, y vuelve a importar el resto.",
+      "planLimit": "Alcanzaste el límite de plantas de tu plan actual, así que las filas restantes se omitieron. Archiva alguna planta que ya no cuides y vuelve a importar el resto.",
       "viewPlants": "Ver mis plantas",
       "overCapNotSent_one": "1 fila lista superaba el límite de tu plan y no se envió.",
       "overCapNotSent_many": "{{count}} filas listas superaban el límite de tu plan y no se enviaron.",
@@ -1304,11 +1304,11 @@
       "checking": "Comprobando cuánto espacio le queda a tu plan…",
       "unknown": "No pudimos comprobar cuánto espacio le queda a tu plan. Aun así puedes importar: si el archivo supera el límite de plantas de tu plan, las que lo sobrepasen no se añaden, y el resumen final indica exactamente cuáles.",
       "fullTitle": "Alcanzaste el límite de plantas de tu plan",
-      "fullBody": "Tu hogar ya tiene tantas plantas como incluye tu plan, así que no se puede importar ninguna de estas. Todo lo que tienes sigue funcionando. Archiva las plantas que ya no cuides, o sube de plan, y luego impórtalas.",
+      "fullBody": "Tu hogar ya tiene tantas plantas como incluye tu plan, así que no se puede importar ninguna de estas. Todo lo que tienes sigue funcionando. Archiva las plantas que ya no cuides y luego importa estas.",
       "overTitle": "{{admitted}} de {{ready}} plantas listas caben en tu plan",
-      "overBody_one": "Tu plan tiene espacio para una planta más, así que solo se importará la primera fila lista. Las filas marcadas como «Por encima del límite del plan» no se enviarán. Archiva las plantas que ya no cuides, o sube de plan, y luego impórtalas.",
-      "overBody_many": "Tu plan tiene espacio para {{count}} plantas más, así que solo se importarán las primeras {{count}} filas listas. Las filas marcadas como «Por encima del límite del plan» no se enviarán. Archiva las plantas que ya no cuides, o sube de plan, y luego impórtalas.",
-      "overBody_other": "Tu plan tiene espacio para {{count}} plantas más, así que solo se importarán las primeras {{count}} filas listas. Las filas marcadas como «Por encima del límite del plan» no se enviarán. Archiva las plantas que ya no cuides, o sube de plan, y luego impórtalas.",
+      "overBody_one": "Tu plan tiene espacio para una planta más, así que solo se importará la primera fila lista. Las filas marcadas como «Por encima del límite del plan» no se enviarán. Archiva las plantas que ya no cuides y luego importa el resto.",
+      "overBody_many": "Tu plan tiene espacio para {{count}} plantas más, así que solo se importarán las primeras {{count}} filas listas. Las filas marcadas como «Por encima del límite del plan» no se enviarán. Archiva las plantas que ya no cuides y luego importa el resto.",
+      "overBody_other": "Tu plan tiene espacio para {{count}} plantas más, así que solo se importarán las primeras {{count}} filas listas. Las filas marcadas como «Por encima del límite del plan» no se enviarán. Archiva las plantas que ya no cuides y luego importa el resto.",
       "seePlan": "Ver tu plan"
     },
     "rowErrors": {
@@ -1476,7 +1476,7 @@
     "lockedTitle": "Incluido con Greenhouse",
     "lockedDescription": "Greenhouse es para muchos hogares y muchas manos: hogares ilimitados, miembros ilimitados y esta única lista de lo que vence hoy en todos ellos. Tus hogares siguen separados; solo ves el trabajo del día en un mismo lugar.",
     "lockedUpgrade": "Mejora cualquiera de tus hogares a Greenhouse y todos los hogares a los que perteneces aparecerán aquí.",
-    "lockedPaused": "Los cambios de plan de pago están en pausa por ahora, así que todavía no se puede activar.",
+    "lockedPaused": "Ahora mismo no se venden planes de pago nuevos en la web.",
     "viewPlanStatus": "Ver estado del plan",
     "roleAdmin": "administrador",
     "roleMember": "miembro",
@@ -2162,7 +2162,7 @@
       "overLimitBody": "Tu hogar tiene más plantas o miembros de los que incluye tu plan actual. Todo lo que tienes sigue funcionando — puedes ver, editar y eliminar — pero añadir nuevas plantas o miembros queda en pausa hasta que vuelvas a estar dentro del límite.",
       "limitUnknownTitle": "No pudimos comprobar el uso de tu plan",
       "limitUnknownBody": "Al menos uno de tus recuentos no se cargó, así que ahora mismo no podemos saber si este hogar está dentro de los límites de su plan. Nada ha cambiado en tus plantas. Inténtalo de nuevo en un momento — y si añades una planta o un miembro mientras tanto, el servidor sigue aplicando los límites de tu plan.",
-      "holdTitle": "Los cambios de plan de pago están en pausa",
+      "holdTitle": "Los planes de pago nuevos están en pausa",
       "holdEffective": "Pausa vigente desde el {{date}}.",
       "noActionAvailable": "No hay ninguna acción de compra, mejora o gestión de facturación disponible por ahora.",
       "managePlan": "Gestionar suscripción",
@@ -2639,7 +2639,7 @@
       "planUnknown": "No hemos podido comprobar tu plan, así que no sabemos si tu hogar tiene la vista de cobertura. Eso no es lo mismo que decir que todas las plantas están cubiertas; actualiza la página e inténtalo de nuevo.",
       "lockedTitle": "La cobertura forma parte del kit de convivencia del plan Garden",
       "lockedDescription": "Muestra qué plantas se quedarían sin nadie que las conozca si una persona se ausentara, algo que solo importa cuando varias personas comparten las plantas.",
-      "lockedPaused": "Los cambios de plan de pago están en pausa, así que no se puede activar ahora mismo.",
+      "lockedPaused": "Los planes de pago nuevos están en pausa ahora mismo.",
       "lockedUpgrade": "Incluida en las casas con plan Garden y Greenhouse.",
       "viewPlanStatus": "Ver el estado del plan",
       "needsSecondMember": "La cobertura necesita a una segunda persona.",
@@ -2858,7 +2858,7 @@
     "alreadyAsked": "Ya lo pediste. Puedes volver a pedirlo el {{date}}.",
     "alreadyAskedNoDate": "Ya lo pediste hace poco. Puedes volver a pedirlo dentro de una semana.",
     "alreadyIncluded": "Tu hogar ya tiene esto; recarga la página para verlo.",
-    "paymentsPaused": "Los cambios de plan de pago están en pausa ahora mismo, así que una persona administradora todavía no podría hacer nada con la petición.",
+    "paymentsPaused": "Ahora mismo no se venden planes de pago nuevos en la web, así que no se puede enviar una petición para mejorar el plan.",
     "failed": "No pudimos enviarlo ahora mismo. No se ha cobrado nada; inténtalo de nuevo en un momento.",
     "features": {
       "chat": "Chat de cuidado de plantas",
@@ -2942,7 +2942,7 @@
     "revokeConfirmBody": "La etiqueta impresa de {{plant}} dejará de funcionar de inmediato. Siempre puedes crear una nueva.",
     "addHeading": "Añadir una etiqueta",
     "allTagged": "Todas las plantas que cuidas ya tienen una.",
-    "atCap": "Has usado todas las etiquetas que incluye tu plan. Desactiva una, o cambia de plan, para añadir otra.",
+    "atCap": "Has usado todas las etiquetas que incluye tu plan. Desactiva una para añadir otra.",
     "plantsFailedTitle": "No pudimos cargar tus plantas",
     "plantsFailedBody": "Tus etiquetas actuales aparecen arriba. Actualiza para añadir una nueva.",
     "empty": "Todavía no hay etiquetas. Elige una planta arriba y aparecerá aquí, lista para imprimir.",
@@ -3124,6 +3124,7 @@
     "signInCta": "Iniciar sesión",
     "registerCta": "Crear una cuenta gratuita",
     "navLink": "Regalar una suscripción",
+    "codesStillWork": "Los códigos de regalo ya comprados siguen funcionando. Una persona administradora del hogar introduce el código en Ajustes → Estado del plan.",
     "unavailableHeading": "Los regalos aún no están disponibles",
     "unavailableBody": "Todavía no hemos abierto las suscripciones de regalo, así que ahora mismo no hay nada que comprar aquí. Vuelve más tarde; esta página ofrecerá regalos en cuanto estén a la venta.",
     "metaTitle": "Envía una suscripción de regalo de Family Greenhouse",
@@ -3461,8 +3462,8 @@
         "footerLink": "página de planes"
       },
       "held": {
-        "title": "Empieza gratis; los planes de pago están en pausa",
-        "description": "Las cuentas gratuitas incluyen un hogar, todas las personas que vivan en él y hasta 8 plantas, sin tarjeta de crédito. Los planes de pago, las compras y los cambios de plan siguen sin estar disponibles.",
+        "title": "Empieza gratis; los planes de pago nuevos están en pausa",
+        "description": "Las cuentas gratuitas incluyen un hogar, todas las personas que vivan en él y hasta 8 plantas, sin tarjeta de crédito. Ahora mismo no se venden planes de pago nuevos en la web.",
         "footerNote": "Lee el",
         "footerLink": "aviso completo sobre el estado de los planes"
       },
@@ -3511,7 +3512,7 @@
     },
     "lede": {
       "open": "Todas las personas con las que vives comparten una lista de plantas, un calendario y una sola factura. El plan gratuito cubre un hogar, todas las personas que vivan en él y hasta 8 plantas. Garden es para un hogar que necesita coordinarse; Greenhouse, para muchos hogares y muchas manos. Un hogar nuevo empieza con 14 días de Garden gratis, sin tarjeta, y un plan de pago se puede cancelar cuando quieras.",
-      "heldOpen": "Las cuentas gratuitas incluyen un hogar, todas las personas que vivan en él y hasta 8 plantas. Los planes de pago, las compras y los cambios de plan siguen en pausa.",
+      "heldOpen": "Las cuentas gratuitas incluyen un hogar, todas las personas que vivan en él y hasta 8 plantas. Ahora mismo no se venden planes de pago nuevos en la web.",
       "heldClosed": "Por ahora están en pausa el registro de cuentas nuevas, los planes de pago, las compras y los cambios de plan."
     },
     "meta": {
@@ -3522,7 +3523,7 @@
       },
       "description": {
         "open": "Precio por hogar, no por persona. Empieza gratis: un hogar, todas las personas que vivan en él y hasta 8 plantas. Un hogar nuevo tiene 14 días de Garden gratis, sin tarjeta.",
-        "heldOpen": "Crea una cuenta gratuita de Family Greenhouse para un hogar, todas las personas que vivan en él y hasta 8 plantas. Los planes de pago, las compras y los cambios de plan siguen en pausa.",
+        "heldOpen": "Crea una cuenta gratuita de Family Greenhouse para un hogar, todas las personas que vivan en él y hasta 8 plantas. Ahora mismo no se venden planes de pago nuevos en la web.",
         "heldClosed": "Los planes de pago, las compras, los cambios de plan y el registro de cuentas nuevas están en pausa."
       }
     }

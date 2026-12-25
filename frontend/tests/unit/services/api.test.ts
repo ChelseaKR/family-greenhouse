@@ -15,6 +15,16 @@ vi.mock('@/services/analytics', async (importOriginal) => {
   return { ...actual, track: vi.fn() };
 });
 
+// What the build was told about website sales (commercial-status.json): open,
+// until a test of the pause says otherwise.
+const build = vi.hoisted(() => ({ webSalesPaused: false }));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return build.webSalesPaused;
+  },
+}));
+
 const API = 'http://localhost:4000';
 
 /** /plants that 401s unless presented the given bearer token. */
@@ -451,7 +461,7 @@ describe('plan-limit refusals (402)', () => {
   });
 });
 
-describe('plan refusals (402) inside the native shells', () => {
+describe('plan refusals (402) where nothing can be bought', () => {
   function refusal(message: string, status = 402): AxiosError {
     const err = new AxiosError(`Request failed with status code ${status}`);
     err.response = { data: { message }, status, statusText: '', headers: {}, config: {} } as never;
@@ -464,12 +474,31 @@ describe('plan refusals (402) inside the native shells', () => {
 
   afterEach(() => {
     delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+    build.webSalesPaused = false;
   });
 
   // The control: on the website the backend's whole message is shown.
   it('on the website: shows the message as the server wrote it', () => {
     expect(getErrorMessage(refusal(HOMES))).toBe(HOMES);
     expect(getErrorMessage(refusal(SITTER))).toBe(SITTER);
+  });
+
+  it('on the website while it sells no new plans: drops the call to upgrade', () => {
+    build.webSalesPaused = true;
+    expect(getErrorMessage(refusal(HOMES))).toBe(
+      'Your Seedling plan includes 1 home and you already belong to 1 household.'
+    );
+    expect(getErrorMessage(refusal(SITTER))).toBe(
+      'Your Seedling plan allows 1 live sitter link at a time. Revoke one to create another.'
+    );
+    // Nothing left: the reason, and never the apps' own line.
+    expect(getErrorMessage(refusal('Upgrade to start chatting.'))).toBe(
+      'New paid plans are paused'
+    );
+    // Only a plan refusal is rewritten.
+    expect(getErrorMessage(refusal('Upgrade your browser to continue.', 400))).toBe(
+      'Upgrade your browser to continue.'
+    );
   });
 
   it('in the app: keeps what the plan allows and drops the call to upgrade or buy', () => {
@@ -486,6 +515,11 @@ describe('plan refusals (402) inside the native shells', () => {
     // Not a 402: untouched, even in the app.
     expect(getErrorMessage(refusal('Upgrade the app to continue.', 400))).toBe(
       'Upgrade the app to continue.'
+    );
+    // The website's pause is never cited in the app.
+    build.webSalesPaused = true;
+    expect(getErrorMessage(refusal('Upgrade to start chatting.'))).toBe(
+      "Plan changes aren't available in the app."
     );
   });
 

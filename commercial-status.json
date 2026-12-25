@@ -1,6 +1,7 @@
 {
   "commercialHoldActive": false,
+  "webSalesPaused": true,
   "publicRegistrationAvailable": true,
   "effectiveDate": "2026-09-01",
-  "publicMessage": "Free account registration is open. Paid plans are available on the web; purchases and plan changes are made by a household admin in Settings."
+  "publicMessage": "New paid plans, gifts and identification packs are not sold on the website right now. Existing plans continue, and a household admin can still manage or cancel one in Settings."
 }

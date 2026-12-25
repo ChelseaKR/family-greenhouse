@@ -22,7 +22,7 @@ import { audit } from '../utils/auditLog.js';
 import { capture } from '../utils/serverAnalytics.js';
 import type { ServerEventProps } from '../utils/serverAnalytics.js';
 import { reportAdConversion } from '../utils/adConversions.js';
-import { assertPaymentActivityAllowed } from '../config/commercialStatus.js';
+import { assertPaymentActivityAllowed, assertWebSalesAllowed } from '../config/commercialStatus.js';
 import { dispatchBillingEmails } from './billingEmails.js';
 import {
   IDENTIFY_TOP_UP_PACK,
@@ -776,10 +776,10 @@ export async function createCheckoutSession(args: {
    * Session if an HTTP request is safely retried. */
   idempotencyKey?: string;
 }): Promise<CheckoutSessionResult> {
-  // Commercial hold: fail before configuration, DynamoDB, or Stripe access.
-  // Reactivation requires both the repository status file and exact runtime
-  // enablement to change under review.
-  assertPaymentActivityAllowed();
+  // Commercial hold, or website sales paused: fail before configuration,
+  // DynamoDB, or Stripe access. Reopening either is a reviewed change to the
+  // repository status file; payments also need the exact runtime enablement.
+  assertWebSalesAllowed();
   const plan = getPlan(args.planId);
   const interval: BillingInterval = args.interval ?? 'month';
   // Withdrawn from sale: the cadence still exists for households already on
@@ -961,6 +961,9 @@ export async function createPortalSession(
   // configuration, so it is a payment surface and shares Checkout's gate.
   // Webhooks remain active separately for cancellation and other
   // already-originated subscription-event processing.
+  //
+  // Deliberately not `assertWebSalesAllowed`: a pause on new website sales must
+  // leave an existing subscriber able to manage or cancel.
   assertPaymentActivityAllowed();
   const sub = await getHouseholdSubscription(householdId);
   if (!sub.stripeCustomerId) {

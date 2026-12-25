@@ -1,15 +1,24 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { AskToUpgrade, LockedFeature } from '@/components/LockedFeature';
 import { formatNameList } from '@/utils/nameList';
 import { useAuthStore } from '@/store/authStore';
 import { server } from '../../msw/server';
 
 const API = 'http://localhost:4000';
+
+// Website sales are open unless a test flips this (tests/setup.ts starts every file that way).
+const build = vi.hoisted(() => ({ webSalesPaused: false }));
+vi.mock('@/config/commercialStatus', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/commercialStatus')>()),
+  get PAID_PLANS_PAUSED_ON_WEB() {
+    return build.webSalesPaused;
+  },
+}));
 
 const PLANS = [
   { id: 'seedling', name: 'Seedling', description: '', maxPlants: 10, maxMembers: 6 },
@@ -62,6 +71,7 @@ function signIn(role: 'admin' | 'member') {
 
 function stubReads({
   paymentsAvailable = true,
+  webSalesPaused = false,
   planId = 'seedling',
   plans = PLANS as Array<Record<string, unknown>>,
   members = [
@@ -73,6 +83,7 @@ function stubReads({
     http.get(`${API}/billing/plans`, () =>
       HttpResponse.json({
         paymentsAvailable,
+        webSalesPaused,
         commercialHold: { active: false, effectiveDate: '2026-09-01' },
         plans,
       })
@@ -248,13 +259,120 @@ describe('LockedFeature', () => {
     expect(screen.queryByRole('button', { name: /upgrade/ })).not.toBeInTheDocument();
   });
 
+  // The whole sentence. It may not go on to say that the feature is out of
+  // reach: a gift code and the iPhone app's In-App Purchase still unlock it.
+  const NO_ASK =
+    'New paid plans are not sold on the website right now, so a request to upgrade can’t be sent.';
+
   it('offers no ask while the API says payments are paused', async () => {
     signIn('member');
     stubReads({ paymentsAvailable: false });
     renderLocked(<LockedFeature feature="chat" />);
 
-    expect(await screen.findByText(/Paid plan changes are paused right now/)).toBeInTheDocument();
+    expect(await screen.findByText(NO_ASK)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /upgrade/ })).not.toBeInTheDocument();
+  });
+
+  // Website sales paused: the API still reports payments on (the iPhone app
+  // sells through Apple) and adds `webSalesPaused`. On the website that is
+  // "nothing to buy here", for the member's ask and for the admin's link.
+  it('offers a member no ask while website sales are paused', async () => {
+    signIn('member');
+    stubReads({ webSalesPaused: true });
+    renderLocked(<LockedFeature feature="chat" />);
+
+    expect(await screen.findByText(NO_ASK)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /upgrade/ })).not.toBeInTheDocument();
+    // No price either: the catalog's amounts are withheld with the sale.
+    expect(screen.getByTestId('locked-included')).toHaveTextContent('Included with Garden');
+    expect(screen.getByTestId('locked-included')).not.toHaveTextContent('$');
+  });
+
+  it('sends an admin to no plan grid while website sales are paused', async () => {
+    signIn('admin');
+    stubReads({
+      webSalesPaused: true,
+      members: [{ userId: 'u-me', name: 'Sam', role: 'admin' }],
+    });
+    renderLocked(<LockedFeature feature="chat" />);
+
+    expect(await screen.findByText('New paid plans are paused')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Change plan' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/you can change the household’s plan/)).not.toBeInTheDocument();
+    expect(screen.getByTestId('locked-included')).not.toHaveTextContent('$');
+  });
+
+  // The build knows about the pause before the plan list answers, and still
+  // knows when it never does: neither moment may offer a way to buy.
+  describe('before the plan list answers, or when it fails', () => {
+    afterEach(() => {
+      build.webSalesPaused = false;
+    });
+    const NO_ANSWER = [
+      {
+        when: 'is still loading',
+        status: 'pending',
+        plans: async () => {
+          await delay('infinite');
+          return HttpResponse.json({});
+        },
+      },
+      {
+        when: 'has failed',
+        status: 'error',
+        plans: () => HttpResponse.json({ message: 'nope' }, { status: 500 }),
+      },
+    ];
+    async function renderWithNoPlanList(
+      role: 'admin' | 'member',
+      { status, plans }: (typeof NO_ANSWER)[number]
+    ) {
+      let asked = 0;
+      signIn(role);
+      stubReads(role === 'admin' ? { members: [{ userId: 'u-me', name: 'Sam', role }] } : {});
+      server.use(
+        http.get(`${API}/billing/plans`, () => {
+          asked += 1;
+          return plans();
+        })
+      );
+      const { queryClient } = renderLocked(<LockedFeature feature="chat" />);
+      // Not before the request has gone out, and (for a failure) come back.
+      await waitFor(() => {
+        expect(asked).toBeGreaterThan(0);
+        expect(queryClient.getQueryState(['plans'])?.status).toBe(status);
+      });
+    }
+
+    it.each(NO_ANSWER)('admin, sales paused, the list $when: no link', async (answer) => {
+      build.webSalesPaused = true;
+      await renderWithNoPlanList('admin', answer);
+
+      expect(await screen.findByText('New paid plans are paused')).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Change plan' })).not.toBeInTheDocument();
+    });
+
+    it.each(NO_ANSWER)('admin, sales open, the list $when: the link', async (answer) => {
+      await renderWithNoPlanList('admin', answer);
+
+      expect(await screen.findByRole('link', { name: 'Change plan' })).toBeInTheDocument();
+      expect(screen.queryByText('New paid plans are paused')).not.toBeInTheDocument();
+    });
+
+    it.each(NO_ANSWER)('member, sales paused, the list $when: no ask', async (answer) => {
+      build.webSalesPaused = true;
+      await renderWithNoPlanList('member', answer);
+
+      expect(await screen.findByText(NO_ASK)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /upgrade/ })).not.toBeInTheDocument();
+    });
+
+    it.each(NO_ANSWER)('member, sales open, the list $when: an ask that waits', async (answer) => {
+      await renderWithNoPlanList('member', answer);
+
+      expect(await screen.findByRole('button', { name: /upgrade/ })).toBeDisabled();
+      expect(screen.queryByText(NO_ASK)).not.toBeInTheDocument();
+    });
   });
 
   it('never guesses a TIER: a failed subscription read names no plan on a cap feature', async () => {
@@ -364,8 +482,24 @@ describe('LockedFeature', () => {
     });
 
     afterEach(() => {
+      build.webSalesPaused = false;
       delete (window as unknown as { Capacitor?: unknown }).Capacitor;
     });
+
+    it.each(['admin', 'member'] as const)(
+      'never cites the website’s pause to a signed-in %s',
+      async (role) => {
+        build.webSalesPaused = true;
+        signIn(role);
+        stubReads(role === 'admin' ? { members: [{ userId: 'u-me', name: 'Sam', role }] } : {});
+        renderLocked(<LockedFeature feature="chat" />);
+
+        expect(
+          await screen.findByText("Plan changes aren't available in the app.")
+        ).toBeInTheDocument();
+        expect(document.body.textContent).not.toMatch(/paused|not sold on the website/);
+      }
+    );
 
     it('shows what the feature is, with no price and no ask, for a member (Guideline 3.1.1)', async () => {
       signIn('member');
