@@ -19,6 +19,8 @@
     "coldstart:measure": "node scripts/measure-cold-init.mjs",
     "entitlements:check": "node scripts/check-entitlement-gates.mjs",
     "eval": "vitest run tests/eval",
+    "eval:live:estimate": "EVAL_LIVE_MODE=estimate vitest run --config vitest.live-eval.config.ts",
+    "eval:live": "EVAL_LIVE_MODE=run vitest run --config vitest.live-eval.config.ts",
     "notify:price-change": "tsx src/scripts/sendPriceChangeNotice.ts",
     "notify:email-outage": "tsx src/scripts/sendEmailOutageNotice.ts",
     "trial:restart-outage": "tsx src/scripts/restartOutageTrial.ts",

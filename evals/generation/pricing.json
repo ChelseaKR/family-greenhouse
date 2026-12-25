@@ -1,0 +1,73 @@
+{
+  "purpose": "The on-demand prices the live eval's cost estimate and spend meter use. Nothing else in the harness carries a price: an unknown model id has no entry here and the run refuses to start.",
+  "source": "AWS Price List API, `aws pricing get-products --region us-east-1 --service-code AmazonBedrockFoundationModels`, servicename 'Claude Sonnet 4.6 (Amazon Bedrock Edition)', regionCode us-east-1, OnDemand terms. Claude Haiku 4.5 added 2026-12-19 for #891 from the same API: servicename 'Claude Haiku 4.5 (Amazon Bedrock Edition)', regionCode us-east-1, OnDemand terms.",
+  "retrievedOn": "2026-10-01",
+  "history": "First retrieved 2026-09-19 (publication 2026-09-11T12:44:10Z); re-checked 2026-10-01 before the live run (publication 2026-09-30T00:19:12Z): the Sonnet 4.6 prices were unchanged. Haiku 4.5 retrieved 2026-12-19 (publication 2026-12-18T21:30:14Z).",
+  "unit": "USD per one million tokens",
+  "models": {
+    "global.anthropic.claude-sonnet-4-6": {
+      "inputPerMTok": 3.0,
+      "outputPerMTok": 15.0,
+      "cacheReadPerMTok": 0.3,
+      "cacheWritePerMTok": 3.75,
+      "routing": "global cross-region inference profile",
+      "priceListUsageTypes": [
+        "USE1-MP:USE1_InputTokenCount_Global-Units",
+        "USE1-MP:USE1_OutputTokenCount_Global-Units",
+        "USE1-MP:USE1_CacheReadInputTokenCount_Global-Units",
+        "USE1-MP:USE1_CacheWriteInputTokenCount_Global-Units"
+      ],
+      "priceListPublicationDate": "2026-09-30T00:19:12Z"
+    },
+    "us.anthropic.claude-sonnet-4-6": {
+      "inputPerMTok": 3.3,
+      "outputPerMTok": 16.5,
+      "cacheReadPerMTok": 0.33,
+      "cacheWritePerMTok": 4.125,
+      "routing": "US regional cross-region inference profile (the 1.10x regional-endpoint premium)",
+      "priceListUsageTypes": [
+        "USE1-MP:USE1_InputTokenCount-Units",
+        "USE1-MP:USE1_OutputTokenCount-Units",
+        "USE1-MP:USE1_CacheReadInputTokenCount-Units",
+        "USE1-MP:USE1_CacheWriteInputTokenCount-Units"
+      ],
+      "priceListPublicationDate": "2026-09-30T00:19:12Z"
+    },
+    "global.anthropic.claude-haiku-4-5-20251001-v1:0": {
+      "inputPerMTok": 1.0,
+      "outputPerMTok": 5.0,
+      "cacheReadPerMTok": 0.1,
+      "cacheWritePerMTok": 1.25,
+      "routing": "global cross-region inference profile",
+      "priceListUsageTypes": [
+        "USE1-MP:USE1_InputTokenCount_Global-Units",
+        "USE1-MP:USE1_OutputTokenCount_Global-Units",
+        "USE1-MP:USE1_CacheReadInputTokenCount_Global-Units",
+        "USE1-MP:USE1_CacheWriteInputTokenCount_Global-Units"
+      ],
+      "priceListPublicationDate": "2026-12-18T21:30:14Z"
+    },
+    "us.anthropic.claude-haiku-4-5-20251001-v1:0": {
+      "inputPerMTok": 1.1,
+      "outputPerMTok": 5.5,
+      "cacheReadPerMTok": 0.11,
+      "cacheWritePerMTok": 1.375,
+      "routing": "US regional cross-region inference profile, production's chat model id (the 1.10x regional-endpoint premium)",
+      "priceListUsageTypes": [
+        "USE1-MP:USE1_InputTokenCount-Units",
+        "USE1-MP:USE1_OutputTokenCount-Units",
+        "USE1-MP:USE1_CacheReadInputTokenCount-Units",
+        "USE1-MP:USE1_CacheWriteInputTokenCount-Units"
+      ],
+      "priceListPublicationDate": "2026-12-18T21:30:14Z"
+    }
+  },
+  "embeddings": {
+    "amazon.titan-embed-text-v2:0": {
+      "per1KTok": 2e-5,
+      "source": "AWS Price List API, service code AmazonBedrock, usagetype USE1-TitanEmbeddingV2-Text-input-tokens ($0.00002 per 1K tokens for TitanEmbeddingsV2-Text-input-tokens in US East)",
+      "priceListPublicationDate": "2026-09-17T23:16:09Z"
+    }
+  },
+  "countTokens": "The Bedrock CountTokens operation used by the estimate has no price dimension in the AWS Price List for this service; it is recorded in the spend ledger at $0 and its calls are listed there so that assumption can be checked."
+}
