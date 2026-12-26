@@ -69,9 +69,9 @@ function isServerDefaultTimeZone(zone: string): boolean {
   return zone === '' || zone === 'UTC';
 }
 
-/** The household-email toggles, in the order they appear in the form. Kept as
+/** The household-update toggles, in the order they appear in the form. Kept as
  *  data so the four rows are one map, not four near-identical JSX blocks. */
-const HOUSEHOLD_EMAIL_TOGGLES = [
+const HOUSEHOLD_UPDATE_TOGGLES = [
   { key: 'memberJoined', titleKey: 'memberJoinedTitle', descriptionKey: 'memberJoinedDescription' },
   {
     key: 'taskUpForGrabs',
@@ -512,6 +512,7 @@ export function NotificationSettings() {
 
   const prefs = prefsQuery.data;
   const smsAvailable = prefs.smsAvailable ?? false;
+  const householdChannelOn = prefs.email || prefs.browser;
   // Three states, and a fourth: the field being ABSENT means this server
   // predates the contract and never looked, which is different from it having
   // looked and failed (`'unknown'`). Absent renders nothing; `'unknown'`
@@ -656,9 +657,9 @@ export function NotificationSettings() {
           </label>
         </div>
 
-        {/* Household emails — one switch each. Before these, `weeklyDigest` was
-            the only per-email control in the product, so anyone who wanted
-            fewer emails had to turn the whole channel off. */}
+        {/* Household updates — one switch each. They ride whichever of email and
+            push the member has on (backend householdEmails.ts), so they are
+            dimmed only when both are off. */}
         <div
           role="group"
           aria-labelledby={`${fieldId}-household-title`}
@@ -666,15 +667,15 @@ export function NotificationSettings() {
           className="border-b border-primary-100/70 pb-4"
         >
           <p id={`${fieldId}-household-title`} className="text-sm font-medium text-gray-900">
-            {t('notifications.householdEmailsTitle')}
+            {t('notifications.householdUpdatesTitle')}
           </p>
           <p id={desc('household')} className="text-sm text-gray-600">
-            {prefs.email
-              ? t('notifications.householdEmailsDescription')
-              : t('notifications.householdEmailsRequiresEmail')}
+            {householdChannelOn
+              ? t('notifications.householdUpdatesDescription')
+              : t('notifications.householdUpdatesRequireChannel')}
           </p>
           <div className="mt-3 space-y-3">
-            {HOUSEHOLD_EMAIL_TOGGLES.map((toggle) => (
+            {HOUSEHOLD_UPDATE_TOGGLES.map((toggle) => (
               <div key={toggle.key} className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-sm text-gray-900">{t(`notifications.${toggle.titleKey}`)}</p>
@@ -689,8 +690,8 @@ export function NotificationSettings() {
                     type="checkbox"
                     className="h-5 w-5 accent-primary-700"
                     aria-describedby={desc(toggle.key)}
-                    checked={(prefs[toggle.key] ?? true) && prefs.email}
-                    disabled={!prefs.email || saveMutation.isPending}
+                    checked={(prefs[toggle.key] ?? true) && householdChannelOn}
+                    disabled={!householdChannelOn || saveMutation.isPending}
                     onChange={(e) => save({ [toggle.key]: e.target.checked })}
                   />
                 </label>

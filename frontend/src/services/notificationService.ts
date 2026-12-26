@@ -36,8 +36,8 @@ export interface NotificationPreferences {
   pestAlerts: boolean;
   /** Weekly "plants at risk" digest email. Defaults on when email is enabled. */
   weeklyDigest: boolean;
-  /** Household emails — each individually switchable, all default on when
-   *  email is enabled. See docs/notifications.md. */
+  /** Household updates — each individually switchable, sent by email, push or
+   *  both, whichever is on. See docs/notifications.md. */
   memberJoined: boolean;
   taskUpForGrabs: boolean;
   coverageUpdates: boolean;
@@ -182,7 +182,7 @@ export function buildPreferencesUpdate(
     timezone: current.timezone,
     pestAlerts: current.pestAlerts ?? false,
     weeklyDigest: current.weeklyDigest ?? true,
-    // Household emails. `?? true` matches the server's read-time defaulting for
+    // Household updates. `?? true` matches the server's read-time defaulting for
     // rows written before these toggles existed (on iff email is on), so a
     // save from this form never silently flips one off.
     memberJoined: current.memberJoined ?? true,

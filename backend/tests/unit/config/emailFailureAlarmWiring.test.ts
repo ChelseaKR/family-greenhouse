@@ -110,6 +110,8 @@ const NOT_COUNTED: Record<string, string> = {
   apns_send_failed: 'An iOS push, not an email.',
   'household_email.finalize_failed':
     'SES already accepted the email; only the dedupe marker write failed, so the risk is a duplicate, not a missing email.',
+  'household_email.push_record_failed':
+    'The push arrived and only its marker write failed, so the risk is a repeated push. The email failure beside it logs its own counted message.',
   'household_email.item_parse_failed':
     'One queued item could not be parsed and is left out of a body that is still sent.',
   email_outage_notice_send_failed:

@@ -18,6 +18,13 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
 
 ### Changed
 
+- **Household updates arrive as notifications too, not only by email.** Someone
+  joining or leaving, tasks up for grabs, being named as cover, and being covered
+  for now go to whichever of email and notifications a member has on, or both.
+  Before, turning email off stopped them. Someone who already has notifications
+  on starts getting these there with this release; each one still has its own
+  switch in Settings → Notifications.
+
 - The website stops selling new paid plans, gifts and identification packs.
   Existing subscriptions, the billing portal, gift codes already bought and
   Apple In-App Purchase are not affected. The switch is `webSalesPaused` in

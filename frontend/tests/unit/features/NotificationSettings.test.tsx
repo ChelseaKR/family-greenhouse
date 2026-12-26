@@ -165,7 +165,7 @@ describe('NotificationSettings', () => {
 
     // The household email switches sit under one title; they are a group
     // named by it, and each switch carries its own one-line description.
-    const household = screen.getByRole('group', { name: 'Household emails' });
+    const household = screen.getByRole('group', { name: 'Household updates' });
     const switches = within(household).getAllByRole('checkbox');
     expect(switches.length).toBeGreaterThan(1);
     for (const toggle of switches) {
@@ -905,12 +905,20 @@ describe('NotificationSettings', () => {
     });
   });
 
-  it('disables every household email switch when the email channel is off', async () => {
+  it('disables the household switches only when email and push are both off', async () => {
     await renderSettings(prefs({ email: false }));
     expect(screen.getByRole('checkbox', { name: 'Someone covered for you' })).toBeDisabled();
     expect(
-      screen.getByText('Turn on email notifications to receive household emails.')
+      screen.getByText('Turn on email or notifications to receive household updates.')
     ).toBeInTheDocument();
+    cleanupRender();
+
+    // Push instead of email: household updates still apply; the digest is an email.
+    await renderSettings(prefs({ email: false, browser: true }));
+    const toggle = screen.getByRole('checkbox', { name: 'Someone covered for you' });
+    expect(toggle).toBeEnabled();
+    expect(toggle).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Weekly plant digest' })).toBeDisabled();
   });
 
   describe('email deliverability', () => {

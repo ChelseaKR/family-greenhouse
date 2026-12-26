@@ -36,6 +36,10 @@ vi.mock('../../../src/services/emailNotifier.js', () => ({
   sendEmail: vi.fn().mockResolvedValue(true),
 }));
 
+vi.mock('../../../src/services/notifier.js', () => ({
+  sendToUser: vi.fn(),
+}));
+
 const NOW = new Date('2026-09-03T12:00:00.000Z');
 const DAY = 24 * 60 * 60 * 1000;
 const overdueBy = (days: number) => new Date(NOW.getTime() - days * DAY).toISOString();
@@ -103,6 +107,15 @@ async function mockRoster(members = [memberA, memberB]) {
   } as never);
 }
 
+async function mockPush(browser: 'delivered' | 'failed') {
+  const notifier = await import('../../../src/services/notifier.js');
+  vi.mocked(notifier.sendToUser).mockResolvedValue({
+    delivered: browser === 'delivered',
+    dndSuppressedOnly: false,
+    channels: { browser, email: 'skipped', sms: 'skipped' },
+  });
+}
+
 beforeEach(async () => {
   vi.clearAllMocks();
   process.env.FRONTEND_URL = 'https://app.example.net';
@@ -110,6 +123,7 @@ beforeEach(async () => {
   vi.mocked(dynamodb.send).mockResolvedValue({} as never);
   const emailNotifier = await import('../../../src/services/emailNotifier.js');
   vi.mocked(emailNotifier.sendEmail).mockResolvedValue(true);
+  await mockPush('delivered');
   const prefsModule = await import('../../../src/services/notificationPrefs.js');
   vi.mocked(prefsModule.isInDndWindow).mockReturnValue(false);
   await mockPrefs();
@@ -1113,6 +1127,127 @@ describe('flushUser', () => {
 
     expect(await flushUser('u1', NOW)).toMatchObject({ sent: 0 });
     expect(emailNotifier.sendEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe('flushUser by email, push or both', () => {
+  const load = async () => ({
+    ...(await import('../../../src/services/householdEmails.js')),
+    sendEmail: vi.mocked((await import('../../../src/services/emailNotifier.js')).sendEmail),
+    sendToUser: vi.mocked((await import('../../../src/services/notifier.js')).sendToUser),
+  });
+
+  it('queues for a member who chose push instead of email', async () => {
+    await mockRoster([memberA, memberB]);
+    await mockPrefs({ u1: { email: false, browser: true }, u2: { email: false } });
+    const { notifyMemberJoined } = await load();
+    expect(await notifyMemberJoined({ householdId: 'hh', joinedUserId: 'u3' }, NOW)).toBe(1);
+  });
+
+  it('sends no push to a member who only has email on', async () => {
+    await mockQueue([pendingRow()]);
+    const { flushUser, sendToUser, sendEmail } = await load();
+    expect((await flushUser('u1', NOW)).sent).toBe(1);
+    expect(sendEmail).toHaveBeenCalledOnce();
+    expect(sendToUser).not.toHaveBeenCalled();
+  });
+
+  it('sends only the push, and finishes the row, with email off', async () => {
+    await mockQueue([pendingRow()]);
+    await mockPrefs({ u1: { email: false, browser: true } });
+    const { flushUser, sendToUser, sendEmail } = await load();
+
+    expect(await flushUser('u1', NOW)).toMatchObject({ sent: 1, failed: 0 });
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(sendToUser).toHaveBeenCalledWith(
+      { userId: 'u1', email: 'sam@x.com' },
+      {
+        title: 'Priya joined The Kim House',
+        body: 'They can now see the household plants and mark tasks done.',
+        url: 'https://app.example.net/household',
+        tag: 'member_joined#hh#u3',
+      },
+      expect.objectContaining({ channels: ['browser'], now: NOW })
+    );
+    const [update] = await updateInputs();
+    expect(update.UpdateExpression).toContain('#sentAt');
+  });
+
+  it('sends both when both are on', async () => {
+    await mockQueue([pendingRow()]);
+    await mockPrefs({ u1: { browser: true } });
+    const { flushUser, sendToUser, sendEmail } = await load();
+    expect((await flushUser('u1', NOW)).sent).toBe(1);
+    expect(sendEmail).toHaveBeenCalledOnce();
+    expect(sendToUser).toHaveBeenCalledOnce();
+  });
+
+  it('leaves the row pending when push is the only channel and no device was reached', async () => {
+    await mockQueue([pendingRow()]);
+    await mockPrefs({ u1: { email: false, browser: true } });
+    await mockPush('failed');
+    const { flushUser } = await load();
+    expect(await flushUser('u1', NOW)).toMatchObject({ sent: 0, failed: 1 });
+    expect(await updateInputs()).toEqual([]);
+  });
+
+  it('does not hold the row for a failed push once the email is accepted', async () => {
+    await mockQueue([pendingRow()]);
+    await mockPrefs({ u1: { browser: true } });
+    await mockPush('failed');
+    const { flushUser } = await load();
+    expect(await flushUser('u1', NOW)).toMatchObject({ sent: 1, failed: 0 });
+  });
+
+  it('records a push that arrived when the email failed, so the retry is email only', async () => {
+    await mockQueue([pendingRow()]);
+    await mockPrefs({ u1: { browser: true } });
+    const { flushUser, sendToUser, sendEmail } = await load();
+    sendEmail.mockRejectedValueOnce(new Error('ses down'));
+
+    expect(await flushUser('u1', NOW)).toMatchObject({ sent: 0, failed: 1 });
+    const updates = await updateInputs();
+    expect(updates).toHaveLength(1);
+    expect(updates[0].UpdateExpression).toBe('SET #pushSentAt = :pushSentAt');
+    expect(expressionProblems(updates[0])).toEqual([]);
+
+    await mockQueue([pendingRow({ pushSentAt: NOW.toISOString() })]);
+    expect((await flushUser('u1', NOW)).sent).toBe(1);
+    expect(sendToUser).toHaveBeenCalledOnce();
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it('holds the push during quiet hours too', async () => {
+    await mockQueue([pendingRow()]);
+    await mockPrefs({ u1: { email: false, browser: true } });
+    const prefs = await import('../../../src/services/notificationPrefs.js');
+    vi.mocked(prefs.isInDndWindow).mockReturnValue(true);
+    const { flushUser, sendToUser } = await load();
+    expect((await flushUser('u1', NOW)).deferred).toBe(1);
+    expect(sendToUser).not.toHaveBeenCalled();
+  });
+
+  it('never puts a completion note in the push', async () => {
+    const { renderQueued } = await load();
+    const rendered = renderQueued(
+      pendingRow({
+        kind: 'care_credit',
+        items: [
+          JSON.stringify({
+            plantId: 'p1',
+            plantName: 'Monstera',
+            type: 'water',
+            customType: null,
+            actorName: 'Alex',
+            note: 'key is under the mat',
+          }),
+        ],
+      }) as never,
+      'en',
+      NOW
+    );
+    expect(rendered?.text).toContain('key is under the mat');
+    expect(JSON.stringify([rendered?.subject, rendered?.push])).not.toContain('under the mat');
   });
 });
 

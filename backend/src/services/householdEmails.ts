@@ -52,6 +52,21 @@
  * which the audit correctly notes is not the same thing. Bounce handling lives
  * with the SES configuration set (a separate branch).
  *
+ * ## Email, push, or both
+ *
+ * Each message goes to whichever channels the recipient has on: email, push
+ * (the `browser` preference, which covers browsers and the phone apps), or
+ * both. The per-message switches decide WHAT a person hears about, and the
+ * channel switches decide HOW. It used to be email only, so someone who chose
+ * push instead of email stopped hearing about their household at all. The
+ * names in this module (`HHEMAIL#`, `household_email.*`) predate that and are
+ * kept: stored rows and production alarms are keyed on them.
+ *
+ * One row covers both channels. With email on, the row is finished when SES
+ * accepts the email; a push that already arrived is recorded on the row
+ * (`pushSentAt`), so an email retry never repeats it. With email off, it is
+ * finished when a push arrives.
+ *
  * ## Honesty rules applied here
  *
  * `docs/adr/0010-settled-read-states.md`: a read that did not settle is a
@@ -77,6 +92,7 @@ import * as taskService from './taskService.js';
 import * as plantService from './plantService.js';
 import * as notificationPrefs from './notificationPrefs.js';
 import * as emailNotifier from './emailNotifier.js';
+import * as notifier from './notifier.js';
 import * as scheduledFanOut from './scheduledFanOut.js';
 import {
   composeCareCreditEmail,
@@ -90,6 +106,7 @@ import {
   type ComposedEmail,
   type EmailLocale,
 } from './emailCopy.js';
+import { composeHouseholdPushBody } from './householdPushCopy.js';
 import { resolveEmailLocale } from './email/locale.js';
 
 export const QUEUE_SK_PREFIX = 'HHEMAIL#';
@@ -188,6 +205,8 @@ interface QueueRow {
   /** Real events beyond the ones in `items`. Counted, never dropped silently. */
   overflow?: number;
   status: 'pending' | 'sent';
+  /** Set when the push arrived but the email still has to be retried. */
+  pushSentAt?: string;
   createdAt: string;
   expiresAt: string;
 }
@@ -266,7 +285,15 @@ function queueKey(userId: string, dedupeKey: string): { PK: string; SK: string }
 export type EnqueueResult = 'queued' | 'duplicate' | 'suppressed' | 'counted';
 
 /**
- * Decide whether this recipient wants this email at all.
+ * Whether any channel that carries household messages is on: email, or push
+ * (`browser`, see `notifier.sendToUser`). SMS does not carry them.
+ */
+function hasHouseholdChannel(prefs: notificationPrefs.NotificationPreferences): boolean {
+  return prefs.email || prefs.browser;
+}
+
+/**
+ * Decide whether this recipient wants this message at all, on any channel.
  *
  * Returns the prefs when they do, so the caller can key its dedupe marker on
  * the recipient's own local date (their timezone, not the Lambda's) and render
@@ -277,7 +304,7 @@ async function eligible(
   kind: HouseholdEmailKind
 ): Promise<notificationPrefs.NotificationPreferences | null> {
   const prefs = await notificationPrefs.getPreferences(userId);
-  if (!prefs.email) return null;
+  if (!hasHouseholdChannel(prefs)) return null;
   if (!prefs[PREF_KEY[kind]]) return null;
   return prefs;
 }
@@ -460,107 +487,167 @@ function parseItems<T>(items: string[]): T[] {
   return out;
 }
 
-/** Turn a queued row into an email, in the recipient's language. Pure apart
- *  from the URL base, and exported so every kind's copy is unit-testable
- *  without a queue or SES. */
+/** One household message in both of its forms. `push` has no title of its own:
+ *  the email's subject is the title. */
+export interface RenderedHouseholdMessage extends ComposedEmail {
+  push: { body: string; url: string };
+}
+
+/** Turn a queued row into an email and its push form, in the recipient's
+ *  language. Pure apart from the URL base, and exported so every kind's copy
+ *  is unit-testable without a queue or a provider. */
 export function renderQueued(
   row: Pick<QueueRow, 'kind' | 'items' | 'overflow'>,
   locale: EmailLocale,
   now: Date
-): ComposedEmail | null {
+): RenderedHouseholdMessage | null {
   const settings = settingsUrl();
   switch (row.kind) {
     case 'member_joined': {
       const [item] = parseItems<MemberJoinedItem>(row.items);
       if (!item) return null;
-      return composeMemberJoinedEmail(
-        {
-          memberName: item.memberName,
-          householdName: item.householdName,
-          recipientSentTheInvite: item.invitedByRecipient,
-          householdUrl: item.householdUrl,
-          settingsUrl: settings,
+      return {
+        ...composeMemberJoinedEmail(
+          {
+            memberName: item.memberName,
+            householdName: item.householdName,
+            recipientSentTheInvite: item.invitedByRecipient,
+            householdUrl: item.householdUrl,
+            settingsUrl: settings,
+          },
+          locale
+        ),
+        push: {
+          body: composeHouseholdPushBody({ kind: 'member_joined' }, locale),
+          url: item.householdUrl,
         },
-        locale
-      );
+      };
     }
     case 'member_left': {
       const [item] = parseItems<MemberLeftItem>(row.items);
       if (!item) return null;
-      return composeMemberLeftEmail(
-        {
-          memberName: item.memberName,
-          householdName: item.householdName,
-          releasedTasks: item.releasedTasks,
-          caretakerSeats: item.caretakerSeats,
-          householdUrl: item.householdUrl,
-          tasksUrl: appLink('/tasks'),
-          settingsUrl: settings,
+      return {
+        ...composeMemberLeftEmail(
+          {
+            memberName: item.memberName,
+            householdName: item.householdName,
+            releasedTasks: item.releasedTasks,
+            caretakerSeats: item.caretakerSeats,
+            householdUrl: item.householdUrl,
+            tasksUrl: appLink('/tasks'),
+            settingsUrl: settings,
+          },
+          locale
+        ),
+        push: {
+          body: composeHouseholdPushBody(
+            {
+              kind: 'member_left',
+              releasedTasks: item.releasedTasks,
+              caretakerSeats: item.caretakerSeats,
+            },
+            locale
+          ),
+          url: item.householdUrl,
         },
-        locale
-      );
+      };
     }
     case 'up_for_grabs': {
       const [item] = parseItems<UpForGrabsItem>(row.items);
       if (!item) return null;
-      return composeUpForGrabsEmail(
-        {
-          householdName: item.householdName,
-          totalCount: item.totalCount,
-          tasks: item.tasks.map((t) => ({
-            plantName: t.plantName,
-            taskLabel: taskLabel(t, locale),
-            daysUntilDue: daysUntilDue(t.nextDue, now),
-            plantUrl: plantUrl(t.plantId),
-          })),
-          claimUrl: appLink('/tasks?filter=overdue'),
-          settingsUrl: settings,
+      return {
+        ...composeUpForGrabsEmail(
+          {
+            householdName: item.householdName,
+            totalCount: item.totalCount,
+            tasks: item.tasks.map((t) => ({
+              plantName: t.plantName,
+              taskLabel: taskLabel(t, locale),
+              daysUntilDue: daysUntilDue(t.nextDue, now),
+              plantUrl: plantUrl(t.plantId),
+            })),
+            claimUrl: appLink('/tasks?filter=overdue'),
+            settingsUrl: settings,
+          },
+          locale
+        ),
+        push: {
+          body: composeHouseholdPushBody(
+            {
+              kind: 'up_for_grabs',
+              plantNames: item.tasks.map((t) => t.plantName),
+              totalCount: item.totalCount,
+            },
+            locale
+          ),
+          url: appLink('/tasks'),
         },
-        locale
-      );
+      };
     }
     case 'coverage': {
       const [item] = parseItems<CoverageItem>(row.items);
       if (!item) return null;
-      return composeCoverageEmail(
-        {
-          awayName: item.awayName,
-          householdName: item.householdName,
-          startDate: item.startDate,
-          endDate: item.endDate,
-          tasks:
-            item.tasks === null
-              ? null
-              : item.tasks.map((t) => ({
-                  plantName: t.plantName,
-                  taskLabel: taskLabel(t, locale),
-                  dueDate: t.nextDue,
-                  plantUrl: plantUrl(t.plantId),
-                })),
-          tasksUrl: appLink('/tasks'),
-          settingsUrl: settings,
+      return {
+        ...composeCoverageEmail(
+          {
+            awayName: item.awayName,
+            householdName: item.householdName,
+            startDate: item.startDate,
+            endDate: item.endDate,
+            tasks:
+              item.tasks === null
+                ? null
+                : item.tasks.map((t) => ({
+                    plantName: t.plantName,
+                    taskLabel: taskLabel(t, locale),
+                    dueDate: t.nextDue,
+                    plantUrl: plantUrl(t.plantId),
+                  })),
+            tasksUrl: appLink('/tasks'),
+            settingsUrl: settings,
+          },
+          locale
+        ),
+        push: {
+          body: composeHouseholdPushBody(
+            { kind: 'coverage', startDate: item.startDate, endDate: item.endDate },
+            locale
+          ),
+          url: appLink('/tasks'),
         },
-        locale
-      );
+      };
     }
     case 'care_credit': {
       const items = parseItems<CareCreditItemPayload>(row.items);
       if (items.length === 0) return null;
-      return composeCareCreditEmail(
-        {
-          items: items.map((i) => ({
-            plantName: i.plantName,
-            taskLabel: taskLabel(i, locale),
-            actorName: i.actorName,
-            note: i.note,
-            plantUrl: plantUrl(i.plantId),
-          })),
-          moreCount: row.overflow ?? 0,
-          activityUrl: appLink('/dashboard'),
-          settingsUrl: settings,
+      return {
+        ...composeCareCreditEmail(
+          {
+            items: items.map((i) => ({
+              plantName: i.plantName,
+              taskLabel: taskLabel(i, locale),
+              actorName: i.actorName,
+              note: i.note,
+              plantUrl: plantUrl(i.plantId),
+            })),
+            moreCount: row.overflow ?? 0,
+            activityUrl: appLink('/dashboard'),
+            settingsUrl: settings,
+          },
+          locale
+        ),
+        push: {
+          body: composeHouseholdPushBody(
+            {
+              kind: 'care_credit',
+              plantNames: items.map((i) => i.plantName),
+              totalCount: items.length + (row.overflow ?? 0),
+            },
+            locale
+          ),
+          url: appLink('/dashboard'),
         },
-        locale
-      );
+      };
     }
   }
 }
@@ -596,12 +683,26 @@ async function markSent(key: { PK: string; SK: string }, now: Date): Promise<voi
   );
 }
 
+/** Remember that the push arrived while the email still has to be retried. */
+async function markPushSent(key: { PK: string; SK: string }, now: Date): Promise<void> {
+  await dynamodb.send(
+    new UpdateCommand({
+      TableName: TABLE_NAME,
+      Key: key,
+      UpdateExpression: 'SET #pushSentAt = :pushSentAt',
+      ConditionExpression: '#status = :pending',
+      ExpressionAttributeNames: { '#status': 'status', '#pushSentAt': 'pushSentAt' },
+      ExpressionAttributeValues: { ':pending': 'pending', ':pushSentAt': now.toISOString() },
+    })
+  );
+}
+
 async function discard(key: { PK: string; SK: string }): Promise<void> {
   await dynamodb.send(new DeleteCommand({ TableName: TABLE_NAME, Key: key }));
 }
 
 /**
- * Deliver one user's queued household emails.
+ * Deliver one user's queued household messages, by email, push or both.
  *
  * Called for every member on the hourly reminder pass. A user with nothing
  * queued costs one small Query and returns immediately, which is why this can
@@ -650,8 +751,8 @@ export async function flushUser(userId: string, now: Date = new Date()): Promise
       continue;
     }
     // Preferences are re-read at send time, not trusted from enqueue time: a
-    // user who switches an email off should not receive one already queued.
-    if (!prefs.email || !prefs[PREF_KEY[row.kind]]) {
+    // user who switches a message off should not receive one already queued.
+    if (!hasHouseholdChannel(prefs) || !prefs[PREF_KEY[row.kind]]) {
       summary.suppressed += 1;
       await discard(key);
       continue;
@@ -672,25 +773,55 @@ export async function flushUser(userId: string, now: Date = new Date()): Promise
       await discard(key);
       continue;
     }
-    let delivered: boolean;
-    try {
-      delivered = await emailNotifier.sendEmail({
-        to: row.email,
-        subject: composed.subject,
-        text: composed.text,
-      });
-    } catch (err) {
-      summary.failed += 1;
-      logger.warn(
-        { err: (err as Error).message, userId, householdId: row.householdId, kind: row.kind },
-        'household_email.send_failed'
+    // Push first. It never throws: `sendToUser` reports a failed channel.
+    let pushJustSent = false;
+    if (prefs.browser && !row.pushSentAt) {
+      const result = await notifier.sendToUser(
+        { userId, email: row.email },
+        {
+          title: composed.subject,
+          body: composed.push.body,
+          url: composed.push.url,
+          tag: row.SK.slice(QUEUE_SK_PREFIX.length),
+        },
+        { channels: ['browser'], preferences: prefs, now }
       );
-      continue;
+      pushJustSent = result.channels.browser === 'delivered';
+    }
+    const pushSent = pushJustSent || Boolean(row.pushSentAt);
+
+    // With email on, only an accepted email finishes the row. With it off, the
+    // push is the whole delivery.
+    let delivered = pushSent;
+    if (prefs.email) {
+      try {
+        delivered = await emailNotifier.sendEmail({
+          to: row.email,
+          subject: composed.subject,
+          text: composed.text,
+        });
+      } catch (err) {
+        delivered = false;
+        logger.warn(
+          { err: (err as Error).message, userId, householdId: row.householdId, kind: row.kind },
+          'household_email.send_failed'
+        );
+      }
     }
     if (!delivered) {
-      // A dry run (SES unconfigured) is not a delivery. Leave the row pending
-      // so a configured environment still sends it.
+      // Not a delivery: a dry run (SES or push unconfigured), a refused send,
+      // or no device to push to. Leave the row pending for a later pass.
       summary.failed += 1;
+      if (pushJustSent) {
+        try {
+          await markPushSent(key, now);
+        } catch (err) {
+          logger.warn(
+            { err: (err as Error).message, userId, kind: row.kind },
+            'household_email.push_record_failed'
+          );
+        }
+      }
       continue;
     }
     summary.sent += 1;
@@ -701,6 +832,8 @@ export async function flushUser(userId: string, now: Date = new Date()): Promise
         kind: row.kind,
         locale,
         localeSource,
+        email: prefs.email,
+        push: pushSent,
         msg: 'household_email.sent',
       },
       'household_email.sent'
@@ -708,7 +841,7 @@ export async function flushUser(userId: string, now: Date = new Date()): Promise
     try {
       await markSent(key, now);
     } catch (err) {
-      // SES already has the message. Never delete or reopen the row here —
+      // The message has already gone out. Never delete or reopen the row here —
       // that would guarantee a duplicate on the next pass.
       logger.warn(
         { err: (err as Error).message, userId, kind: row.kind },
@@ -1217,9 +1350,10 @@ export async function notifyCoveredCompletion(
 
 export interface HouseholdEmailRunSummary {
   households: number;
-  /** Households offered an up-for-grabs email this pass. */
+  /** Households offered an up-for-grabs message this pass. */
   offered: number;
-  /** Emails SES accepted. Not a delivery claim — see the module comment. */
+  /** Messages finished: SES accepted the email or, with email off, a push
+   *  arrived. Not a delivery claim — see the module comment. */
   sent: number;
   /** Left for a later pass because the recipient is inside their quiet hours. */
   deferred: number;
