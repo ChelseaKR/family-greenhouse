@@ -33,6 +33,15 @@ render() {
   rsvg-convert --width "$width" --height "$height" "$source" --output "$output"
 }
 
+# Full-bleed icons are written without an alpha channel: the App Store rejects
+# an app icon that has one, and rsvg-convert may emit RGBA for opaque art.
+render_opaque() {
+  local source="$1" width="$2" height="$3" output="$4"
+  local rgba="$TMP/opaque-${width}x${height}.png"
+  render "$source" "$width" "$height" "$rgba"
+  ffmpeg -loglevel error -y -i "$rgba" -pix_fmt rgb24 "$output"
+}
+
 composite_on_color() {
   local foreground="$1" color="$2" width="$3" height="$4" output="$5"
   ffmpeg -loglevel error -y \
@@ -58,8 +67,8 @@ render "$PUBLIC/icon.svg" 16 16 "$TMP/favicon-16.png"
 render "$PUBLIC/icon.svg" 48 48 "$TMP/favicon-48.png"
 render "$PUBLIC/icon.svg" 192 192 "$PUBLIC/icon-192.png"
 render "$PUBLIC/icon.svg" 512 512 "$PUBLIC/icon-512.png"
-render "$PUBLIC/icon-on-green.svg" 512 512 "$PUBLIC/icon-512-on-green.png"
-render "$PUBLIC/icon-on-green.svg" 180 180 "$PUBLIC/apple-touch-icon.png"
+render_opaque "$PUBLIC/icon-on-green.svg" 512 512 "$PUBLIC/icon-512-on-green.png"
+render_opaque "$PUBLIC/icon-on-green.svg" 180 180 "$PUBLIC/apple-touch-icon.png"
 node "$SCRIPT_DIR/pack-ico.mjs" \
   "$PUBLIC/favicon.ico" \
   "$TMP/favicon-16.png" \
@@ -76,10 +85,10 @@ render "$SOURCES/twitter-card.svg" 1200 600 "$PUBLIC/twitter-card.png"
 # binaries uploaded to the stores are reviewable and reproducible.
 render "$PUBLIC/icon.svg" 512 512 "$STORE/google-play/app-icon-512.png"
 render "$SOURCES/play-feature-graphic.svg" 1024 500 "$STORE/google-play/feature-graphic-1024x500.png"
-render "$PUBLIC/icon-on-green.svg" 1024 1024 "$STORE/app-store/app-icon-1024.png"
+render_opaque "$PUBLIC/icon-on-green.svg" 1024 1024 "$STORE/app-store/app-icon-1024.png"
 
 # iOS app icon and universal launch art.
-render "$PUBLIC/icon-on-green.svg" 1024 1024 "$IOS/AppIcon.appiconset/AppIcon-512@2x.png"
+render_opaque "$PUBLIC/icon-on-green.svg" 1024 1024 "$IOS/AppIcon.appiconset/AppIcon-512@2x.png"
 for splash in \
   "$IOS/Splash.imageset/splash-2732x2732.png" \
   "$IOS/Splash.imageset/splash-2732x2732-1.png" \
@@ -95,7 +104,7 @@ declare -A foreground_sizes=(
   [mdpi]=108 [hdpi]=162 [xhdpi]=216 [xxhdpi]=324 [xxxhdpi]=432
 )
 for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-  render "$PUBLIC/icon-on-green.svg" "${launcher_sizes[$density]}" "${launcher_sizes[$density]}" "$ANDROID/mipmap-$density/ic_launcher.png"
+  render_opaque "$PUBLIC/icon-on-green.svg" "${launcher_sizes[$density]}" "${launcher_sizes[$density]}" "$ANDROID/mipmap-$density/ic_launcher.png"
   render "$SOURCES/icon-round.svg" "${launcher_sizes[$density]}" "${launcher_sizes[$density]}" "$ANDROID/mipmap-$density/ic_launcher_round.png"
   render "$SOURCES/icon-foreground.svg" "${foreground_sizes[$density]}" "${foreground_sizes[$density]}" "$ANDROID/mipmap-$density/ic_launcher_foreground.png"
 done

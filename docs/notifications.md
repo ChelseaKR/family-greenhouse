@@ -6,7 +6,8 @@ Two families of message ride those channels:
 
 - **Reminders and summaries** — "your plants need care". Per-member, plant-shaped, described below.
 - **[Household emails](#household-emails)** — "the people you share care with did
-  something". Email only, event-driven, and each individually switchable.
+  something". By email, push or both, whichever the member has on; event-driven,
+  and each individually switchable.
 
 A fourth channel belongs to the **household**, not to a person: the
 [household chat channel](#household-chat-channel) posts the morning plant-care
@@ -923,6 +924,25 @@ These are about the household as a group of people, which is the thing
 | **You're covering**         | `PUT /tasks/vacation`                           | the named cover         | `/plants/{id}` per task, `/tasks`                | `coverageUpdates`             | once per window (keyed on its dates) |
 | **Someone covered for you** | a completion by someone other than the assignee | the assignee only       | `/plants/{id}` per task, `/dashboard`            | `careCredit`                  | 1/recipient-local day, rolled up     |
 
+### Email, push, or both
+
+These used to go by email only, so a member who chose push instead of email
+stopped hearing about their household. Now the queued ones (everything in the
+table except the invite and the leaver's own confirmation) go to whichever of
+`email` and `browser` (push: browsers and the phone apps) the member has on. The per-message
+switches say **what** to hear about; the channel switches say **how**. Settings
+calls the group "Household updates" and dims it only when both channels are off.
+
+- The push title is the email's subject; `services/householdPushCopy.ts` writes a
+  one- or two-sentence body in the same language. It never carries the note
+  someone left with a completion, which the email does quote.
+- With email on, a queued row is finished when SES accepts the email. A push that
+  arrived while the email failed is recorded as `pushSentAt`, so the retry sends
+  only the email. With email off, the row is finished when a push arrives, and is
+  retried until it goes stale if no device could be reached.
+- SMS doesn't carry these. The weekly digest, the year in review and everything
+  about accounts and billing stay email only.
+
 ### Leaving a household (#686)
 
 **Someone left** mirrors **Someone joined** and shares its switch (Settings
@@ -1025,7 +1045,7 @@ PK: USER#{userId}
 SK: HHEMAIL#{dedupeKey}
 entityType: HouseholdEmailQueueItem
 kind, householdId, email, items (list of JSON payload fragments),
-overflow, status: pending|sent, createdAt, expiresAt, ttl
+overflow, status: pending|sent, pushSentAt?, createdAt, expiresAt, ttl
 ```
 
 - **DND** — a row whose owner is inside their quiet window is left alone and

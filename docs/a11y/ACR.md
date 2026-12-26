@@ -289,7 +289,8 @@ production or staging. About 3.5 hours in all.
    and scrollable by arrow keys.
 5. **Settings, Notifications (15 min, both).** Turn email off. Listen for:
    "Weekly plant digest, switch, off, dimmed" followed by the reason; the
-   household-email switches announced as a group named "Household emails".
+   household switches announced as a group named "Household updates", dimmed
+   only when notifications are off as well.
 6. **Chat and household (20 min, VoiceOver).** Ask a question; the reply should
    be read once, when complete. Make a member admin, generate an invite link,
    set a vacation: focus should land on what each control turned into.

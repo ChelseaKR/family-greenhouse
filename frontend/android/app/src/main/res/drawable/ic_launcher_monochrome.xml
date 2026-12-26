@@ -1,8 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One-colour app icon for Android 13 themed icons. Same artwork and placement
+     as frontend/scripts/brand-assets/icon-foreground.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path android:fillColor="#000000" android:pathData="M29,49L54,27L79,49L79,83L29,83ZM34,51L34,78L48,78L48,62L60,62L60,78L74,78L74,51ZM39,74L39,53C33,53 31,57 31,61C35,62 38,60 39,58C41,63 45,65 49,64C48,59 44,57 39,58ZM69,74L69,52C75,52 77,56 77,60C73,61 70,59 69,57C67,62 63,64 59,63C60,58 64,56 69,57Z" />
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:scaleX="0.58"
+        android:scaleY="0.58">
+        <path
+            android:strokeColor="#000000"
+            android:strokeWidth="44"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M186,806V436L512,156L838,436V806" />
+        <path
+            android:strokeColor="#000000"
+            android:strokeWidth="60"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M146,828H878" />
+        <path
+            android:strokeColor="#000000"
+            android:strokeWidth="34"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M388,806V600" />
+        <path
+            android:strokeColor="#000000"
+            android:strokeWidth="34"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M632,806V500" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M390 706C438.6 623.5 363.9 553.1 246 560C237.5 677.8 306.9 753.4 390 706Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M386 628C474.0 664.6 528.1 585.4 500 474C385.3 479.7 325.3 554.5 386 628Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M630 690C712.2 738.8 781.6 665.2 774 548C656.9 538.7 582.3 607.1 630 690Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M634 530C699.0 460.1 642.9 380.1 528 366C493.7 476.5 543.6 560.5 634 530Z" />
+    </group>
 </vector>

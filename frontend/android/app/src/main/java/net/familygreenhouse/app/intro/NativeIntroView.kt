@@ -117,8 +117,6 @@ private object IntroBrand {
     val paper = Color(0xFFF7F8F2)
     val parchment = Color(0xFFEEF1E6)
     val terracottaDeep = Color(0xFFA23F1A)
-    val sprout = Color(0xFFC0DD97)
-    val sunLight = Color(0xFFD7E8A9)
 }
 
 private fun animationsOn(): Boolean = ValueAnimator.areAnimatorsEnabled()
@@ -507,50 +505,31 @@ private fun DrawScope.drawMark(night: Boolean, growth: Float) {
     if (night) {
         drawRoundRect(IntroBrand.forest, Offset.Zero, Size(512f, 512f), CornerRadius(114f, 114f))
     }
-    drawCircle(
-        (if (night) IntroBrand.leafLight.copy(alpha = 0.75f) else IntroBrand.sunLight)
-            .copy(alpha = (if (night) 0.75f else 1f) * (0.4f + 0.6f * growth)),
-        radius = 42f,
-        center = Offset(382f, 106f),
-    )
     val house = Path().apply {
-        moveTo(96f, 224f); lineTo(256f, 82f); lineTo(416f, 224f)
-        lineTo(416f, 426f); lineTo(96f, 426f); close()
+        moveTo(256f, 78f); lineTo(419f, 218f); lineTo(419f, 403f)
+        lineTo(93f, 403f); lineTo(93f, 218f); close()
     }
-    drawPath(house, if (night) Color(0xFFEAF3DE) else IntroBrand.glass)
-    val outline = Path().apply {
-        moveTo(96f, 224f); lineTo(256f, 82f); lineTo(416f, 224f)
-        moveTo(96f, 224f); lineTo(416f, 224f); lineTo(416f, 426f); lineTo(96f, 426f); close()
-    }
-    drawPath(outline, if (night) IntroBrand.sprout else IntroBrand.canopy, style = Stroke(14f, join = StrokeJoin.Round))
-    val mullions = Path().apply {
-        moveTo(256f, 88f); lineTo(256f, 426f)
-        moveTo(103f, 225f); lineTo(409f, 225f)
-    }
+    drawPath(house, if (night) IntroBrand.paper else IntroBrand.glass)
     drawPath(
-        mullions,
-        if (night) IntroBrand.leafMid.copy(alpha = 0.55f) else IntroBrand.leafDark.copy(alpha = 0.42f),
-        style = Stroke(7f),
+        house,
+        if (night) IntroBrand.leafLight else IntroBrand.canopy,
+        style = Stroke(22f, join = StrokeJoin.Round),
     )
-    val glint = Path().apply {
-        moveTo(112f, 238f); lineTo(112f, 412f); lineTo(400f, 412f); lineTo(400f, 238f)
-        moveTo(112f, 240f); lineTo(256f, 112f); lineTo(400f, 240f)
+    val mullions = Path().apply {
+        moveTo(256f, 95f); lineTo(256f, 403f)
+        moveTo(104f, 221f); lineTo(408f, 221f)
     }
-    drawPath(glint, Color.White.copy(alpha = if (night) 0.48f else 0.6f), style = Stroke(8f))
+    drawPath(mullions, IntroBrand.dew, style = Stroke(8f))
 
-    drawPlant(160f, 276f, leftLeaves(), IntroBrand.leafMid, growth)
-    drawPlant(352f, 270f, rightLeaves(), IntroBrand.leafLight, growth)
+    drawPlant(194f, 300f, leftLeaves(), IntroBrand.canopy, growth)
+    drawPlant(316f, 250f, rightLeaves(), IntroBrand.leafMid, growth)
 
-    val door = Path().apply { moveTo(218f, 426f); lineTo(218f, 312f); lineTo(294f, 312f); lineTo(294f, 426f) }
-    drawPath(door, IntroBrand.sprout)
-    drawPath(door, IntroBrand.canopy, style = Stroke(9f, join = StrokeJoin.Round))
-    drawCircle(IntroBrand.terracottaDeep, radius = 6f, center = Offset(278f, 370f))
     // The shared threshold: the one warm accent on the page.
     drawLine(
         if (night) Color(0xFFDC6C1F) else IntroBrand.terracottaDeep,
-        Offset(82f, 426f),
-        Offset(430f, 426f),
-        strokeWidth = 18f,
+        Offset(73f, 414f),
+        Offset(439f, 414f),
+        strokeWidth = 30f,
         cap = StrokeCap.Round,
     )
 }
@@ -559,34 +538,30 @@ private fun DrawScope.drawMark(night: Boolean, growth: Float) {
  *  soil as `growth` goes from 0 to 1. */
 private fun DrawScope.drawPlant(stemX: Float, top: Float, leaves: Path, fill: Color, growth: Float) {
     val g = growth.coerceAtLeast(0.001f)
-    scale(g, g, pivot = Offset(stemX, 404f)) {
+    scale(g, g, pivot = Offset(stemX, 403f)) {
         drawPath(leaves, fill)
-        val stem = Path().apply {
-            moveTo(stemX, 404f); lineTo(stemX, top)
-            addPath(leaves)
-        }
-        drawPath(stem, IntroBrand.canopy, style = Stroke(8f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawLine(fill, Offset(stemX, 403f), Offset(stemX, top), strokeWidth = 17f, cap = StrokeCap.Round)
     }
 }
 
 private fun leftLeaves() = Path().apply {
-    moveTo(160f, 316f)
-    cubicTo(127f, 314f, 109f, 295f, 106f, 265f)
-    cubicTo(139f, 265f, 159f, 283f, 160f, 316f)
+    moveTo(195f, 353f)
+    cubicTo(219.3f, 311.75f, 181.95f, 276.55f, 123f, 280f)
+    cubicTo(118.75f, 338.9f, 153.45f, 376.7f, 195f, 353f)
     close()
-    moveTo(160f, 356f)
-    cubicTo(197f, 354f, 218f, 334f, 222f, 299f)
-    cubicTo(185f, 300f, 163f, 319f, 160f, 356f)
+    moveTo(193f, 314f)
+    cubicTo(237f, 332.3f, 264.05f, 292.7f, 250f, 237f)
+    cubicTo(192.65f, 239.85f, 162.65f, 277.25f, 193f, 314f)
     close()
 }
 
 private fun rightLeaves() = Path().apply {
-    moveTo(352f, 308f)
-    cubicTo(385f, 306f, 403f, 287f, 406f, 257f)
-    cubicTo(373f, 257f, 353f, 275f, 352f, 308f)
+    moveTo(315f, 345f)
+    cubicTo(356.1f, 369.4f, 390.8f, 332.6f, 387f, 274f)
+    cubicTo(328.45f, 269.35f, 291.15f, 303.55f, 315f, 345f)
     close()
-    moveTo(352f, 352f)
-    cubicTo(315f, 350f, 294f, 330f, 290f, 295f)
-    cubicTo(327f, 296f, 349f, 315f, 352f, 352f)
+    moveTo(317f, 265f)
+    cubicTo(349.5f, 230.05f, 321.45f, 190.05f, 264f, 183f)
+    cubicTo(246.85f, 238.25f, 271.8f, 280.25f, 317f, 265f)
     close()
 }
