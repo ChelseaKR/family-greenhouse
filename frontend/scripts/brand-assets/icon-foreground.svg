@@ -1,13 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Android adaptive-icon foreground. Artwork stays inside the central 66% safe zone. -->
-  <g transform="translate(92 92) scale(.64)">
-    <circle cx="382" cy="106" r="42" fill="#97C459" opacity=".8"/>
-    <path d="M96 224 256 82l160 142v202H96Z" fill="#EAF3DE"/>
-    <path d="M96 224 256 82l160 142M96 224h320v202H96Z" fill="none" stroke="#C0DD97" stroke-width="14" stroke-linejoin="round"/>
-    <path d="M256 88v338M103 225h306" fill="none" stroke="#639922" stroke-width="7" opacity=".55"/>
-    <path d="M82 426h348" stroke="#DC6C1F" stroke-width="18" stroke-linecap="round"/>
-    <path d="M218 426V312h76v114" fill="#C0DD97" stroke="#27500A" stroke-width="9"/>
-    <path d="M160 404V276M160 316c-33-2-51-21-54-51 33 0 53 18 54 51Zm0 40c37-2 58-22 62-57-37 1-59 20-62 57Z" fill="#639922" stroke="#27500A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M352 404V270M352 308c33-2 51-21 54-51-33 0-53 18-54 51Zm0 44c-37-2-58-22-62-57 37 1 59 20 62 57Z" fill="#97C459" stroke="#27500A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Android adaptive-icon foreground. Artwork stays inside the central 66dp safe circle. -->
+  <g transform="translate(215.04 215.04) scale(0.58)">
+    <path d="M512 156 L838 436 V806 H186 V436 Z" fill="#F7F8F2" stroke="#97C459" stroke-width="44" stroke-linejoin="round"/>
+    <path d="M512 190V806M208 442H816" stroke="#B7D9D1" stroke-width="16" fill="none"/>
+    <path d="M388 806V600" fill="none" stroke="#27500A" stroke-width="34" stroke-linecap="round"/>
+    <path d="M632 806V500" fill="none" stroke="#639922" stroke-width="34" stroke-linecap="round"/>
+    <path d="M390 706C438.6 623.5 363.9 553.1 246 560C237.5 677.8 306.9 753.4 390 706Z" fill="#27500A"/><path d="M386 628C474.0 664.6 528.1 585.4 500 474C385.3 479.7 325.3 554.5 386 628Z" fill="#27500A"/>
+    <path d="M630 690C712.2 738.8 781.6 665.2 774 548C656.9 538.7 582.3 607.1 630 690Z" fill="#639922"/><path d="M634 530C699.0 460.1 642.9 380.1 528 366C493.7 476.5 543.6 560.5 634 530Z" fill="#639922"/>
+    <path d="M146 828H878" stroke="#DC6C1F" stroke-width="60" stroke-linecap="round"/>
   </g>
 </svg>

@@ -64,6 +64,8 @@ The greenhouse is the single master mark across the web app, PWA, social cards, 
 
 The icon must retain the greenhouse frame, shared threshold, and two plants. At small sizes, remove secondary pane detail before removing the two-plant silhouette.
 
+The app icon (`icon-on-green.svg` and the Android launcher sources) follows that rule: one pane cross, two sprouts with two leaves each, and no door, sun or leaf outlines. The light icon, logos, launch screen and social cards still use the detailed drawing.
+
 ## Layout signature
 
 Greenhouse panes are structural, not confetti. Use diagonal rooflines and vertical mullions to frame a hero, launch screen, navigation rail, or empty state. Do not put the grid behind dense text at full contrast.
