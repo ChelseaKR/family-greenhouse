@@ -78,26 +78,26 @@ const reviewedLogoExports = [
   {
     label: 'light logo',
     source: 'public/brand/logo.svg',
-    sourceHash: '5e8ce1f007c757141fb7ebc5c655432b19ac4335087cc797ffb0a8c6981722ef',
+    sourceHash: 'f07923c128b066a51cebbdf4b7f783a72eb1494baa5f20ee8f9515c2cdb3a3bd',
     rasters: [
       {
         path: 'public/brand/logo-light.png',
-        hash: '6eb4a717fcc9a12962aabdce16fd136f765d45da31960fd058c53a3aef7596be',
+        hash: '37996c1263aa0a7e1a73d93df09438faaef58beef8409d93fdcc1be64ef0b5a9',
       },
       {
         path: 'public/brand/logo-on-white.png',
-        hash: 'd6b5eb21052d1891db90b64709ecdd4a4d781e8dbe4774df56a7e6e9055b749a',
+        hash: '1d4856f29183378dc94119ac7b6b968fdeea8d0158b430e3a0e25a44f6a63b98',
       },
     ],
   },
   {
     label: 'dark logo',
     source: 'public/brand/logo-dark.svg',
-    sourceHash: '90952b4e1bb043f218c3ff3904eef42b6f7f9f78498ed20a5c44f12c7fb4e76b',
+    sourceHash: '692f1315e980be40c11e596611242b0c70c93a2cd8c816908d88d891c0d7d119',
     rasters: [
       {
         path: 'public/brand/logo-dark.png',
-        hash: '488396951be1bdd1f5708702b0fd5cd11eb824af68c1515975e7ac24e23098a7',
+        hash: 'e9028590c660026c5d3fc6e896fa95a497ade217f253b1d435152cb515dbb461',
       },
     ],
   },
@@ -181,8 +181,8 @@ if (!seedlingPlants) {
 // a deliberate social-card edit must regenerate the raster and update both
 // values in the same change.
 const reviewedSocialCardHashes = {
-  source: '47edb7c073ae8cd9d2c465d80d05666e97b7287bf27c7b923c14003abae8dcc7',
-  raster: 'f6dbe829a961549b3e15ef67dfe413119720d997cb8f08a1a3346a6261ba3394',
+  source: '3c62205c6c6df58bddaac3cdba243299149ede9825615fe963efcc4632b56dd3',
+  raster: 'add6ca69dc5e281f53102cd8fe4bd2193f89b3cb674a17a2e9e2e169d8a98cc4',
 };
 const actualSocialCardHashes = {
   source: sha256(readFileSync(socialSourcePath)),

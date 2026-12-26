@@ -30,9 +30,6 @@ enum IntroBrand {
     static let terracotta = Color(red: 0xDC / 255, green: 0x6C / 255, blue: 0x1F / 255)
     /// The darker terracotta the light mark uses for its threshold.
     static let terracottaDeep = Color(red: 0xA2 / 255, green: 0x3F / 255, blue: 0x1A / 255)
-    static let sprout = Color(red: 0xC0 / 255, green: 0xDD / 255, blue: 0x97 / 255)
-    static let mist = Color(red: 0xEA / 255, green: 0xF3 / 255, blue: 0xDE / 255)
-    static let sunLight = Color(red: 0xD7 / 255, green: 0xE8 / 255, blue: 0xA9 / 255)
 }
 
 /// Daylight on Paper, or the launch screen's Forest at night.
@@ -566,51 +563,28 @@ struct GreenhouseMark: View {
                         )
                         .frame(width: side, height: side)
                 }
-                Circle()
-                    .fill(night ? IntroBrand.leafLight.opacity(0.75) : IntroBrand.sunLight)
-                    .frame(width: 84 * s, height: 84 * s)
-                    .offset(x: 340 * s, y: 64 * s)
-                    .opacity(0.4 + 0.6 * growth)
                 shape(s) { p in
-                    p.move(to: pt(96, 224)); p.addLine(to: pt(256, 82)); p.addLine(to: pt(416, 224))
-                    p.addLine(to: pt(416, 426)); p.addLine(to: pt(96, 426)); p.closeSubpath()
+                    p.move(to: pt(256, 78)); p.addLine(to: pt(419, 218)); p.addLine(to: pt(419, 403))
+                    p.addLine(to: pt(93, 403)); p.addLine(to: pt(93, 218)); p.closeSubpath()
                 }
-                .fill(night ? IntroBrand.mist : IntroBrand.glass)
+                .fill(night ? IntroBrand.paper : IntroBrand.glass)
                 shape(s) { p in
-                    p.move(to: pt(96, 224)); p.addLine(to: pt(256, 82)); p.addLine(to: pt(416, 224))
-                    p.move(to: pt(96, 224)); p.addLine(to: pt(416, 224)); p.addLine(to: pt(416, 426))
-                    p.addLine(to: pt(96, 426)); p.closeSubpath()
+                    p.move(to: pt(256, 78)); p.addLine(to: pt(419, 218)); p.addLine(to: pt(419, 403))
+                    p.addLine(to: pt(93, 403)); p.addLine(to: pt(93, 218)); p.closeSubpath()
                 }
-                .stroke(night ? IntroBrand.sprout : IntroBrand.canopy,
-                        style: StrokeStyle(lineWidth: 14 * s, lineJoin: .round))
+                .stroke(night ? IntroBrand.leafLight : IntroBrand.canopy,
+                        style: StrokeStyle(lineWidth: 22 * s, lineJoin: .round))
                 shape(s) { p in
-                    p.move(to: pt(256, 88)); p.addLine(to: pt(256, 426))
-                    p.move(to: pt(103, 225)); p.addLine(to: pt(409, 225))
+                    p.move(to: pt(256, 95)); p.addLine(to: pt(256, 403))
+                    p.move(to: pt(104, 221)); p.addLine(to: pt(408, 221))
                 }
-                .stroke(night ? IntroBrand.leafMid.opacity(0.55) : IntroBrand.leafDark.opacity(0.42), lineWidth: 7 * s)
-                shape(s) { p in
-                    p.move(to: pt(112, 238)); p.addLine(to: pt(112, 412)); p.addLine(to: pt(400, 412)); p.addLine(to: pt(400, 238))
-                    p.move(to: pt(112, 240)); p.addLine(to: pt(256, 112)); p.addLine(to: pt(400, 240))
-                }
-                .stroke(Color.white.opacity(night ? 0.48 : 0.6), lineWidth: 8 * s)
-                plant(s, stemX: 160, top: 276, leaves: leftLeaves, fill: IntroBrand.leafMid)
-                plant(s, stemX: 352, top: 270, leaves: rightLeaves, fill: IntroBrand.leafLight)
-                shape(s) { p in
-                    p.move(to: pt(218, 426)); p.addLine(to: pt(218, 312)); p.addLine(to: pt(294, 312)); p.addLine(to: pt(294, 426))
-                }
-                .fill(IntroBrand.sprout)
-                shape(s) { p in
-                    p.move(to: pt(218, 426)); p.addLine(to: pt(218, 312)); p.addLine(to: pt(294, 312)); p.addLine(to: pt(294, 426))
-                }
-                .stroke(IntroBrand.canopy, style: StrokeStyle(lineWidth: 9 * s, lineJoin: .round))
-                Circle()
-                    .fill(IntroBrand.terracottaDeep)
-                    .frame(width: 12 * s, height: 12 * s)
-                    .offset(x: 272 * s, y: 364 * s)
+                .stroke(IntroBrand.dew, lineWidth: 8 * s)
+                plant(s, stemX: 194, top: 300, leaves: leftLeaves, fill: IntroBrand.canopy)
+                plant(s, stemX: 316, top: 250, leaves: rightLeaves, fill: IntroBrand.leafMid)
                 // The shared threshold: the one warm accent on the page.
-                shape(s) { p in p.move(to: pt(82, 426)); p.addLine(to: pt(430, 426)) }
+                shape(s) { p in p.move(to: pt(73, 414)); p.addLine(to: pt(439, 414)) }
                     .stroke(night ? IntroBrand.terracotta : IntroBrand.terracottaDeep,
-                            style: StrokeStyle(lineWidth: 18 * s, lineCap: .round))
+                            style: StrokeStyle(lineWidth: 30 * s, lineCap: .round))
             }
             .frame(width: side, height: side)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -635,33 +609,32 @@ struct GreenhouseMark: View {
         ZStack(alignment: .topLeading) {
             shape(s, leaves).fill(fill)
             shape(s) { p in
-                p.move(to: pt(stemX, 404)); p.addLine(to: pt(stemX, top))
-                leaves(&p)
+                p.move(to: pt(stemX, 403)); p.addLine(to: pt(stemX, top))
             }
-            .stroke(IntroBrand.canopy, style: StrokeStyle(lineWidth: 8 * s, lineCap: .round, lineJoin: .round))
+            .stroke(fill, style: StrokeStyle(lineWidth: 17 * s, lineCap: .round))
         }
-        .scaleEffect(max(growth, 0.001), anchor: UnitPoint(x: stemX / 512, y: 404 / 512))
+        .scaleEffect(max(growth, 0.001), anchor: UnitPoint(x: stemX / 512, y: 403 / 512))
     }
 
     private let leftLeaves: (inout Path) -> Void = { p in
-        p.move(to: CGPoint(x: 160, y: 316))
-        p.addCurve(to: CGPoint(x: 106, y: 265), control1: CGPoint(x: 127, y: 314), control2: CGPoint(x: 109, y: 295))
-        p.addCurve(to: CGPoint(x: 160, y: 316), control1: CGPoint(x: 139, y: 265), control2: CGPoint(x: 159, y: 283))
+        p.move(to: CGPoint(x: 195, y: 353))
+        p.addCurve(to: CGPoint(x: 123, y: 280), control1: CGPoint(x: 219.3, y: 311.75), control2: CGPoint(x: 181.95, y: 276.55))
+        p.addCurve(to: CGPoint(x: 195, y: 353), control1: CGPoint(x: 118.75, y: 338.9), control2: CGPoint(x: 153.45, y: 376.7))
         p.closeSubpath()
-        p.move(to: CGPoint(x: 160, y: 356))
-        p.addCurve(to: CGPoint(x: 222, y: 299), control1: CGPoint(x: 197, y: 354), control2: CGPoint(x: 218, y: 334))
-        p.addCurve(to: CGPoint(x: 160, y: 356), control1: CGPoint(x: 185, y: 300), control2: CGPoint(x: 163, y: 319))
+        p.move(to: CGPoint(x: 193, y: 314))
+        p.addCurve(to: CGPoint(x: 250, y: 237), control1: CGPoint(x: 237, y: 332.3), control2: CGPoint(x: 264.05, y: 292.7))
+        p.addCurve(to: CGPoint(x: 193, y: 314), control1: CGPoint(x: 192.65, y: 239.85), control2: CGPoint(x: 162.65, y: 277.25))
         p.closeSubpath()
     }
 
     private let rightLeaves: (inout Path) -> Void = { p in
-        p.move(to: CGPoint(x: 352, y: 308))
-        p.addCurve(to: CGPoint(x: 406, y: 257), control1: CGPoint(x: 385, y: 306), control2: CGPoint(x: 403, y: 287))
-        p.addCurve(to: CGPoint(x: 352, y: 308), control1: CGPoint(x: 373, y: 257), control2: CGPoint(x: 353, y: 275))
+        p.move(to: CGPoint(x: 315, y: 345))
+        p.addCurve(to: CGPoint(x: 387, y: 274), control1: CGPoint(x: 356.1, y: 369.4), control2: CGPoint(x: 390.8, y: 332.6))
+        p.addCurve(to: CGPoint(x: 315, y: 345), control1: CGPoint(x: 328.45, y: 269.35), control2: CGPoint(x: 291.15, y: 303.55))
         p.closeSubpath()
-        p.move(to: CGPoint(x: 352, y: 352))
-        p.addCurve(to: CGPoint(x: 290, y: 295), control1: CGPoint(x: 315, y: 350), control2: CGPoint(x: 294, y: 330))
-        p.addCurve(to: CGPoint(x: 352, y: 352), control1: CGPoint(x: 327, y: 296), control2: CGPoint(x: 349, y: 315))
+        p.move(to: CGPoint(x: 317, y: 265))
+        p.addCurve(to: CGPoint(x: 264, y: 183), control1: CGPoint(x: 349.5, y: 230.05), control2: CGPoint(x: 321.45, y: 190.05))
+        p.addCurve(to: CGPoint(x: 317, y: 265), control1: CGPoint(x: 246.85, y: 238.25), control2: CGPoint(x: 271.8, y: 280.25))
         p.closeSubpath()
     }
 

@@ -26,8 +26,9 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
   switch in Settings → Notifications.
 
 - **The app has a simpler icon.** Two sprouts in one greenhouse, without the door,
-  sun and thin outlines that blurred at small sizes. It covers the iPhone app and
-  its App Store artwork, the Android launcher, and the website's home-screen icon.
+  sun and thin outlines that blurred at small sizes. The iPhone app, Android
+  launcher, website icons, logos, email header, launch and welcome screens,
+  link-preview cards and store artwork all use the same drawing.
 - The website stops selling new paid plans, gifts and identification packs.
   Existing subscriptions, the billing portal, gift codes already bought and
   Apple In-App Purchase are not affected. The switch is `webSalesPaused` in

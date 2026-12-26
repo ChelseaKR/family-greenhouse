@@ -64,7 +64,7 @@ The greenhouse is the single master mark across the web app, PWA, social cards, 
 
 The icon must retain the greenhouse frame, shared threshold, and two plants. At small sizes, remove secondary pane detail before removing the two-plant silhouette.
 
-The app icon (`icon-on-green.svg` and the Android launcher sources) follows that rule: one pane cross, two sprouts with two leaves each, and no door, sun or leaf outlines. The light icon, logos, launch screen and social cards still use the detailed drawing.
+The mark follows that rule: one pane cross, two sprouts with two leaves each, and no door, sun or leaf outlines. `icon-on-green.svg` holds the drawing; every icon, logo, launch screen, social card and store graphic repeats its coordinates. On Canopy the glass is Paper with a Leaf frame; on light surfaces the glass is Glass with a Canopy frame and a deep terracotta threshold. The native iOS and Android intros redraw it in code (`NativeIntroView.swift`, `NativeIntroView.kt`), so change those by hand when the drawing changes.
 
 ## Layout signature
 
