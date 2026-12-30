@@ -62,6 +62,25 @@ describe('ChangelogPage', () => {
     ).toBeInTheDocument();
   });
 
+  // The entries that opened sales stay, as dated history. This one is newer, so
+  // the page's last word on paid plans is the current one.
+  it('says that new website sales are paused, on the website and not in the app', () => {
+    const title = { name: 'New paid plans are paused on the website' };
+    setNative(false);
+    const { container } = renderPage();
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(headings).toContain(title.name);
+    expect(headings.indexOf(title.name)).toBeLessThan(
+      headings.indexOf('Garden is $2.99 a month, or $24.99 a year')
+    );
+    expect(container).toHaveTextContent(/has stopped selling new paid plans, gifts and/);
+
+    cleanup();
+    setNative(true);
+    renderPage();
+    expect(screen.queryByRole('heading', title)).toBeNull();
+  });
+
   it('in the app: no price, no "bought on the web", and no link to the plans or to billing help', () => {
     setNative(true);
     const { container } = renderPage();

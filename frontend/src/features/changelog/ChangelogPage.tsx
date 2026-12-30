@@ -43,6 +43,19 @@ const CATEGORY_STYLES: Record<Category, string> = {
 
 const ENTRIES: Entry[] = [
   {
+    date: '2026-12-30',
+    category: 'Improvement',
+    title: 'New paid plans are paused on the website',
+    webOnly: true,
+    body: (
+      <>
+        The website has stopped selling new paid plans, gifts and identification packs for now.
+        Existing plans continue, and a household admin can still manage or cancel one in Settings.
+        Gift codes and identification credits already bought still work. The free plan is unchanged.
+      </>
+    ),
+  },
+  {
     date: '2026-12-11',
     category: 'Improvement',
     title: 'The free plan has no limit on people',

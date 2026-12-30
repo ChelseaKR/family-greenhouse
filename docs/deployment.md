@@ -314,6 +314,10 @@ fails. That run-scoped snapshot is purged after a successful smoke or verified
 rollback; a later manual rollback therefore needs a retained build artifact or
 careful S3-version restoration.
 
+Rolling back to 0.55.2 or earlier turns website sales back on, even while
+`webSalesPaused` is `true`. See "Pausing and reopening website sales" in
+[COMMERCIAL-STATUS.md](COMMERCIAL-STATUS.md).
+
 The automatic rollback also restores the pre-deploy Cognito registration
 policy. It does not generically reverse other Terraform changes. The plan runs
 after the approval, inside the `terraform` job, and applies straight away, so

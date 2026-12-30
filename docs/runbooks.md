@@ -36,6 +36,11 @@ registration, restore the known pre-deploy value with Terraform's
 defaults. **Frontend** rollback = re-sync the previous `dist/` to the S3 bucket
 and wait for CloudFront invalidation before restoring the previous Lambda code.
 
+**While website sales are paused,** check `GET /billing/plans` after any rollback,
+automatic or manual. If it has no `webSalesPaused` field, the website is selling
+again: 0.55.2 and earlier don't know the switch. See "Pausing and reopening
+website sales" in [COMMERCIAL-STATUS.md](COMMERCIAL-STATUS.md).
+
 ---
 
 ## DynamoDB throttling
