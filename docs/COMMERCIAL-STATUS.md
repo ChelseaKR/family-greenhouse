@@ -5,11 +5,11 @@
 **Paid-activity hold lifted:** September 1, 2026 — `commercialHoldActive: false` in `commercial-status.json` (PR #369)
 **Production payment gate opened:** September 2, 2026 — `payments_enabled = "1"` in the production tfvars (PR #377, release 0.23.3)
 **Annual and lifetime withdrawn from sale:** September 2, 2026 — [ADR 0012](adr/0012-plant-id-unit-cost-withdraws-annual-and-lifetime.md); `withdrawnIntervals` in `backend/src/models/plans.ts`
-**Website sales paused:** from the first release that ships `webSalesPaused: true` in `commercial-status.json`. The owner's cutoff is December 31, 2026: nothing new is sold on the website after that day. No code waits for the date, so sales stop on the day of the production deploy, and any release cut from `main` before the cutoff stops them early. `CHANGELOG.md` names the release
+**Website sales paused:** from the first release that ships `webSalesPaused: true` in `commercial-status.json`. The owner's cutoff is December 31, 2026: nothing new is sold on the website after that day. No code waits for the date, so new checkouts stop with the production deploy, and any release cut from `main` before the cutoff stops them early. `CHANGELOG.md` names the release
 **Status:** Free accounts open; nothing new sold on the website. Existing subscriptions, the billing portal and Apple In-App Purchase are not affected. The rest of this section describes web sales as they work when they are open
 
-Family Greenhouse accepts free Seedling accounts for one home with up to 2
-people and 8 plants; no credit card is required. Paid Garden and Greenhouse
+Family Greenhouse accepts free Seedling accounts for one home, any number of
+people and up to 8 plants; no credit card is required. Paid Garden and Greenhouse
 plans are sold on the hosted web app through Stripe Checkout as **monthly
 subscriptions**, with free trials that never stack: a household on its
 no-card trial (below) that subscribes is first charged when that trial ends; one
@@ -156,11 +156,14 @@ While it is `true`:
 - The website shows the pause notice where prices and buy buttons were.
   `GET /billing/plans` reports `webSalesPaused: true`, with gifts and the pack
   unavailable. Help articles still name prices, after a sentence saying that
-  nothing new is sold.
+  nothing new is sold. The changelog page keeps its dated entries with prices,
+  under a newer one about the pause.
 - Abandoned-checkout emails stop. After reopening they cover only checkouts
   left unfinished in the last 7 days.
 - Apple In-App Purchase, the billing portal, renewals, cancellations, webhooks,
-  gift codes already bought and credits already bought work as before.
+  gift codes already bought and credits already bought work as before. Someone
+  who already subscribes can still change plan in Stripe's portal, if the portal
+  is set to allow it.
 - A Checkout page opened before the pause can still be paid, and is honored: a
   plan page for 30 minutes after it was opened, a gift or identification-pack
   page for 24 hours. Only the plan Checkout sets its own limit; the other two
@@ -193,6 +196,17 @@ To pause or reopen, change these together and ship them in one release:
    the opposite of the switch.
 6. The status lines at the top of this file and of `docs/billing.md`, and the
    quotes from the Terms in `docs/APP-STORE.md` and `docs/mobile.md`.
+7. A dated entry at the top of `ChangelogPage.tsx`, marked `webOnly`, then
+   `npm run sitemap --workspace frontend`.
+
+Fix two older problems before reopening. The pause hides both:
+
+- The unfinished-checkout email looks only at the checkout, so it can reach a
+  household that has since bought through Apple or used a gift code
+  (`processHousehold` in `checkoutRecoveryEmails.ts`).
+- A member who asks an admin to upgrade is told that new paid plans are not sold
+  on the website, because the request is always refused (above). Give the
+  `households` function both variables, or change the sentence.
 
 To reopen with the words that were live before the pause (release 0.55.2, commit
 `7003175f`), use these; the Terms are the owner's to approve:
@@ -213,6 +227,13 @@ After the deploy, `GET /billing/plans` must report the value you shipped. The
 functions sell when `WEB_SALES_PAUSED` is missing, so this is the check that it
 arrived. Each refused purchase is a 503, and `application-5xx` alarms on a single
 one: during a pause that alarm can mean an old tab was still open.
+
+**Rolling back to 0.55.2 or earlier turns website sales back on,** because that
+code doesn't read the switch. This includes the automatic rollback after a failed
+deploy or smoke test, and deploying an old tag by hand. `WEB_SALES_PAUSED` can
+still be `"1"` on the functions, so check `GET /billing/plans` instead: if it has
+no `webSalesPaused` field, the website is selling. Fix the problem and ship a new
+paused release.
 
 ## Closing registration again
 

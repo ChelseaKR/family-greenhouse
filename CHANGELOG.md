@@ -16,15 +16,24 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
 
 ## [Unreleased]
 
+## [0.55.3] - 2026-12-30
+
+**The website stops selling new paid plans, gifts and identification packs.**
+Plans already bought continue. The Terms of Service changed and the Privacy
+Policy did not. Three functions get one new setting.
+
 ### Changed
 
-- The website stops selling new paid plans, gifts and identification packs.
-  Existing subscriptions, the billing portal, gift codes already bought and
+- The website stops selling new paid plans, gifts and identification packs
+  (#1266). Existing subscriptions, the billing portal, gift codes already bought and
   Apple In-App Purchase are not affected. The switch is `webSalesPaused` in
   `commercial-status.json`; `docs/COMMERCIAL-STATUS.md` lists the steps to
   reopen.
-- While it is on, `GET /billing/plans` reports `webSalesPaused: true`, the three
-  checkout routes answer 503, and abandoned-checkout emails stop. Terraform
+- The home, pricing, gift and plan settings pages show a short notice in English
+  and Spanish instead of prices and buy buttons. Signed-in pages no longer link
+  to plans nobody can buy.
+- While the switch is on, `GET /billing/plans` reports `webSalesPaused: true`, the
+  three checkout routes answer 503, and abandoned-checkout emails stop. Terraform
   passes the switch to three functions as `WEB_SALES_PAUSED`.
 - Members do not see the button that asks an admin to upgrade while it is on.
   Production already refused that request with sales open, and will again after
@@ -33,6 +42,8 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
   sold on the website right now. Two more sentences, about plans and packs, now
   stay true whether or not they are for sale. `/llms.txt` and the pricing page's
   search data list no paid price.
+- The What's new page has a dated entry about the pause. The docs now say that
+  rolling back to 0.55.2 or earlier turns website sales back on.
 - The import and plant-label pages no longer suggest moving up a plan when a
   limit is reached. That wording does not come back with website sales.
 
