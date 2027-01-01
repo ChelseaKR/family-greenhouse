@@ -2257,9 +2257,9 @@ export const CARE_GUIDES: CareGuide[] = [
     scientificName: 'Saintpaulia ionantha',
     alsoKnownAs: ['Saintpaulia', 'African violets'],
     related: ['nerve-plant', 'orchid', 'spider-plant'],
-    metaTitle: 'African Violet Care: Watering, Light + Pet Safety',
+    metaTitle: 'How Often to Water an African Violet: Moist, Never Soggy',
     metaDescription:
-      'How to water an African violet without spotting the leaves, the light it blooms in, and why the ASPCA lists it as non-toxic to cats and dogs.',
+      'Keep an African violet’s mix moist but not soggy, and water the soil, not the leaves. The light it blooms in indoors. Non-toxic to cats and dogs (ASPCA).',
     reviewed: '2026-11-03',
     updated: '2026-12-19',
     summary:
@@ -2416,11 +2416,11 @@ export const CARE_GUIDES: CareGuide[] = [
     scientificName: 'Cycas revoluta',
     alsoKnownAs: ['Cycad', 'Cycas', 'King Sago'],
     related: ['parlor-palm', 'jade-plant', 'snake-plant'],
-    metaTitle: 'Sago Palm Care and Pet Safety: Watering and Light',
+    metaTitle: 'How Often to Water a Sago Palm: Let the Surface Nearly Dry',
     metaDescription:
-      'How often to water a sago palm, how much light it needs, why the fronds yellow, and why the ASPCA lists it as toxic to cats and dogs.',
+      'Keep a sago palm evenly moist, letting the soil surface nearly dry between waterings. Overwatering rots the roots. Toxic to cats and dogs (ASPCA).',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'The sago palm is a slow, sturdy plant that is not really a palm, and it is easy to keep alive indoors if you do not overwater it. It is also one of the most dangerous houseplants for pets: the ASPCA lists it as toxic to cats and dogs.',
     quickFacts: {
@@ -2492,11 +2492,11 @@ export const CARE_GUIDES: CareGuide[] = [
     scientificName: 'Asparagus densiflorus',
     alsoKnownAs: ['Sprenger Fern', 'Emerald Fern', 'Foxtail Fern'],
     related: ['boston-fern', 'spider-plant', 'english-ivy'],
-    metaTitle: 'Asparagus Fern Care: Watering + Pet Safety',
+    metaTitle: 'Asparagus Fern Indoor Care: Watering, Light + Pet Safety',
     metaDescription:
-      'How to water an asparagus fern, why it drops needles, the light it wants, and why the ASPCA lists it as toxic to cats and dogs.',
+      'Asparagus fern care indoors: keep the soil consistently moist but well-drained, in bright, indirect light. The ASPCA lists it as toxic to cats and dogs.',
     reviewed: '2026-11-03',
-    updated: '2026-11-03',
+    updated: '2026-12-19',
     summary:
       'The asparagus fern looks like a soft, feathery fern, but it belongs to the asparagus family, and it is not a true fern. It is easy to grow in a bright room, and the ASPCA lists it as toxic to cats and dogs.',
     quickFacts: {
@@ -4660,9 +4660,9 @@ export const CARE_GUIDES: CareGuide[] = [
     scientificName: 'Ficus benjamina',
     alsoKnownAs: ['Weeping Ficus', 'Benjamin Tree'],
     related: ['fiddle-leaf-fig', 'rubber-plant', 'dragon-tree'],
-    metaTitle: 'How Often to Water a Weeping Fig: Before It Dries Out',
+    metaTitle: 'How Often to Water a Ficus Tree (Weeping Fig) Indoors',
     metaDescription:
-      'Water a weeping fig often enough that the soil never dries out completely, and a little less in winter. Steady light and no drafts help stop leaf drop.',
+      'Water an indoor weeping fig (Ficus benjamina) often enough that the soil never dries out completely, and a little less in winter. Drafts cause leaf drop.',
     reviewed: '2026-11-05',
     updated: '2026-12-19',
     summary:
