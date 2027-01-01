@@ -84,5 +84,12 @@ export function manualChunks(id: string): string | undefined {
   if (/src\/i18n\/locales\/en\/translation\.json$/.test(id)) {
     return 'i18n';
   }
+  if (
+    /src\/features\/auth\/(AuthShell|pendingConfirmation|safeRedirect|signUpHandoff)\.tsx?$/.test(
+      id
+    )
+  ) {
+    return 'auth-shared';
+  }
   return undefined;
 }

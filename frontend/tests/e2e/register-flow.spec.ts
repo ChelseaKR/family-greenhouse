@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 /** Full free-account registration and email-confirmation flow. */
 test.describe('Register flow', () => {
-  test('register → confirm → sign in → land on onboarding', async ({ page }) => {
+  test('register → confirm → signed in → land on onboarding', async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on('pageerror', (err) => consoleErrors.push(String(err)));
     page.on('console', (msg) => {
@@ -25,6 +25,29 @@ test.describe('Register flow', () => {
     await page.getByLabel(/confirmation code/i).fill('123456');
     await page.getByRole('button', { name: /confirm email/i }).click();
 
+    // Same tab, code accepted: signed in with the password typed at sign-up,
+    // with no second sign-in screen (features/auth/signUpHandoff.ts).
+    await expect(page).toHaveURL(/\/onboarding/);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('a code entered after a reload still asks for the password once', async ({ page }) => {
+    const email = `reloaded-${Date.now()}@example.com`;
+    const password = 'Password1234';
+
+    await page.goto('/register');
+    await page.getByLabel(/full name/i).fill('Reloaded Newcomer');
+    await page.getByLabel(/email/i).fill(email);
+    await page.locator('input[autocomplete="new-password"]').fill(password);
+    await page.getByRole('button', { name: /create account/i }).click();
+    await expect(page).toHaveURL(/\/confirm-email/);
+
+    // A reload drops the in-memory hold; the pending email survives it.
+    await page.reload();
+    await expect(page.getByText(email)).toBeVisible();
+    await page.getByLabel(/confirmation code/i).fill('123456');
+    await page.getByRole('button', { name: /confirm email/i }).click();
+
     await expect(page).toHaveURL(/\/login/);
     await expect(page.getByText(/email confirmed/i)).toBeVisible();
     await expect(page.getByLabel(/email address/i)).toHaveValue(email);
@@ -32,7 +55,6 @@ test.describe('Register flow', () => {
     await page.getByLabel(/password/i).fill(password);
     await page.getByRole('button', { name: /sign in/i }).click();
     await expect(page).toHaveURL(/\/onboarding/);
-    expect(consoleErrors).toEqual([]);
   });
 
   test('wrong confirmation code shows an error and stays on confirm', async ({ page }) => {
