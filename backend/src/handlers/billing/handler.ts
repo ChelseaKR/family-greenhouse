@@ -248,7 +248,18 @@ export const getCurrentSubscription = createHandler(
       noCardTrial:
         trialState === 'none' || !noCardTrialEndsAt
           ? null
-          : { state: trialState, endsAt: noCardTrialEndsAt },
+          : {
+              state: trialState,
+              endsAt: noCardTrialEndsAt,
+              // The plant cap the household is held to once the trial is
+              // over: the same resolution as `usageDetail.maxPlants`, with the
+              // trial taken out, so a grandfathered household (ADR 0040) is
+              // told its own cap and not the catalog's. `null` is no ceiling.
+              afterMaxPlants: limitOf(
+                getEntitledPlan({ ...sub, noCardTrialEndsAt: undefined }, now),
+                'plants'
+              ),
+            },
       gift:
         giftNow === 'none' || !giftPlanId || !giftEndsAt
           ? null
