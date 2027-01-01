@@ -39,3 +39,6 @@ docs/standards
 # backend/tests/unit/services/email/renderedEmails.test.ts (toMatchFileSnapshot).
 # Reflowing the markup would fail every comparison; they are output, not source.
 backend/tests/unit/services/email/__goldens__
+
+# Recorded live-eval responses: byte-for-byte what Bedrock returned (#687)
+evals/generation/cassettes
