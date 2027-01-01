@@ -27,6 +27,16 @@ export const APP_STORE_APP_ID = '6812185914';
 export const APP_STORE_WRITE_REVIEW_URL = `https://apps.apple.com/app/id${APP_STORE_APP_ID}?action=write-review`;
 
 /**
+ * LAUNCH SWITCH for the website's App Store link and Apple's Smart App Banner.
+ *
+ * Null until the iPhone app can be downloaded: with no id the website shows
+ * neither, so this is safe to ship early. On release day, once the App Store
+ * page opens, change `null` to `APP_STORE_APP_ID` and deploy the website.
+ * What reads it: config/appPromotion.ts. The "Rate" row above does not.
+ */
+export const WEB_APP_STORE_ID: string | null = null;
+
+/**
  * The Android app's Google Play listing, where a rating or review is left.
  * The same row opens it inside the Android app: the shell hands an outside
  * link to Android, and Play claims play.google.com links, so it opens in the

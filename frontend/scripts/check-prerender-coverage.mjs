@@ -215,6 +215,44 @@ export function notFoundDocumentFailures(dist = DIST) {
   return failures;
 }
 
+/**
+ * Apple's Smart App Banner tag (src/config/appPromotion.ts), checked on the
+ * built files. `pages` maps a route path, or a file name for the two documents
+ * that answer for arbitrary URLs (tokenized ones included), to its HTML.
+ *
+ *   - Never in app-shell.html, 404.html or /gift, which shows gift codes.
+ *   - Never in a store build, whose HTML goes inside the iOS and Android apps.
+ *   - Only ever an app id: an `app-argument` would hand a page address to the app.
+ *   - On every other public page or on none, so the launch cannot half-happen.
+ */
+export function appBannerFailures(pages, { storeBuild = false } = {}) {
+  const NEVER = new Set(['app-shell.html', '404.html', '/gift']);
+  const failures = [];
+  const withTag = [];
+  const without = [];
+  for (const [where, html] of Object.entries(pages)) {
+    const tags = html.match(/<meta\b[^>]*apple-itunes-app[^>]*>/gi) ?? [];
+    if (tags.length > 0 && (storeBuild || NEVER.has(where))) {
+      failures.push(
+        `${where}: carries the apple-itunes-app tag${storeBuild ? ' in a store build' : ''}, where it must never appear.`
+      );
+      continue;
+    }
+    if (NEVER.has(where)) continue;
+    (tags.length > 0 ? withTag : without).push(where);
+    if (tags.length > 1) failures.push(`${where}: ${tags.length} apple-itunes-app tags.`);
+    for (const tag of tags) {
+      if (!/^<meta name="apple-itunes-app" content="app-id=\d+" \/>$/.test(tag)) {
+        failures.push(`${where}: apple-itunes-app must carry an app id and nothing else: ${tag}`);
+      }
+    }
+  }
+  if (withTag.length > 0 && without.length > 0) {
+    failures.push(`apple-itunes-app is missing from public pages: ${without.join(', ')}`);
+  }
+  return failures;
+}
+
 export function checkPrerenderCoverage() {
   const failures = [];
 
@@ -258,12 +296,14 @@ export function checkPrerenderCoverage() {
   }
 
   // Per-page metadata + real content.
+  const pages = {};
   for (const path of rendered) {
     const file =
       path === '/'
         ? join(DIST, 'index.html')
         : join(DIST, ...path.split('/').filter(Boolean), 'index.html');
-    checkPageMetadata(path, readFileSync(file, 'utf8'), failures);
+    pages[path] = readFileSync(file, 'utf8');
+    checkPageMetadata(path, pages[path], failures);
   }
 
   // The shell answers for arbitrary URLs, so it must NOT claim a canonical.
@@ -278,6 +318,13 @@ export function checkPrerenderCoverage() {
   }
 
   failures.push(...notFoundDocumentFailures(DIST));
+
+  pages['app-shell.html'] = shell;
+  const notFound = join(DIST, '404.html');
+  if (existsSync(notFound)) pages['404.html'] = readFileSync(notFound, 'utf8');
+  failures.push(
+    ...appBannerFailures(pages, { storeBuild: process.env.MOBILE_STORE_BUILD === 'true' })
+  );
 
   if (failures.length > 0) {
     const message = [

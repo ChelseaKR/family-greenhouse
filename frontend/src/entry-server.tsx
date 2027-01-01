@@ -20,6 +20,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import './i18n';
 import { MetaSinkContext, type MetaSink } from './hooks/metaSink';
+import { appBannerTag } from './config/appPromotion';
 import { headToTags, notFoundHeadToTags, resolveHead, type MetaTags } from './config/seo';
 import { careGuideDataElement } from './features/care/careGuideContent';
 import { bundledCareGuide } from './features/care/careGuideSource';
@@ -118,11 +119,21 @@ async function renderApp(
   return { ...extractHoistables(rendered), meta: sink.current as MetaTags | null };
 }
 
-/** Render one route to HTML. */
-export async function renderRoute(url: string): Promise<RenderedRoute> {
+/**
+ * Render one route to HTML. `storeBuild` is true when the output goes into the
+ * iOS and Android apps, which must not carry the App Store banner tag.
+ */
+export async function renderRoute(
+  url: string,
+  { storeBuild = false }: { storeBuild?: boolean } = {}
+): Promise<RenderedRoute> {
   const { body, hoisted, meta } = await renderApp(url);
-  const head = headToTags(resolveHead(meta, url));
-  return { html: body, head: hoisted ? `${head}\n    ${hoisted}` : head };
+  const head = [
+    headToTags(resolveHead(meta, url)),
+    storeBuild ? '' : appBannerTag(url),
+    hoisted,
+  ].filter(Boolean);
+  return { html: body, head: head.join('\n    ') };
 }
 
 /**

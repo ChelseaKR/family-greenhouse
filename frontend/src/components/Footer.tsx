@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BrandMark } from './BrandMark';
 import { MemorialFrame } from './brand/MemorialFrame';
 import { AnalyticsOptOutToggle } from './AnalyticsOptOutToggle';
+import { appStoreLinkFor } from '@/config/appPromotion';
 import { isNativeApp } from '@/lib/platform';
 import { useGiftAvailability } from '@/features/gift/useGiftAvailability';
 
@@ -80,6 +81,8 @@ export function Footer() {
   const { pathname } = useLocation();
   const year = new Date().getFullYear();
   const native = isNativeApp();
+  // Null until the iPhone app is out, and on private and tokenized pages.
+  const appStoreLink = native ? null : appStoreLinkFor(pathname);
   // The Gift link is shown while the API says a gift can be bought, and while
   // sales are off: /gift is then the only page where a buyer with no household
   // can read the codes already paid for, so the link stays, under a name that
@@ -125,6 +128,13 @@ export function Footer() {
                     )}
                   </li>
                 ))}
+                {group.headingKey === 'landing.footer.product' && appStoreLink && (
+                  <li>
+                    <a href={appStoreLink} rel="noopener" className={LINK_CLASS}>
+                      {t('footer.iphoneApp')}
+                    </a>
+                  </li>
+                )}
                 {group.headingKey === 'landing.footer.legal' && (
                   <AnalyticsOptOutToggle as="li" className="py-1" />
                 )}
