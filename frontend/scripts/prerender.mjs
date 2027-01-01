@@ -100,11 +100,13 @@ function outputFile(routePath) {
     : join(DIST, ...routePath.split('/').filter(Boolean), 'index.html');
 }
 
+// Set by the two store builds (build-mobile-release.sh, ci_post_clone.sh).
+const storeBuild = process.env.MOBILE_STORE_BUILD === 'true';
 const routes = publicRoutePaths();
 let rendered = 0;
 
 for (const routePath of routes) {
-  const { html, head } = await renderRoute(routePath);
+  const { html, head } = await renderRoute(routePath, { storeBuild });
 
   // An empty render means the route resolved to nothing — a typo'd path in the
   // shared route list, or a component that bailed. Shipping the file anyway

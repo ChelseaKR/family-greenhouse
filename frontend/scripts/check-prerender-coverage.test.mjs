@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { notFoundDocumentFailures } from './check-prerender-coverage.mjs';
+import { appBannerFailures, notFoundDocumentFailures } from './check-prerender-coverage.mjs';
 
 const GOOD_HEAD = [
   '<title>Page not found — Family Greenhouse</title>',
@@ -98,4 +98,27 @@ test('an empty render fails', () => {
   const failures = failuresFor(page({ root: '<div id="root"></div>' }));
   assert.equal(failures.length, 1);
   assert.match(failures[0], /no rendered page/u);
+});
+
+const BANNER = '<meta name="apple-itunes-app" content="app-id=6812185914" />';
+
+test('the App Store banner tag passes on every public page, or on none', () => {
+  const rest = { '/gift': '', 'app-shell.html': '', '404.html': '' };
+  assert.deepEqual(appBannerFailures({ '/': '', '/care': '', ...rest }), []);
+  assert.deepEqual(appBannerFailures({ '/': BANNER, '/care': BANNER, ...rest }), []);
+  assert.match(appBannerFailures({ '/': BANNER, '/care': '', ...rest })[0], /missing.*\/care/u);
+});
+
+test('the App Store banner tag fails where it must never appear', () => {
+  for (const where of ['app-shell.html', '404.html', '/gift']) {
+    const failures = appBannerFailures({ [where]: BANNER });
+    assert.equal(failures.length, 1, where);
+    assert.match(failures[0], /must never appear/u);
+  }
+  assert.match(appBannerFailures({ '/': BANNER }, { storeBuild: true })[0], /in a store build/u);
+});
+
+test('an app-argument in the App Store banner tag fails', () => {
+  const tag = BANNER.replace('5914', '5914, app-argument=https://familygreenhouse.net/sit/x');
+  assert.match(appBannerFailures({ '/': tag })[0], /nothing else/u);
 });

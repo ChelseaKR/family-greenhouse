@@ -794,6 +794,15 @@ if (synced) {
   if (sourceMaps.length)
     fail(`Production mobile bundle contains source maps: ${sourceMaps.length}`);
 
+  // Apple's Smart App Banner tag is for the website only.
+  const bannerPages = existsSync(dist)
+    ? listFiles(dist).filter(
+        (path) => path.endsWith('.html') && readFileSync(path, 'utf8').includes('apple-itunes-app')
+      )
+    : [];
+  if (bannerPages.length)
+    fail(`Production mobile bundle carries the App Store banner tag: ${bannerPages.length} pages`);
+
   if (existsSync(dist) && process.env.VITE_API_URL) {
     const builtText = listFiles(dist)
       .filter((path) => /\.(?:js|html)$/.test(path))

@@ -9,6 +9,7 @@ import { NotFoundPage } from '@/components/NotFoundPage';
 import { Toaster } from '@/components/Toaster';
 import { RouteAnnouncer, ROUTE_LOADING_ATTRIBUTE } from '@/components/RouteAnnouncer';
 import { RouteErrorBoundary } from '@/components/RouteErrorBoundary';
+import { AppBannerGuard } from '@/components/AppBannerGuard';
 import { GoogleAnalyticsPageViews } from '@/components/GoogleAnalyticsPageViews';
 import { NativeLaunchReady } from '@/components/NativeLaunchReady';
 import { NativeFrame } from '@/components/NativeFrame';
@@ -398,6 +399,7 @@ function App() {
       </RouteErrorBoundary>
       {/* After the routed content, so its effect reads the new page's title. */}
       <GoogleAnalyticsPageViews />
+      <AppBannerGuard />
       {/* iOS app only: keeps the native tab and navigation bars in step with
           the route. Nothing on the website. */}
       <NativeFrame />

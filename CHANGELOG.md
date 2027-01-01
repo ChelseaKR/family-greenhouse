@@ -16,6 +16,13 @@ reaches 1.0.0 (pre-1.0: minor bumps may include breaking changes — see
 
 ## [Unreleased]
 
+### Added
+
+- **The website is ready to point iPhone visitors to the App Store, switched
+  off until the app is out.** Public pages get Apple's Smart App Banner tag and
+  a footer link once `WEB_APP_STORE_ID` in `frontend/src/config/site.ts` is
+  set. Private and tokenized pages, `/gift` and the apps never get either.
+
 ### Changed
 
 - **No second sign-in after confirming your email.** Once the 6-digit code
