@@ -114,6 +114,8 @@ const NOT_COUNTED: Record<string, string> = {
     'One queued item could not be parsed and is left out of a body that is still sent.',
   email_outage_notice_send_failed:
     'The one-time outage notice runs from an operator terminal, not a Lambda, so it never reaches a log group; the script exits 1 and names the failed count.',
+  past_household_note_send_failed:
+    'The one-time past-household note runs from an operator terminal, not a Lambda, so it never reaches a log group; the script exits 1 and names the failed count.',
 };
 
 /** What the 2026-09 to 2026-11 outage actually logged (production, 30 days). */
